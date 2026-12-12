@@ -1,8 +1,8 @@
-import { annualForecast, effectiveStats, needsEducationChoice, focusLimits, caregivers, JOBS } from './engine.js?v=simple-crying';
-import { infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentFocusCoefficient, unemploymentStabilityChange, toddlerActivityEffects, toddlerActivityNeutral, toddlerActivitySteps, schoolFocusEffects, schoolFocusSteps, focusChoiceEffects, focusEffectStrength, standardFocusCoefficients, TODDLER_FOCUS, TODDLER_ACTIVITY_EFFECTS, PARENT_FAMILY_HEALTH_GAIN, PARENT_FAMILY_RELATIONSHIP_GAIN } from './development.js?v=simple-crying';
-import { DEFAULT_FOCUS, focusEffect, focusNeutralFor, isSchoolActivityFocus } from './focus-rules.js?v=simple-crying';
-import { changedRating } from './rating-changes.js?v=simple-crying';
-import { fameFocusKey } from './fame.js?v=simple-crying';
+import { annualForecast, effectiveStats, needsEducationChoice, focusLimits, caregivers, JOBS } from './engine.js?v=school-points-help';
+import { infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentFocusCoefficient, unemploymentStabilityChange, toddlerActivityEffects, toddlerActivityNeutral, toddlerActivitySteps, schoolFocusEffects, schoolFocusSteps, focusChoiceEffects, focusEffectStrength, standardFocusCoefficients, TODDLER_FOCUS, TODDLER_ACTIVITY_EFFECTS, PARENT_FAMILY_HEALTH_GAIN, PARENT_FAMILY_RELATIONSHIP_GAIN } from './development.js?v=school-points-help';
+import { DEFAULT_FOCUS, focusEffect, focusNeutralFor, isSchoolActivityFocus } from './focus-rules.js?v=school-points-help';
+import { changedRating } from './rating-changes.js?v=school-points-help';
+import { fameFocusKey } from './fame.js?v=school-points-help';
 
 const nonzero = value => Math.abs(value) > .000001;
 const keyOf = entry => `${entry.parentId || 'you'}:${entry.stat}`;

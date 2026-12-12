@@ -2383,7 +2383,7 @@ describe('Lifelines DOM integration', { concurrency: false }, () => {
     ui.click('.menu-list [data-action="help"]');
     assert.equal(ui.all('[role="dialog"]').length, 1);
     assert.deepEqual(ui.all('.help-item h4').map(heading=>heading.textContent), ['Babies','Each year','School','Stats','Events','Work','Family']);
-    assert.match(ui.query('.help-grid').textContent,/Share 10 points as a toddler or school student, and 8 as an adult.*both use 0–2 points, starting at 1/);
+    assert.match(ui.query('.help-grid').textContent,/Share 10 points as a toddler, 9 as a school student and 8 as an adult\..*both use 0–2 points, starting at 1/);
     assert.equal(ui.document.body.style.overflow, 'hidden');
     ui.click('.modal [data-action="close"]');
     assert.equal(ui.all('[role="dialog"]').length, 0);

@@ -6,25 +6,25 @@ import {
   offeredJobs, offeredColleges, joinCollegeSport, leaveCollegeSport, needsEducationChoice, pendingEventSubject, pendingEventChoices, focusLimits, focusMinimums, focusLimitDetails, caregivers,
   relationshipOdds, meetingChances, datingPotential, proposalChance, pregnancyChance, oneNightChance,
   respondToEncounter, proposeMarriage, endRelationship, normalizeSurname, heightPercentile, statPercentiles
-} from './engine.js?v=simple-crying';
-import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=simple-crying';
-import { legacyLifeEventCopies } from './life-event-copy-history.js?v=simple-crying';
-import { formatEventCause } from './event-causes.js?v=simple-crying';
-import { eventDescriptionAtAge } from './life-events.js?v=simple-crying';
-import { annotateNarrative } from './narrative.js?v=simple-crying';
-import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=simple-crying';
-import { avatar, genderBadge, parentLabel } from './profile-view.js?v=simple-crying';
+} from './engine.js?v=school-points-help';
+import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=school-points-help';
+import { legacyLifeEventCopies } from './life-event-copy-history.js?v=school-points-help';
+import { formatEventCause } from './event-causes.js?v=school-points-help';
+import { eventDescriptionAtAge } from './life-events.js?v=school-points-help';
+import { annotateNarrative } from './narrative.js?v=school-points-help';
+import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=school-points-help';
+import { avatar, genderBadge, parentLabel } from './profile-view.js?v=school-points-help';
 
-import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=simple-crying';
-import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=simple-crying';
-import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=simple-crying';
-import { collegeSportSuccessAfterYear } from './college-sports.js?v=simple-crying';
-import { housingDetails } from './housing.js?v=simple-crying';
-import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=simple-crying';
-import { getBirthConditions } from './birth-conditions.js?v=simple-crying';
-import { initialCareerProgress } from './career-rules.js?v=simple-crying';
-import { lifestyleDisplayValue } from './lifestyle.js?v=simple-crying';
-import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=simple-crying';
+import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=school-points-help';
+import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=school-points-help';
+import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=school-points-help';
+import { collegeSportSuccessAfterYear } from './college-sports.js?v=school-points-help';
+import { housingDetails } from './housing.js?v=school-points-help';
+import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=school-points-help';
+import { getBirthConditions } from './birth-conditions.js?v=school-points-help';
+import { initialCareerProgress } from './career-rules.js?v=school-points-help';
+import { lifestyleDisplayValue } from './lifestyle.js?v=school-points-help';
+import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=school-points-help';
 
 const SAVE_KEY = 'lifelines.save.v1';
 const app = document.querySelector('#app');
@@ -985,7 +985,7 @@ function topicHelpModal(topic, id) {
 }
 
 function helpModal() {
-  openModal('How to play', `<div class="help-grid"><div class="help-item"><h4>Babies</h4><p>At ages 0–1, choose a cry level from 1–5. More crying raises your stats and lowers your parents’; less crying does the opposite.</p></div><div class="help-item"><h4>Each year</h4><p>Share 10 points as a toddler or school student, and 8 as an adult. Core focuses use 0–4 points, starting at 2. Conditions can change your budget.</p></div><div class="help-item"><h4>School</h4><p>Study and Intelligence determine your yearly GPA. Lifestyle affects how often sports and extracurriculars are offered and how many choices you get. Both can arrive in the same year. Keep or leave an existing activity when no offers arrive; both use 0–2 points, starting at 1.</p></div><div class="help-item"><h4>Stats</h4><p>Activities, care, events and aging cause rating changes. Natural aptitude shapes responses; ratings do not drift on their own. Tap ? for details.</p></div><div class="help-item"><h4>Events</h4><p>Age, focus, grades and stats affect random events; some require a choice.</p></div><div class="help-item"><h4>Work</h4><p>At 18, choose work or four years of college.</p></div><div class="help-item"><h4>Family</h4><p>Build relationships, raise children and choose an heir when your chapter ends.</p></div></div>`, '<button class="button primary" data-action="close">Got it</button>');
+  openModal('How to play', `<div class="help-grid"><div class="help-item"><h4>Babies</h4><p>At ages 0–1, choose a cry level from 1–5. More crying raises your stats and lowers your parents’; less crying does the opposite.</p></div><div class="help-item"><h4>Each year</h4><p>Share ${focusBudget(2)} points as a toddler, ${focusBudget(5)} as a school student and ${focusBudget(18)} as an adult. Core focuses use 0–4 points, starting at 2. Conditions can change your budget.</p></div><div class="help-item"><h4>School</h4><p>Study and Intelligence determine your yearly GPA. Lifestyle affects how often sports and extracurriculars are offered and how many choices you get. Both can arrive in the same year. Keep or leave an existing activity when no offers arrive; both use 0–2 points, starting at 1.</p></div><div class="help-item"><h4>Stats</h4><p>Activities, care, events and aging cause rating changes. Natural aptitude shapes responses; ratings do not drift on their own. Tap ? for details.</p></div><div class="help-item"><h4>Events</h4><p>Age, focus, grades and stats affect random events; some require a choice.</p></div><div class="help-item"><h4>Work</h4><p>At 18, choose work or four years of college.</p></div><div class="help-item"><h4>Family</h4><p>Build relationships, raise children and choose an heir when your chapter ends.</p></div></div>`, '<button class="button primary" data-action="close">Got it</button>');
 }
 
 function oddsModal() {
