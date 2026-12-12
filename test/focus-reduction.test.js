@@ -12,10 +12,9 @@ test('infant Family care halves independently of crying, including opposing inpu
     const saved = structuredClone(person);
     const response = amount => amount * (amount >= 0 ? 1 + aptitude * .08 : 1 - aptitude * .07);
     const care = .06 * effort[careFocus];
-    const crying = [-.48, -.24, .24, .48, .72][cryLevel - 1];
-    near(skillChanges(person).intelligence, response(crying + care) * .575);
-    near(infantChoiceEffects(person).intelligence, (response(crying + care) - response(care)) * .575);
-    near(caregiverCryEffects(person, cryLevel).stability, response([.2, 0, -.6, -1.2, -1.8][cryLevel - 1]) * .5);
+    near(skillChanges(person).intelligence, response(care) * .575);
+    near(infantChoiceEffects(person).intelligence, response(.1 * (cryLevel - 3)));
+    near(caregiverCryEffects(person, cryLevel).stability, response(-.1 * (cryLevel - 3)));
     near(wellbeingResponse(person, 'stability', .025 * effort[careFocus]), response(.025 * effort[careFocus]) * .25);
     assert.deepEqual(person, saved, 'contribution reads preserve ratings, choices and RNG');
   }

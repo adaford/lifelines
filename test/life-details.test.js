@@ -113,6 +113,7 @@ test('v8 mixed parent lifestyles retain the recorded child household support aft
 test('juvenile attractiveness remains unchanged without training or an event', () => {
   const original = createGame({ seed: 502 });
   original.stats.attractiveness = 5;
+  original.cryLevel = 3; original.babyChoice = 'cry'; // crying at 3 trains nothing
   const before = copy(original);
   const preview = annualForecast(original);
   assert.equal(preview.stats.attractiveness.before, 5);

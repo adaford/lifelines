@@ -1,7 +1,7 @@
-import { MAX_FOCUS, DEFAULT_FOCUS, focusEffect, defaultFocus, focusMaxFor, focusNeutralFor, isSchoolActivityFocus } from './focus-rules.js?v=realistic-lifespans';
-import { currentSchoolActivity, currentSchoolEnrollment, activityEligible } from './school.js?v=realistic-lifespans';
-import { fameFocusKey, fameActivityMatches, fameLearningBonus } from './fame.js?v=realistic-lifespans';
-import { FOCUS_BALANCE, BIRTH_BALANCE } from './balance.js?v=realistic-lifespans';
+import { MAX_FOCUS, DEFAULT_FOCUS, focusEffect, defaultFocus, focusMaxFor, focusNeutralFor, isSchoolActivityFocus } from './focus-rules.js?v=simple-crying';
+import { currentSchoolActivity, currentSchoolEnrollment, activityEligible } from './school.js?v=simple-crying';
+import { fameFocusKey, fameActivityMatches, fameLearningBonus } from './fame.js?v=simple-crying';
+import { FOCUS_BALANCE, BIRTH_BALANCE, CRY_BALANCE } from './balance.js?v=simple-crying';
 // Ratings use the same scale throughout life. Balanced toddler activities use
 // TODDLER_FOCUS; core areas use 2, enrolled school activities use 1.
 // Existing ratings change only through practice, care, events, or aging.
@@ -28,13 +28,9 @@ export const TODDLER_FOCUS = defaultFocus(2);
 // Scale only yearly decision contributions, leaving natural development,
 // aging, and event outcomes independent of the player's allocation.
 export const YEARLY_DECISION_SCALE = .25;
-// Crying is an infant choice, not a focus-point allocation. Keep its existing
-// contribution and caregiver strain while halving focus-based family care.
-const INFANT_DECISION_SCALE = .5;
 // Choices should move ratings visibly without restoring the old background
 // deductions. Keep caregiver strain and autonomous development independent.
 export const CHOICE_STAT_MULTIPLIER = 6;
-export const INFANT_STABILITY_MULTIPLIER = 2;
 export const SKILL_VARIATION = { proportional: .1 };
 const choiceCoefficients = activities => Object.fromEntries(Object.entries(activities).map(([area, effects]) =>
   [area, Object.fromEntries(Object.entries(effects).map(([stat, amount]) => [stat, amount * CHOICE_STAT_MULTIPLIER]))]));
@@ -177,13 +173,22 @@ export function wellbeingResponse(person, key, amount, scale = YEARLY_DECISION_S
   return scale * practiceResponse(amount, aptitude);
 }
 
+// Crying is one rule (CRY_BALANCE): each level above neutral moves all seven of
+// the baby's ratings up by the same amount and each caregiver's Health, Mental
+// stability and relationship down; each level below does the opposite.
 // Simulation and choice previews share these contributions. Callers apply
 // rating bounds and rounding in their existing order.
+const CRY_RATINGS = ['intelligence', 'strength', 'attractiveness', 'social', 'creativity', 'health', 'stability'];
+const cryOffset = level => clamp(Math.round(number(level, CRY_BALANCE.neutralLevel)), 1, 5) - CRY_BALANCE.neutralLevel;
+// Aptitude shapes the size of a rating change, as it does for focus.
+const cryResponse = (person, key, amount) => amount ? practiceResponse(amount, effectiveAptitude(person, key)) : 0;
 export function caregiverCryEffects(person, level) {
+  const offset = cryOffset(level);
+  const amount = offset ? -CRY_BALANCE.parentStep * offset : 0;
   return {
-    stability: wellbeingResponse(person, 'stability', [.2, 0, -.6, -1.2, -1.8][level - 1], INFANT_DECISION_SCALE),
-    health: wellbeingResponse(person, 'health', FOCUS_BALANCE.cryParentHealth[level - 1], INFANT_DECISION_SCALE),
-    relationship: INFANT_DECISION_SCALE * .2 * (level - 3),
+    health: cryResponse(person, 'health', amount),
+    stability: cryResponse(person, 'stability', amount),
+    relationship: amount,
   };
 }
 export function caregiverFamilyEffects(person, points) {
@@ -211,31 +216,12 @@ function toddlerWellbeingPractice(focus) {
   };
 }
 
-function infantPractice(person) {
-  const level = clamp(number(person.cryLevel, 3), 1, 5);
-  return {
-    intelligence: CHOICE_STAT_MULTIPLIER * [-.08, -.04, .04, .08, .12][level - 1],
-    strength: 0,
-    social: CHOICE_STAT_MULTIPLIER * .02 * (level - 3),
-    creativity: CHOICE_STAT_MULTIPLIER * .02 * (level - 3),
-  };
-}
-
-// Isolate the chosen crying level from care, natural development and event
-// balancing. The engine uses the same effects in its complete annual mean.
+// The baby's whole crying effect: the same amount for all seven ratings. The
+// engine applies it once a year at ages 0-1, apart from care and development.
 export function infantChoiceEffects(person) {
-  const effects = { intelligence: 0, strength: 0, social: 0, creativity: 0, health: 0, stability: 0 };
-  if (person.alive === false || person.age >= 2) return effects;
-  const practice = infantPractice(person);
-  const care = YEARLY_DECISION_SCALE / INFANT_DECISION_SCALE * CHOICE_STAT_MULTIPLIER * .02 * focusEffect(number(person.careFocus, DEFAULT_FOCUS));
-  for (const skill of skills) {
-    const aptitude = effectiveAptitude(person, skill);
-    effects[skill] = INFANT_DECISION_SCALE * 1.15 * (practiceResponse(practice[skill] + care, aptitude) - practiceResponse(care, aptitude));
-  }
-  const level = clamp(number(person.cryLevel, 3), 1, 5);
-  effects.health = wellbeingResponse(person, 'health', CHOICE_STAT_MULTIPLIER * .06 * ((level - 1) / 4 - .5), INFANT_DECISION_SCALE);
-  effects.stability = wellbeingResponse(person, 'stability', INFANT_STABILITY_MULTIPLIER * [-.24, -.12, .12, .24, .36][level - 1], INFANT_DECISION_SCALE);
-  return effects;
+  const offset = person.alive === false || person.age >= 2 ? 0 : cryOffset(person.cryLevel);
+  const amount = offset ? CRY_BALANCE.playerStep * offset : 0;
+  return Object.fromEntries(CRY_RATINGS.map(key => [key, cryResponse(person, key, amount)]));
 }
 
 // Contribution from the selected points, separate from background development
@@ -265,9 +251,11 @@ export function skillChanges(person, career = null, practiceScale = person.auton
   if (person.alive === false) return Object.fromEntries(skills.map(key => [key, 0]));
   const age = number(person.age, 18);
   const flexibility = skillFlexibility(age);
+  // A baby's skills change only through care here; crying applies separately
+  // (infantChoiceEffects).
   const babyCare = CHOICE_STAT_MULTIPLIER * .02 * focusEffect(number(person.careFocus, DEFAULT_FOCUS));
   const practice = age < 2
-    ? Object.fromEntries(Object.entries(infantPractice(person)).map(([key, effect]) => [key, effect * INFANT_DECISION_SCALE / YEARLY_DECISION_SCALE + babyCare]))
+    ? Object.fromEntries(skills.map(key => [key, babyCare]))
     : age < 5 ? toddlerPractice(toddlerFocus(person)) : standardFocusPractice(person, career);
   return Object.fromEntries(skills.map(key => {
     const aptitude = effectiveAptitude(person, key);
@@ -311,12 +299,9 @@ export function focusChoiceEffects(person, career = null) {
 export function childhoodWellbeing(person) {
   if (person.alive === false || person.age >= 18) return { health: 0, stability: 0 };
   const result = { health: 0, stability: 0 };
-  if (person.age < 2) {
-    const effects = infantChoiceEffects(person);
-    result.health += effects.health;
-    result.stability += effects.stability;
-    return result;
-  }
+  // A baby's wellbeing changes come from crying, which the engine applies with
+  // the other ratings (infantChoiceEffects).
+  if (person.age < 2) return result;
   const focus = person.age < 5 ? toddlerFocus(person) : Object.fromEntries(['work', 'social', 'family', 'self'].map(key => [key, clamp(number(person.focus?.[key], DEFAULT_FOCUS), 0, MAX_FOCUS)]));
   if (person.age < 5) {
     const practice = toddlerWellbeingPractice(focus);

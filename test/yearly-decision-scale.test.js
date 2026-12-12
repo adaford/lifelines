@@ -43,7 +43,7 @@ function quietMean(state) {
   assert.fail('No quiet mean-year fixture found');
 }
 
-test('stronger crying contributions retain the yearly factor and aptitude response without magnifying caregiver strain', () => {
+test('crying is one step per level for all your ratings and the opposite step for each parent, shaped only by aptitude', () => {
   assert.equal(YEARLY_DECISION_SCALE, .25);
   for (const aptitude of [-3, 0, 3]) {
     for (let level = 1; level <= 5; level++) {
@@ -52,15 +52,10 @@ test('stronger crying contributions retain the yearly factor and aptitude respon
       for (const key of statKeys) state.aptitudes[key] = aptitude;
       const response = value => value * (value >= 0 ? 1 + aptitude * .08 : 1 - aptitude * .07);
       const effects = infantChoiceEffects(state);
-      close(effects.intelligence, response([-.48, -.24, .24, .48, .72][level - 1]) * .575, 'intelligence');
-      close(effects.stability, response([-.48, -.24, .24, .48, .72][level - 1]) * .5, 'mental stability');
-      close(effects.health, response(.36 * ((level - 1) / 4 - .5)) * .5, 'health');
-      for (const key of ['social', 'creativity']) close(effects[key], response(.12 * (level - 3)) * .575, key);
-      assert.equal(effects.strength, 0);
+      for (const key of statKeys) close(effects[key], response(.1 * (level - 3)), key);
       const forecast = annualForecast(state);
       for (const parent of forecast.parents) {
-        assert.equal(parent.stability.change, [.1, 0, -.3, -.6, -.9][level - 1]);
-        assert.equal(parent.relationship.change, round(.1 * (level - 3)));
+        for (const key of ['health', 'stability', 'relationship']) assert.equal(parent[key].change, round(-.1 * (level - 3)) || 0, `parent ${key}`);
       }
     }
   }
@@ -155,8 +150,9 @@ test('stronger child focus practice preserves caregiver strain and family relati
         assert.equal(grown.stats.stability, round(5 + (effort * .045) * .25));
         assert.equal(grown.stats.health, round(5 + effort * .005));
       } else if (child.age === 0) {
+        // A raised baby cries at the neutral level 3, so only care moves its skills.
         const carePractice = .12 * effort;
-        assert.equal(grown.stats.intelligence, round(5 + (.24 + carePractice * .5) * .575));
+        assert.equal(grown.stats.intelligence, round(5 + carePractice * .5 * .575));
       } else {
         const toddler = child.age < 5;
         // A school-age child's care runs through Friends (Social only) and Yourself.

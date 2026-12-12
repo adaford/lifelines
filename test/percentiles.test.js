@@ -49,8 +49,7 @@ test('a strong baby ranks above same-age peers and changing focus only changes t
   const louder = structuredClone(state);
   setCryLevel(louder, 5);
   assert.deepEqual(statPercentiles(louder), statPercentiles(state));
-  assert.notEqual(annualForecast(louder).stats.intelligence.change, annualForecast(state).stats.intelligence.change);
-  assert.equal(annualForecast(louder).stats.strength.change, annualForecast(state).stats.strength.change);
+  for (const key of ['intelligence', 'strength']) assert.notEqual(annualForecast(louder).stats[key].change, annualForecast(state).stats[key].change, `crying changes the ${key} forecast`);
   state.age = 8;
   state.school = createSchoolRecord(state);
   state.school.sports = { id: 'soccer', success: 5 };

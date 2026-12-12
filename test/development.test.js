@@ -96,10 +96,12 @@ test('mean attractiveness stays at its initial level and declines only after the
     const state = createGame({ seed: 344, gender });
     const start = state.stats.attractiveness;
     setCryLevel(state, 5);
+    assert.ok(annualForecast(state).stats.attractiveness.change > 0, 'louder crying raises appearance with every other rating');
+    setCryLevel(state, 3);
     for (let year = 0; year < 3; year++) {
       assert.equal(annualForecast(state).stats.attractiveness.change, 0);
       advanceYear(state, meanYear);
-      assert.equal(state.stats.attractiveness, start, 'crying does not train appearance');
+      assert.equal(state.stats.attractiveness, start, 'without crying, training or an event, appearance holds');
     }
     const threshold = gender === 'female' ? 22 : 30;
     const adult = aged(threshold - 1, 345, gender);
@@ -116,25 +118,32 @@ test('mean attractiveness stays at its initial level and declines only after the
   }
 });
 
-test('crying has neutral parent mental stability at two and distinct increasing costs after it', () => {
-  const expected = [.1, 0, -.3, -.6, -.9];
+test('crying moves each parent Health, Mental stability and relationship the opposite way to yours', () => {
   for (const age of [0, 1]) {
     for (let level = 1; level <= 5; level++) {
       const state = createGame({ seed: 57 });
       state.age = age;
-      state.parents.forEach(parent => { parent.stats.stability = 7; parent.aptitudes.stability = 0; parent.relationship = 7; });
+      state.parents.forEach(parent => {
+        parent.stats.stability = parent.stats.health = 7;
+        parent.aptitudes.stability = parent.aptitudes.health = 0;
+        parent.relationship = 7;
+      });
       setCryLevel(state, level);
       const before = copy(state);
       const forecast = annualForecast(state);
       assert.deepEqual(state, before, 'reading every cry forecast preserves ratings, history, and RNG');
       assert.deepEqual(annualForecast(state), forecast);
-      assert.ok(forecast.parents.every(parent => parent.stability.change === round(changedRating(7, expected[level - 1]) - 7)));
-      assert.ok(forecast.parents.every(parent => parent.relationship.change === round(.1 * (level - 3))));
+      const amount = -.1 * (level - 3);
+      for (const key of ['health', 'stability']) {
+        assert.ok(forecast.parents.every(parent => parent[key].change === round(changedRating(7, amount) - 7)), `parent ${key} at cry level ${level}`);
+      }
+      assert.ok(forecast.parents.every(parent => parent.relationship.change === round(amount)));
       advanceQuietMean(state);
       assert.deepEqual(state.lastYearEvents, [], 'quiet fixture isolates routine development');
       for (const parent of state.parents) {
         const predicted = forecast.parents.find(person => person.id === parent.id);
         assert.equal(parent.stats.stability, predicted.stability.after, 'actual mean development agrees with the preview');
+        assert.equal(parent.stats.health, predicted.health.after);
         assert.equal(parent.relationship, predicted.relationship.after);
       }
     }
@@ -142,7 +151,7 @@ test('crying has neutral parent mental stability at two and distinct increasing 
 });
 
 test('crying previews respect parent rating bounds and remembered parents', () => {
-  for (const [starting, level, ending] of [[9.99, 1, 10], [.1, 5, 0], [0, 5, 0], [10, 1, 10], [5, 2, 5]]) {
+  for (const [starting, level, ending] of [[9.99, 1, 10], [.05, 5, 0], [0, 5, 0], [10, 1, 10], [5, 3, 5]]) {
     const state = createGame({ seed: 57 });
     const [living, remembered] = state.parents;
     living.stats.stability = starting;
@@ -157,7 +166,8 @@ test('crying previews respect parent rating bounds and remembered parents', () =
   }
 });
 
-test('infant crying supports intelligence and mental stability without training strength', () => {
+test('infant crying moves all seven ratings together in the forecast and the year', () => {
+  const keys = ['intelligence', 'strength', 'attractiveness', 'social', 'creativity', 'health', 'stability'];
   for (const age of [0, 1]) {
     const changes = [];
     for (let level = 1; level <= 5; level++) {
@@ -171,26 +181,22 @@ test('infant crying supports intelligence and mental stability without training 
       assert.deepEqual(state, before, 'the complete mean forecast is pure');
       changes.push(forecast.stats);
       const contribution = infantChoiceEffects(state);
-      for (const key of ['intelligence', 'stability']) {
-        assert.ok(level <= 2 ? contribution[key] < 0 : contribution[key] > 0,
-          `age ${age}, cry ${level}: ${key} choice contribution follows low/high crying independently of background development`);
+      for (const key of keys) {
+        assert.equal(Math.sign(contribution[key]), Math.sign(level - 3), `age ${age}, cry ${level}: ${key} follows the cry level`);
+        assert.equal(forecast.stats[key].change, round(.1 * (level - 3)), `age ${age}, cry ${level}: ${key} forecast`);
       }
       advanceQuietMean(state);
       assert.deepEqual(state.lastYearEvents, [], 'the fixture isolates routine means');
-      for (const key of ['intelligence', 'stability', 'strength']) {
-        assert.equal(state.stats[key], forecast.stats[key].after, `${key} actual mean agrees with preview`);
-      }
+      for (const key of keys) assert.equal(state.stats[key], forecast.stats[key].after, `${key} actual mean agrees with preview`);
     }
     for (let index = 1; index < changes.length; index++) {
-      assert.ok(changes[index].intelligence.change > changes[index - 1].intelligence.change);
-      assert.ok(changes[index].stability.change > changes[index - 1].stability.change);
-      assert.equal(changes[index].strength.change, changes[0].strength.change, 'crying never changes strength development');
+      for (const key of keys) assert.ok(changes[index][key].change > changes[index - 1][key].change, `${key} rises with the cry level`);
     }
   }
 });
 
 test('low and high crying have meaningful Intelligence changes even across the full ordinary noise range', () => {
-  const expectedMeans = [-.28, -.14, .14, .28, .41];
+  const expectedMeans = [-.2, -.1, 0, .1, .2];
   for (const age of [0, 1]) for (let level = 1; level <= 5; level++) {
     const template = createGame({ seed: 57 });
     template.age = age;
@@ -209,9 +215,9 @@ test('low and high crying have meaningful Intelligence changes even across the f
       }
       assert.ok(quiet, 'a quiet year isolates choices and their ordinary variation');
       const actual = quiet.stats.intelligence;
-      assert.ok(level <= 2 ? actual < 5 : actual > 5, `cry ${level}, noise ${draw}: Intelligence ${actual}`);
+      assert.ok(level === 3 ? actual === 5 : level < 3 ? actual < 5 : actual > 5, `cry ${level}, noise ${draw}: Intelligence ${actual}`);
       if (level === 1) assert.ok(actual <= 4.9, 'minimum crying still visibly lowers a midscale rating under the largest positive residual');
-      if (level === 5) assert.ok(actual >= 5.2, 'maximum crying still visibly raises a midscale rating under the largest negative residual');
+      if (level === 5) assert.ok(actual >= 5.1, 'maximum crying still visibly raises a midscale rating under the largest negative residual');
     }
   }
 });
@@ -224,7 +230,7 @@ test('annual development varies around the pure mean forecast and is reproducibl
   template.aptitudes.intelligence = 0;
   template.stats.intelligence = 5;
   template.parents.forEach(parent => { parent.stats.stability = 7; parent.relationship = 7; });
-  setCryLevel(template, 3);
+  setCryLevel(template, 5);
   const beforePreview = copy(template);
   const forecast = annualForecast(template);
   assert.deepEqual(annualForecast(template), forecast);

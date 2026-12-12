@@ -6,25 +6,25 @@ import {
   offeredJobs, offeredColleges, joinCollegeSport, leaveCollegeSport, needsEducationChoice, pendingEventSubject, pendingEventChoices, focusLimits, focusMinimums, focusLimitDetails, caregivers,
   relationshipOdds, meetingChances, datingPotential, proposalChance, pregnancyChance, oneNightChance,
   respondToEncounter, proposeMarriage, endRelationship, normalizeSurname, heightPercentile, statPercentiles
-} from './engine.js?v=realistic-lifespans';
-import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=realistic-lifespans';
-import { legacyLifeEventCopies } from './life-event-copy-history.js?v=realistic-lifespans';
-import { formatEventCause } from './event-causes.js?v=realistic-lifespans';
-import { eventDescriptionAtAge } from './life-events.js?v=realistic-lifespans';
-import { annotateNarrative } from './narrative.js?v=realistic-lifespans';
-import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=realistic-lifespans';
-import { avatar, genderBadge, parentLabel } from './profile-view.js?v=realistic-lifespans';
+} from './engine.js?v=simple-crying';
+import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=simple-crying';
+import { legacyLifeEventCopies } from './life-event-copy-history.js?v=simple-crying';
+import { formatEventCause } from './event-causes.js?v=simple-crying';
+import { eventDescriptionAtAge } from './life-events.js?v=simple-crying';
+import { annotateNarrative } from './narrative.js?v=simple-crying';
+import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=simple-crying';
+import { avatar, genderBadge, parentLabel } from './profile-view.js?v=simple-crying';
 
-import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=realistic-lifespans';
-import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=realistic-lifespans';
-import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=realistic-lifespans';
-import { collegeSportSuccessAfterYear } from './college-sports.js?v=realistic-lifespans';
-import { housingDetails } from './housing.js?v=realistic-lifespans';
-import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=realistic-lifespans';
-import { getBirthConditions } from './birth-conditions.js?v=realistic-lifespans';
-import { initialCareerProgress } from './career-rules.js?v=realistic-lifespans';
-import { lifestyleDisplayValue } from './lifestyle.js?v=realistic-lifespans';
-import { choiceImpacts, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=realistic-lifespans';
+import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=simple-crying';
+import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=simple-crying';
+import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=simple-crying';
+import { collegeSportSuccessAfterYear } from './college-sports.js?v=simple-crying';
+import { housingDetails } from './housing.js?v=simple-crying';
+import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=simple-crying';
+import { getBirthConditions } from './birth-conditions.js?v=simple-crying';
+import { initialCareerProgress } from './career-rules.js?v=simple-crying';
+import { lifestyleDisplayValue } from './lifestyle.js?v=simple-crying';
+import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=simple-crying';
 
 const SAVE_KEY = 'lifelines.save.v1';
 const app = document.querySelector('#app');
@@ -488,7 +488,7 @@ function fameReviewView(report) {
 function yearSummaryModal() {
   const summary=state.yearSummary;
   if (!summary || summary.dismissed) return;
-  openModal(`Age ${summary.fromAge} → ${summary.toAge}`, `${schoolReportView(summary.school)}${fameReviewView(summary.fame)}${yearDecisionsView(summary.decisions)}${changesView(summary.stats,summary.lifestyle,summary.height,summary.fromAge,summary.toAge)}${summary.parents?.length?`<details class="forecast-parents" open><summary>Parents & guardians</summary>${summary.parents.map(parent=>`<p><strong>${narrativeText(parent.name)}</strong><span>Mental stability${statEmoji('stability')} ${coloredBeforeAfter(parent.stability)}<br>Relationship${statEmoji('relationship')} ${coloredBeforeAfter(parent.relationship)}${parent.lifestyle?`<span class="parent-review-lifestyle">Lifestyle${statEmoji('lifestyle')} ${coloredBeforeAfter(parent.lifestyle,lifestyleNumber)}</span>`:''}</span></p>`).join('')}</details>`:''}${yearEventsView(summary)}${state.pendingEvents.length?'<p class="form-note">Decisions waiting.</p>':''}`, '<button class="button primary" data-action="close">Continue '+icon('arrow')+'</button>');
+  openModal(`Age ${summary.fromAge} → ${summary.toAge}`, `${schoolReportView(summary.school)}${fameReviewView(summary.fame)}${yearDecisionsView(summary.decisions)}${changesView(summary.stats,summary.lifestyle,summary.height,summary.fromAge,summary.toAge)}${summary.parents?.length?`<details class="forecast-parents" open><summary>Parents & guardians</summary>${summary.parents.map(parent=>`<p><strong>${narrativeText(parent.name)}</strong><span>${parent.health?`Health${statEmoji('health')} ${coloredBeforeAfter(parent.health)}<br>`:''}Mental stability${statEmoji('stability')} ${coloredBeforeAfter(parent.stability)}<br>Relationship${statEmoji('relationship')} ${coloredBeforeAfter(parent.relationship)}${parent.lifestyle?`<span class="parent-review-lifestyle">Lifestyle${statEmoji('lifestyle')} ${coloredBeforeAfter(parent.lifestyle,lifestyleNumber)}</span>`:''}</span></p>`).join('')}</details>`:''}${yearEventsView(summary)}${state.pendingEvents.length?'<p class="form-note">Decisions waiting.</p>':''}`, '<button class="button primary" data-action="close">Continue '+icon('arrow')+'</button>');
   showingYearSummary=true;
   modalRoot.querySelector('.modal').classList.add('year-review-modal');
   modalRoot.querySelector('.modal-backdrop').classList.add('year-review-backdrop');
@@ -520,8 +520,36 @@ function choiceImpactGroups(changes) {
   }).join('');
 }
 
+// Crying is one rule, so its preview says so: one line for all your stats and
+// one for your parents' Health, Mental stability and Relationship.
+function cryImpactGroups(lines) {
+  const people = familyCareProfiles();
+  const who = id => {
+    const parent = people.find(person => person.id === id);
+    const role = parentLabel(parent);
+    return people.filter(person => parentLabel(person) === role).length > 1 ? `${role}: ${parent.name}` : role;
+  };
+  const names = stats => stats.map(skillLabel).reduce((text, label, index, all) => index === 0 ? label : `${text}${index === all.length - 1 ? ' and ' : ', '}${label}`, '');
+  const guardians = lines.some(line => line.parentIds?.some(id => people.find(person => person.id === id)?.guardianRole));
+  return [['you','You'],['parents',guardians?'Parents & guardians':'Parents']].map(([group,title]) => {
+    const items = lines.filter(line => line.target === group);
+    if (!items.length) return '';
+    return `<section class="choice-impact-group" data-impact-group="${group}" aria-label="${title}"><h5>${title}</h5><ul class="choice-impact-list cry-impact-list">${items.map(line => {
+      const rank = id => ({ Dad: 0, Mom: 1, Parent: 2 })[parentLabel(people.find(person => person.id === id))] ?? 3;
+      const label = group === 'you' && line.stats.length === DISPLAY_STATS.length ? 'All your stats' : `${names(line.stats)}${line.parentIds ? ` (${[...line.parentIds].sort((a, b) => rank(a) - rank(b)).map(who).join(', ')})` : ''}`;
+      const direction = line.change > 0 ? 'increase' : 'decrease';
+      const magnitude = ['small','medium','large'][Math.min(line.level,3)-1];
+      return `<li class="choice-impact" data-target="${group}" data-stats="${line.stats.join(' ')}" ${line.parentIds?`data-parent-ids="${esc(line.parentIds.join(' '))}"`:''} data-level="${line.level}" data-direction="${direction}"><span role="img" aria-label="${esc(label)}: ${magnitude} expected ${direction}"><b aria-hidden="true">${(line.change > 0 ? '+' : '-').repeat(line.level)}</b> ${esc(label)}</span></li>`;
+    }).join('')}</ul></section>`;
+  }).join('');
+}
+
 function choiceImpactSummary() {
   if (state.ended || state.needsSuccession || state.pendingEvents.length || needsEducationChoice(state)) return '';
+  if (state.age < 2) {
+    const lines = cryImpactLines(state);
+    return `<section class="choice-impact-summary" aria-label="Expected changes"><h4>${labelWithHelp('Expected changes','forecast')}</h4>${lines.length?cryImpactGroups(lines):`<p class="muted">${state.cryLevel===3?'Cry level 3 changes nothing.':'No crying changes expected.'}</p>`}</section>`;
+  }
   const changes = choiceImpacts(state);
   return `<section class="choice-impact-summary" aria-label="Expected changes"><h4>${labelWithHelp('Expected changes','forecast')}</h4>${changes.length?choiceImpactGroups(changes):'<p class="muted">No focus-driven changes expected.</p>'}</section>`;
 }
@@ -886,7 +914,7 @@ function topicHelpModal(topic, id) {
     stability: ['Mental stability', ['Higher means calmer; rest and relationships help. Low ratings increase disruptions; 2 or less can unlock major crises. Ratings of 7 or more unlock supportive opportunities. Treatment and recovery events can help at low ratings. These rules also apply to parental events affecting your childhood.']],
     lifestyle: ['Lifestyle', ['Until 18, you share your parents’ or guardian’s changing household lifestyle. As an adult, work, family and inheritance shape it. Temporary support also helps. The logarithmic scale makes 9.9 to 10.0 far harder than an ordinary tenth. Gains slow near 10; losses slow near 0.']],
     height: ['Height', ['Final height emerges from yearly growth shaped by age, inheritance, health and chance, ending at 14–18. Poor health reduces new growth, never existing height.', 'Compared with Health 5, Health 3–4 costs roughly one height percentile point per growing year near average height.']],
-    cry: ['Cry level', ['Less crying lowers your intelligence and mental stability; more crying raises them. Strength is unaffected. Parent relationships tend to fall at levels 1–2, stay steady at 3, and rise at 4–5, with yearly variation. Harder crying strains their mental stability and Health more; calm babies help both.']],
+    cry: ['Cry level', ['More crying (4–5) raises all your stats and lowers your parents’ Health, Mental stability and Relationship. Less crying (1–2) does the opposite. Level 3 changes nothing; 1 and 5 change twice as much as 2 and 4.']],
     focus: ['Your focus', [state.age>=5 && state.age<18 ? `Share ${focusBudget(state)} points. School, Friends, Family and Yourself use 0–4, neutral at 2. Sports and Extracurriculars unlock after signup and use 0–2, starting at 1. Events can stack capacity changes or require minimum points; perks and enrollment still set limits. More focus can increase related activity event chances.` : `Share ${focusBudget(state)} points across ${Object.keys(state.focus).length} focuses, up to ${MAX_FOCUS} each. The default 2 in each adds no focus-driven stat changes. Events can stack capacity changes or require minimum points; perks still set limits. More focus can increase related activity event chances.`, state.age>=5 && state.age<18 ? 'Most core effects show one sign at 1 or 3 points and three at 0 or 4. School Intelligence shows two signs at 1/3 and three at 0/4; School Creativity shows one and two. Active training gives + at 1 point and ++ at 2. Without participation, Sports gives - Strength and - Social; Extracurriculars gives - Creativity and - Intelligence. Aptitude, current ratings and events affect the final result.' : 'Points 1 and 3 show one sign per effect; 0 and 4 are three times as strong and show three. Combined effects can reach six signs. Aptitude and current ratings shape activity effects; events and aging can add changes. Zero effects are hidden.']],
     'toddler-focus': ['Toddler activities', [`Share ${focusBudget(state)} points among five activities, up to 4 each. The default 2 in each adds no activity-driven stat changes. Events can stack capacity changes or require minimum points; perks still set limits.`, 'Most effects show one sign at 1 or 3 points and three at 0 or 4. Arts & crafts Intelligence shows one minus at 0, no effect at 1–3, and one plus at 4. Electronics Intelligence uses ----, --, none, ++, ++++ at 0 to 4 points; Social uses ++, +, none, -, --. Aptitude and current ratings shape activity effects; events and aging can add changes. Zero effects are hidden.']],
     ...Object.fromEntries(toddlerFocusRows.map(([key,label]) => [`toddler-${key}`, [label,
@@ -957,7 +985,7 @@ function topicHelpModal(topic, id) {
 }
 
 function helpModal() {
-  openModal('How to play', `<div class="help-grid"><div class="help-item"><h4>Babies</h4><p>At ages 0–1, choose a cry level from 1–5.</p></div><div class="help-item"><h4>Each year</h4><p>Share 10 points as a toddler or school student, and 8 as an adult. Core focuses use 0–4 points, starting at 2. Conditions can change your budget.</p></div><div class="help-item"><h4>School</h4><p>Study and Intelligence determine your yearly GPA. Lifestyle affects how often sports and extracurriculars are offered and how many choices you get. Both can arrive in the same year. Keep or leave an existing activity when no offers arrive; both use 0–2 points, starting at 1.</p></div><div class="help-item"><h4>Stats</h4><p>Activities, care, events and aging cause rating changes. Natural aptitude shapes responses; ratings do not drift on their own. Tap ? for details.</p></div><div class="help-item"><h4>Events</h4><p>Age, focus, grades and stats affect random events; some require a choice.</p></div><div class="help-item"><h4>Work</h4><p>At 18, choose work or four years of college.</p></div><div class="help-item"><h4>Family</h4><p>Build relationships, raise children and choose an heir when your chapter ends.</p></div></div>`, '<button class="button primary" data-action="close">Got it</button>');
+  openModal('How to play', `<div class="help-grid"><div class="help-item"><h4>Babies</h4><p>At ages 0–1, choose a cry level from 1–5. More crying raises your stats and lowers your parents’; less crying does the opposite.</p></div><div class="help-item"><h4>Each year</h4><p>Share 10 points as a toddler or school student, and 8 as an adult. Core focuses use 0–4 points, starting at 2. Conditions can change your budget.</p></div><div class="help-item"><h4>School</h4><p>Study and Intelligence determine your yearly GPA. Lifestyle affects how often sports and extracurriculars are offered and how many choices you get. Both can arrive in the same year. Keep or leave an existing activity when no offers arrive; both use 0–2 points, starting at 1.</p></div><div class="help-item"><h4>Stats</h4><p>Activities, care, events and aging cause rating changes. Natural aptitude shapes responses; ratings do not drift on their own. Tap ? for details.</p></div><div class="help-item"><h4>Events</h4><p>Age, focus, grades and stats affect random events; some require a choice.</p></div><div class="help-item"><h4>Work</h4><p>At 18, choose work or four years of college.</p></div><div class="help-item"><h4>Family</h4><p>Build relationships, raise children and choose an heir when your chapter ends.</p></div></div>`, '<button class="button primary" data-action="close">Got it</button>');
 }
 
 function oddsModal() {

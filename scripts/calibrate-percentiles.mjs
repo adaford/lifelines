@@ -3,7 +3,8 @@
 // Regenerate observed references only; no passive rating targets are fitted.
 import { writeFile } from 'node:fs/promises';
 import { defaultFocus } from '../focus-rules.js';
-import { BIRTH_VARIATION, TODDLER_FOCUS, CHOICE_STAT_MULTIPLIER, INFANT_STABILITY_MULTIPLIER, SKILL_VARIATION } from '../development.js';
+import { BIRTH_VARIATION, TODDLER_FOCUS, CHOICE_STAT_MULTIPLIER, SKILL_VARIATION } from '../development.js';
+import { CRY_BALANCE } from '../balance.js';
 import {
   createGame, advanceYear, resolveEventChoice, EVENTS, effectiveStats, fitFocusAllocation,
   DEVELOPMENT_BALANCE,
@@ -90,7 +91,7 @@ const reference = {
     observationsByAge: [...result.ageStats.map(stats => stats.health.count), result.stats.health.count],
     birthVariation: BIRTH_VARIATION,
     choiceStatMultiplier: CHOICE_STAT_MULTIPLIER,
-    infantStabilityMultiplier: INFANT_STABILITY_MULTIPLIER,
+    cryBalance: CRY_BALANCE,
     skillVariation: SKILL_VARIATION,
     development: DEVELOPMENT_BALANCE,
     reproduce: `node scripts/calibrate-percentiles.mjs --samples ${samples} --seed ${seedStart}`,

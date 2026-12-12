@@ -22,13 +22,16 @@ function reviewFixture() {
 test('parent yearly changes use red, green and neutral text based on displayed endpoints', async () => {
   const fixture = reviewFixture();
   Object.assign(fixture.yearSummary.parents[0], {
+    health: { before: 6.04, after: 5.96, change: -.08 },
     stability: { before: 5, after: 5.3, change: .3 },
     relationship: { before: 7, after: 6.8, change: -.2 },
     lifestyle: { before: 6.21, after: 6.24, change: .03 },
   });
   const ui = await mount(fixture);
   const parent = ui.query('.forecast-parents p');
+  assert.match(parent.textContent, /Health.*Mental stability.*Relationship/, 'the review shows each parent’s Health first');
   assert.deepEqual([...parent.querySelectorAll('.stat-change')].map(node => [node.className, node.textContent]), [
+    ['stat-change unchanged', '6.0 → 6.0'],
     ['stat-change gain', '5.0 → 5.3'],
     ['stat-change loss', '7.0 → 6.8'],
     ['stat-change unchanged', '6.2 → 6.2'],

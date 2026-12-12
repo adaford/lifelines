@@ -1,38 +1,38 @@
 // Lifelines: deterministic, browser-independent simulation rules.
 // All public actions mutate their state and return { ok, reason? }.
-import { createSaveValidator } from './save-schema.js?v=realistic-lifespans';
-import { JOBS } from './jobs.js?v=realistic-lifespans';
-import { careerFit, careerYear } from './career-rules.js?v=realistic-lifespans';
-import { collegeById, createCollegeOffers, collegeGradeScore, graduateJobOffers } from './college.js?v=realistic-lifespans';
-import { collegeSportSuccessAfterYear, collegeSportFameChance, professionalSportChance } from './college-sports.js?v=realistic-lifespans';
-import { HOUSING_BALANCE, nextHousing, housingLifestyle, housingChanges } from './housing.js?v=realistic-lifespans';
-import { MAX_RESOURCES, lifestyleFromResources, changedLifestyle } from './lifestyle.js?v=realistic-lifespans';
-import { GENETICS_BALANCE, inheritRatings, inheritAffinities, inheritedGrowthFactor } from './genetics.js?v=realistic-lifespans';
+import { createSaveValidator } from './save-schema.js?v=simple-crying';
+import { JOBS } from './jobs.js?v=simple-crying';
+import { careerFit, careerYear } from './career-rules.js?v=simple-crying';
+import { collegeById, createCollegeOffers, collegeGradeScore, graduateJobOffers } from './college.js?v=simple-crying';
+import { collegeSportSuccessAfterYear, collegeSportFameChance, professionalSportChance } from './college-sports.js?v=simple-crying';
+import { HOUSING_BALANCE, nextHousing, housingLifestyle, housingChanges } from './housing.js?v=simple-crying';
+import { MAX_RESOURCES, lifestyleFromResources, changedLifestyle } from './lifestyle.js?v=simple-crying';
+import { GENETICS_BALANCE, inheritRatings, inheritAffinities, inheritedGrowthFactor } from './genetics.js?v=simple-crying';
 export { GENETICS_BALANCE };
 export { lifestyleFromResources };
-import { EVENTS as PERSONAL_EVENTS, eventChances } from './events.js?v=realistic-lifespans';
-import { FAMILY_EVENTS, familyEventChances } from './family-events.js?v=realistic-lifespans';
-import { FAME_EVENTS, fameEventChances } from './fame-events.js?v=realistic-lifespans';
-import { hasFame, fameFocusKey, fameActivityMatches, fameStartingRating, fameNextRating, fameLossChance, fameLifestyleBonus } from './fame.js?v=realistic-lifespans';
-import { eventStatCause } from './event-causes.js?v=realistic-lifespans';
-import { eventDescriptionAtAge } from './life-events.js?v=realistic-lifespans';
-import { authoredConsequence, eventHasConsequence, balanceEventOdds } from './event-rates.js?v=realistic-lifespans';
-import { mortalityRisk, rollMortality } from './mortality.js?v=realistic-lifespans';
-import { heightReference, advanceGrowth } from './growth.js?v=realistic-lifespans';
-import { initialParentCareer, careerForecast, advanceParentCareer } from './parent-careers.js?v=realistic-lifespans';
-import { naturalSkillRating, skillChanges, childhoodWellbeing, wellbeingResponse, caregiverCryEffects, caregiverFamilyEffects, unemploymentStabilityChange, standardFocusPractice, schoolAppearanceChange, DEVELOPMENT_BALANCE, BIRTH_VARIATION, SKILL_VARIATION, TODDLER_FOCUS, PARENT_FAMILY_RELATIONSHIP_GAIN, PARENT_FAMILY_STABILITY_GAIN, YEARLY_DECISION_SCALE } from './development.js?v=realistic-lifespans';
-import { PERCENTILE_REFERENCE } from './percentile-reference.js?v=realistic-lifespans';
-import { normalPercentile } from './percentiles.js?v=realistic-lifespans';
-import { changedRating } from './rating-changes.js?v=realistic-lifespans';
-import { MAX_FOCUS, DEFAULT_FOCUS, focusMaxFor, focusNeutralFor, isSchoolActivityFocus, focusEffect, focusKeysForAge, focusBudget, temporaryFocusPoints, defaultFocus, legacyFocusValue } from './focus-rules.js?v=realistic-lifespans';
-import { SCHOOL_OFFER_COUNT, schoolActivity, currentSchoolEnrollment, currentSchoolActivity, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, annualSchoolOffers, createSchoolRecord, schoolStage, recordStageGrade } from './school.js?v=realistic-lifespans';
-import { SCHOOL_BALANCE, AGING_BALANCE } from './balance.js?v=realistic-lifespans';
-import { assignBirthConditions, applyBirthConditions, getBirthConditions, conditionFocusLimits, aptitudeBounds } from './birth-conditions.js?v=realistic-lifespans';
+import { EVENTS as PERSONAL_EVENTS, eventChances } from './events.js?v=simple-crying';
+import { FAMILY_EVENTS, familyEventChances } from './family-events.js?v=simple-crying';
+import { FAME_EVENTS, fameEventChances } from './fame-events.js?v=simple-crying';
+import { hasFame, fameFocusKey, fameActivityMatches, fameStartingRating, fameNextRating, fameLossChance, fameLifestyleBonus } from './fame.js?v=simple-crying';
+import { eventStatCause } from './event-causes.js?v=simple-crying';
+import { eventDescriptionAtAge } from './life-events.js?v=simple-crying';
+import { authoredConsequence, eventHasConsequence, balanceEventOdds } from './event-rates.js?v=simple-crying';
+import { mortalityRisk, rollMortality } from './mortality.js?v=simple-crying';
+import { heightReference, advanceGrowth } from './growth.js?v=simple-crying';
+import { initialParentCareer, careerForecast, advanceParentCareer } from './parent-careers.js?v=simple-crying';
+import { naturalSkillRating, skillChanges, childhoodWellbeing, wellbeingResponse, infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentStabilityChange, standardFocusPractice, schoolAppearanceChange, DEVELOPMENT_BALANCE, BIRTH_VARIATION, SKILL_VARIATION, TODDLER_FOCUS, PARENT_FAMILY_RELATIONSHIP_GAIN, PARENT_FAMILY_STABILITY_GAIN, YEARLY_DECISION_SCALE } from './development.js?v=simple-crying';
+import { PERCENTILE_REFERENCE } from './percentile-reference.js?v=simple-crying';
+import { normalPercentile } from './percentiles.js?v=simple-crying';
+import { changedRating } from './rating-changes.js?v=simple-crying';
+import { MAX_FOCUS, DEFAULT_FOCUS, focusMaxFor, focusNeutralFor, isSchoolActivityFocus, focusEffect, focusKeysForAge, focusBudget, temporaryFocusPoints, defaultFocus, legacyFocusValue } from './focus-rules.js?v=simple-crying';
+import { SCHOOL_OFFER_COUNT, schoolActivity, currentSchoolEnrollment, currentSchoolActivity, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, annualSchoolOffers, createSchoolRecord, schoolStage, recordStageGrade } from './school.js?v=simple-crying';
+import { SCHOOL_BALANCE, AGING_BALANCE } from './balance.js?v=simple-crying';
+import { assignBirthConditions, applyBirthConditions, getBirthConditions, conditionFocusLimits, aptitudeBounds } from './birth-conditions.js?v=simple-crying';
 export { DEVELOPMENT_BALANCE };
-export { heightPercentile } from './growth.js?v=realistic-lifespans';
-export { mortalityRisk } from './mortality.js?v=realistic-lifespans';
-import { datingPotential as datingPotentialRules, meetingChances as meetingRules, relationshipOdds as attractionRules, proposalChance as proposalRules, pregnancyChance as pregnancyRules, gestatingActor, createProspects, oneNightChance as casualRules, attractivenessAgeChange, appearanceDeclineAge } from './relationships.js?v=realistic-lifespans';
-export { JOBS, JOB_CATEGORIES } from './jobs.js?v=realistic-lifespans';
+export { heightPercentile } from './growth.js?v=simple-crying';
+export { mortalityRisk } from './mortality.js?v=simple-crying';
+import { datingPotential as datingPotentialRules, meetingChances as meetingRules, relationshipOdds as attractionRules, proposalChance as proposalRules, pregnancyChance as pregnancyRules, gestatingActor, createProspects, oneNightChance as casualRules, attractivenessAgeChange, appearanceDeclineAge } from './relationships.js?v=simple-crying';
+export { JOBS, JOB_CATEGORIES } from './jobs.js?v=simple-crying';
 export const EVENTS = [...PERSONAL_EVENTS, ...FAMILY_EVENTS, ...FAME_EVENTS];
 const EVENT_BY_ID = new Map(EVENTS.map(event => [event.id, event]));
 
@@ -631,7 +631,9 @@ function advanceFameYear(state, growthRandom, fameRandom) {
 function growYear(state) {
   developSkills(state, state, JOBS.find(candidate => candidate.id === state.jobId));
   if (state.age < 2) {
-    for (const [key, amount] of Object.entries(childhoodWellbeing(state))) addStat(state, key, amount);
+    // Crying moves all seven of your ratings one way and each caregiver's
+    // Health, Mental stability and relationship the other way.
+    for (const [key, amount] of Object.entries(infantChoiceEffects(state))) addStat(state, key, amount);
     for (const parent of caregivers(state)) {
       const effects = caregiverCryEffects(parent, state.cryLevel);
       addStat(parent, 'stability', effects.stability);

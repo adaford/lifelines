@@ -12,7 +12,7 @@ import { collegeSportSuccessAfterYear } from '../college-sports.js';
 import { changedRating } from '../rating-changes.js';
 import { initialCareerProgress } from '../career-rules.js';
 import { lifestyleDisplayValue, lifestyleFromResources, changedLifestyle } from '../lifestyle.js';
-import { choiceImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from '../choice-impacts.js';
+import { choiceImpacts, cryImpactLines, toddlerChoiceImpacts, schoolChoiceImpacts } from '../choice-impacts.js';
 import { SKILLS, JOBS, EVENTS, resolveEventChoice, eventOdds, canTakeJob, chooseEducation, joinCollegeSport, offeredJobs, needsEducationChoice, createGame, advanceYear, annualForecast, haveChild, takeJob, successionInfo, succeed, validateSave, respondToEncounter, proposeMarriage, effectiveStats, householdLifestyle, familyLifestyle, relationshipOdds, datingPotential, proposalChance, statPercentiles } from '../engine.js';
 
 const SAVE_KEY = 'lifelines.save.v1';
@@ -69,7 +69,7 @@ test('health, appearance, growth, crying, and household help contain the request
     ['health',/Poor health raises disease risk and reduces childhood height gains/],
     ['height',/Final height emerges from yearly growth.*14–18.*Poor health reduces new growth, never existing height/],
     ['attractiveness',/During school years, Yourself focus can improve or reduce it.*after 30 for men and 22 for women/],
-    ['cry',/relationships tend to fall at levels 1–2, stay steady at 3, and rise at 4–5.*yearly variation.*Harder crying strains their mental stability and Health more/],
+    ['cry',/More crying \(4–5\) raises all your stats and lowers your parents’ Health, Mental stability and Relationship\. Less crying \(1–2\) does the opposite\. Level 3 changes nothing/],
     ['lifestyle',/Until 18.*parents.*changing household lifestyle.*adult.*work, family and inheritance/],
   ];
   for(const [topic,content] of topics) {
@@ -977,7 +977,8 @@ test('a previously finished v5 childless life can continue through a beneficiary
   const old=ageTo(createGame({name:'Morgan Brooks',seed:2094}),85);
   toLegacyCentimeters(old);
   old.version=5; old.ended=true; old.needsSuccession=false;
-  for (const effect of old.effects) { delete effect.focusLimits; delete effect.focusCapacity; delete effect.focusMinimums; }
+  // Version 5 effects predate household support and focus limits, so this old life carries none.
+  old.effects=[];
   // The pre-mortality schema capped every relative at 85.
   for(const person of [...old.parents,...old.children,...old.siblings]) {
     if(person.age>=85) { person.age=85; person.alive=false; }
@@ -2870,16 +2871,16 @@ test('parent ratings stay numeric while crying updates their separate choice imp
   for(const level of [1,2,3,4,5]) {
     ui.click(`[data-action="baby"][data-level="${level}"]`);
     assertChoiceImpacts(ui);
-    for(const parent of fixture.parents) {
-      const stability=ui.document.querySelector(`.choice-impact[data-parent-id="${parent.id}"][data-stat="stability"]`);
-      if(level===2) assert.equal(stability,null,'zero parent stability effects are omitted');
-      else assert.equal(stability.querySelector('b').textContent,['+',null,'-','--','---'][level-1]);
-      const effects=ui.all(`.choice-impact[data-parent-id="${parent.id}"][data-stat="relationship"]`);
-      assert.equal(effects.length,level===3?0:1,'zero routine relationship changes are omitted');
-      if(effects.length) assert.equal(effects[0].dataset.direction,level<3?'decrease':'increase');
-    }
+    const lines=ui.all('.choice-impact[data-target="parents"]');
+    if(level===3) { assert.equal(lines.length,0,'level 3 leaves the parents unchanged'); continue; }
+    assert.equal(lines.length,1,'parents with matching changes share one line');
+    assert.equal(lines[0].dataset.stats,'health stability relationship');
+    assert.deepEqual(lines[0].dataset.parentIds.split(' ').sort(),fixture.parents.map(parent=>parent.id).sort());
+    assert.equal(lines[0].dataset.direction,level<3?'increase':'decrease','louder crying costs the parents and quieter crying spares them');
+    assert.equal(lines[0].querySelector('b').textContent,['++','+',null,'-','--'][level-1]);
+    assert.match(lines[0].textContent,/Health, Mental stability and Relationship \(Dad, Mom\)/);
   }
-  for(const parent of fixture.parents) assert.equal(ui.query(`.choice-impact[data-parent-id="${parent.id}"][data-stat="stability"]`).dataset.direction,'decrease');
+  assert.equal(ui.query('.choice-impact[data-target="parents"]').dataset.direction,'decrease');
   const saved=ui.saved();
   assert.equal(saved.rng,fixture.rng);
   assert.equal(saved.age,0);
@@ -2954,6 +2955,32 @@ function assertChoiceImpacts(ui) {
   const expected=choiceImpacts(state);
   assert.equal(ui.all('.focus-panel .choice-impact-summary').length,1);
   assert.equal(ui.query('.choice-impact-summary').getAttribute('aria-label'),'Expected changes');
+  if (state.age<2) {
+    // Crying reads as one rule: a line for your stats and one per matching group of parents.
+    const lines=cryImpactLines(state);
+    assert.equal(ui.all('.choice-impact-list .choice-impact').length,lines.length,'one line per group of matching crying changes');
+    assert.deepEqual(ui.all('.choice-impact-group').map(group=>group.dataset.impactGroup),['you','parents'].filter(group=>lines.some(line=>line.target===group)),'only nonempty groups appear, yours first');
+    assert.equal(lines.reduce((sum,line)=>sum+line.stats.length*(line.parentIds?.length||1),0),expected.length,'every nonzero crying effect is covered once');
+    for(const {stat,change,parentId,level} of expected) {
+      const entries=ui.all(`.choice-impact[data-target="${parentId?'parents':'you'}"]`)
+        .filter(entry=>entry.dataset.stats.split(' ').includes(stat)&&(!parentId||entry.dataset.parentIds.split(' ').includes(parentId)));
+      assert.equal(entries.length,1,`${stat} for ${parentId||'player'} appears in one line`);
+      const entry=entries[0];
+      const direction=change>0?'increase':'decrease';
+      assert.equal(entry.dataset.direction,direction);
+      assert.equal(Number(entry.dataset.level),level);
+      assert.equal(entry.querySelector('b').textContent,(change>0?'+':'-').repeat(level));
+      assert.match(entry.querySelector('[role="img"]').getAttribute('aria-label'),new RegExp(`(?:small|medium|large).*${direction}`));
+      assert.doesNotMatch(entry.textContent,/[+−-]\d|→/,'crying previews use qualitative signs without numerical deltas');
+      if(parentId) assert.match(entry.textContent,/Health|Mental stability|Relationship/);
+      if(parentId) assert.match(entry.textContent,/Dad|Mom|Parent|Aunt|Uncle|Relative/);
+    }
+    for(const line of lines.filter(line=>line.target==='you')) {
+      const entry=ui.query(`.choice-impact[data-target="you"][data-stats="${line.stats.join(' ')}"]`);
+      assert.equal(entry.textContent.includes('All your stats'),line.stats.length===7,'all seven ratings read as All your stats');
+    }
+    return;
+  }
   assert.equal(ui.all('.choice-impact-list .choice-impact').length,expected.length,'each nonzero expected effect appears once');
   const groups=[['you','You'],['others','Other people'],['relationships','Relationships']]
     .filter(([group])=>expected.some(entry=>entry.group===group));
@@ -3082,22 +3109,25 @@ test('departed parents remain identified and the guardian receives care previews
   assert.equal(ui.saved().rng,before.rng);
 });
 
-test('crying parent stability signs hide effects blocked by rating bounds', async () => {
+test('crying parent lines leave out a rating held at its limit', async () => {
   const fixture=createGame({seed:121});
   fixture.parents[0].stats.stability=10;
   fixture.parents[1].stats.stability=0;
   const ui=await mount(fixture),before=ui.saved();
+  const statsFor=id=>ui.all('.choice-impact[data-target="parents"]').find(line=>line.dataset.parentIds.split(' ').includes(id))?.dataset.stats;
   ui.click('[data-action="baby"][data-level="1"]');
   assertChoiceImpacts(ui);
-  assert.equal(ui.all(`.choice-impact[data-parent-id="${fixture.parents[0].id}"][data-stat="stability"]`).length,0,'a parent at the ceiling cannot gain more stability');
+  assert.equal(statsFor(fixture.parents[0].id),'health relationship','a parent at the ceiling cannot gain more stability');
+  assert.equal(statsFor(fixture.parents[1].id),'health stability relationship');
   ui.click('[data-action="baby"][data-level="5"]');
   assertChoiceImpacts(ui);
-  assert.equal(ui.all(`.choice-impact[data-parent-id="${fixture.parents[1].id}"][data-stat="stability"]`).length,0,'a parent at the floor cannot lose more stability');
+  assert.equal(statsFor(fixture.parents[1].id),'health relationship','a parent at the floor cannot lose more stability');
+  assert.equal(statsFor(fixture.parents[0].id),'health stability relationship');
   assert.deepEqual(ui.saved().parents,before.parents);
   assert.equal(ui.saved().rng,before.rng);
 });
 
-test('crying ranks intelligence and mental stability by the available levels, without strength effects', async () => {
+test('crying moves all your stats together, ranked by cry level regardless of rating or aptitude', async () => {
   for(const age of [0,1]) for(const [rating,aptitude] of [[2.2,-3],[8.8,3]]) {
     const fixture=ageTo(createGame({seed:121}),age);
     fixture.stats.intelligence=rating;
@@ -3107,12 +3137,11 @@ test('crying ranks intelligence and mental stability by the available levels, wi
     for(const level of [1,2,3,4,5]) {
       ui.click(`[data-action="baby"][data-level="${level}"]`);
       assertChoiceImpacts(ui);
-      for(const stat of ['intelligence','stability']) {
-        const impact=ui.query(`.choice-impact[data-stat="${stat}"]:not([data-parent-id])`);
-        assert.equal(impact.querySelector('b').textContent,['--','-','+','++','+++'][level-1],`${stat} compares cry choices regardless of starting rating or absolute gain`);
-        assert.equal(impact.closest('.choice-impact-group').dataset.impactGroup,'you');
-      }
-      assert.equal(ui.all('.choice-impact[data-stat="strength"]:not([data-parent-id])').length,0,'crying does not change strength');
+      const lines=ui.all('.choice-impact[data-target="you"]');
+      if(level===3) { assert.equal(lines.length,0,'level 3 changes none of your stats'); continue; }
+      assert.equal(lines.length,1,'all seven ratings move together');
+      assert.equal(lines[0].textContent.trim(),`${['--','-',null,'+','++'][level-1]} All your stats`);
+      assert.equal(lines[0].closest('.choice-impact-group').dataset.impactGroup,'you');
       assert.equal(ui.all('.choice-impact[data-level="0"], .choice-impact[data-direction="steady"]').length,0);
     }
     assert.deepEqual(ui.saved().stats,before.stats);
@@ -3122,23 +3151,20 @@ test('crying ranks intelligence and mental stability by the available levels, wi
   }
 });
 
-test('expected changes separate personal stats, other people and relationships, omitting empty groups', async () => {
+test('crying changes read as You and Parents groups, with nothing at level 3', async () => {
   const fixture=createGame({seed:121});
   fixture.parents.forEach(parent=>{parent.stats.stability=7;parent.relationship=7;});
   const ui=await mount(fixture),before=ui.saved();
   ui.click('[data-action="baby"][data-level="5"]');
-  assert.deepEqual(ui.all('.choice-impact-group h5').map(heading=>heading.textContent),['You','Other people','Relationships']);
-  for(const entry of ui.all('.choice-impact-group[data-impact-group="you"] .choice-impact')) assert.equal(entry.hasAttribute('data-parent-id'),false);
-  for(const entry of ui.all('.choice-impact-group[data-impact-group="others"] .choice-impact')) {
-    assert.ok(entry.hasAttribute('data-parent-id'));
-    assert.notEqual(entry.dataset.stat,'relationship');
-  }
-  for(const entry of ui.all('.choice-impact-group[data-impact-group="relationships"] .choice-impact')) {
-    assert.ok(entry.hasAttribute('data-parent-id'));
-    assert.equal(entry.dataset.stat,'relationship');
-  }
+  assert.deepEqual(ui.all('.choice-impact-group h5').map(heading=>heading.textContent),['You','Parents']);
+  assert.deepEqual(ui.all('.choice-impact').map(entry=>entry.textContent.trim()),['++ All your stats','-- Health, Mental stability and Relationship (Dad, Mom)']);
+  for(const entry of ui.all('.choice-impact-group[data-impact-group="you"] .choice-impact')) assert.equal(entry.hasAttribute('data-parent-ids'),false);
+  for(const entry of ui.all('.choice-impact-group[data-impact-group="parents"] .choice-impact')) assert.ok(entry.hasAttribute('data-parent-ids'));
+  ui.click('[data-action="baby"][data-level="1"]');
+  assert.deepEqual(ui.all('.choice-impact').map(entry=>entry.textContent.trim()),['-- All your stats','++ Health, Mental stability and Relationship (Dad, Mom)']);
   ui.click('[data-action="baby"][data-level="3"]');
-  assert.equal(ui.all('.choice-impact-group[data-impact-group="relationships"]').length,0,'neutral relationships leave no empty heading or list');
+  assert.equal(ui.all('.choice-impact-group').length,0,'level 3 leaves no empty heading or list');
+  assert.equal(ui.query('.choice-impact-summary .muted').textContent,'Cry level 3 changes nothing.');
   assert.deepEqual(ui.saved().stats,before.stats);
   assert.deepEqual(ui.saved().parents,before.parents);
   assert.equal(ui.saved().rng,before.rng);
@@ -3150,11 +3176,15 @@ test('zero personal effects at rating limits are omitted without changing remain
   fixture.stats.stability=0;
   const ui=await mount(fixture);
   ui.click('[data-action="baby"][data-level="5"]');
-  assert.equal(ui.all('.choice-impact[data-stat="intelligence"]:not([data-parent-id])').length,0);
-  assert.equal(ui.query('.choice-impact[data-stat="stability"]:not([data-parent-id]) b').textContent,'+++');
+  assertChoiceImpacts(ui);
+  let line=ui.query('.choice-impact[data-target="you"]');
+  assert.equal(line.dataset.stats,'health stability attractiveness strength social creativity','a rating at its ceiling drops out of the line');
+  assert.equal(line.textContent.trim(),'++ Health, Mental stability, Attractiveness, Strength, Social and Creativity');
   ui.click('[data-action="baby"][data-level="1"]');
-  assert.equal(ui.all('.choice-impact[data-stat="stability"]:not([data-parent-id])').length,0);
-  assert.equal(ui.query('.choice-impact[data-stat="intelligence"]:not([data-parent-id]) b').textContent,'--');
+  assertChoiceImpacts(ui);
+  line=ui.query('.choice-impact[data-target="you"]');
+  assert.equal(line.dataset.stats,'health attractiveness intelligence strength social creativity','a rating at its floor drops out of the line');
+  assert.equal(line.querySelector('b').textContent,'--');
   assert.equal(ui.saved().rng,fixture.rng);
   assert.deepEqual(ui.saved().stats,fixture.stats);
 });
@@ -4109,10 +4139,11 @@ test('infant practice can change effective ratings outside the ordinary range', 
   fixture.stats.stability=2;
   fixture.effects=[{id:'temporary',name:'Temporary effects',description:'Test effects.',years:2,modifiers:{intelligence:2,stability:-2},kind:'neutral'}];
   const ui=await mount(fixture),before=ui.saved();
+  const yourStats=()=>ui.query('.choice-impact[data-target="you"]').dataset.stats.split(' ');
   ui.click('[data-action="baby"][data-level="5"]');
-  assert.equal(ui.all('.choice-impact[data-stat="intelligence"]:not([data-parent-id])').length,1,'a retained boost does not block base gains');
+  assert.ok(yourStats().includes('intelligence'),'a retained boost does not block base gains');
   ui.click('[data-action="baby"][data-level="1"]');
-  assert.equal(ui.all('.choice-impact[data-stat="stability"]:not([data-parent-id])').length,1,'a retained penalty does not block base losses');
+  assert.ok(yourStats().includes('stability'),'a retained penalty does not block base losses');
   assert.deepEqual(ui.saved().effects,before.effects);
   assert.deepEqual(ui.saved().stats,before.stats);
   assert.equal(ui.saved().rng,before.rng);

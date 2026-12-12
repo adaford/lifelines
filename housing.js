@@ -1,5 +1,5 @@
-import { lifestyleFromResources } from './lifestyle.js?v=realistic-lifespans';
-import { studentLivingLifestyle } from './college.js?v=realistic-lifespans';
+import { lifestyleFromResources } from './lifestyle.js?v=simple-crying';
+import { studentLivingLifestyle } from './college.js?v=simple-crying';
 
 // Fictional annual household budgets. Keep housing consequences explicit and
 // separate from ability, employability, and a person's worth as a partner.

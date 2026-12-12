@@ -64,7 +64,7 @@ function expectPregnancy(state, otherParent, carrierId) {
   assert.equal(validateSave(state), true, 'pregnancy fixture must be a valid saved life');
 }
 
-test('crying below three lowers parent relationships, three is neutral, and higher levels raise them', () => {
+test('crying below three raises parent relationships, three is neutral, and higher levels lower them', () => {
   const baby = createGame({ seed: 18 });
   baby.parents.forEach(parent => { parent.stats.stability = 7; parent.relationship = 5; });
   let previous;
@@ -72,11 +72,11 @@ test('crying below three lowers parent relationships, three is neutral, and high
     const state = clone(baby);
     assert.equal(setCryLevel(state, level).ok, true);
     const preview = annualForecast(state);
-    assert.ok(preview.parents.every(parent => Math.sign(parent.relationship.change) === Math.sign(level - 3)));
+    assert.ok(preview.parents.every(parent => Math.sign(parent.relationship.change) === Math.sign(3 - level)));
     if (previous) {
       assert.ok(preview.stats.intelligence.change > previous.stats.intelligence.change);
-      assert.ok(preview.parents[0].relationship.change > previous.parents[0].relationship.change);
-      assert.ok(preview.parents[0].stability.change < previous.parents[0].stability.change);
+      for (const key of ['health', 'stability']) assert.ok(preview.parents[0][key].change < previous.parents[0][key].change);
+      assert.ok(preview.parents[0].relationship.change < previous.parents[0].relationship.change);
     }
     previous = preview;
     assert.equal(validateSave(state), true);
@@ -111,14 +111,14 @@ test('crying respects stat and relationship limits and never changes deceased pa
   const state = createGame({ seed: 31 });
   state.stats.intelligence = 9.99;
   state.aptitudes.intelligence = 3;
-  state.parents[0].relationship = 9.99;
-  state.parents[0].stats.stability = .1;
+  state.parents[0].relationship = .01;
+  state.parents[0].stats.stability = .05;
   state.parents[1].alive = false;
   const deceased = clone(state.parents[1]);
   setCryLevel(state, 5);
   const preview = annualForecast(state);
   assert.ok(preview.stats.intelligence.after >= 0 && preview.stats.intelligence.after <= 10);
-  assert.equal(preview.parents[0].relationship.after, 10);
+  assert.equal(preview.parents[0].relationship.after, 0);
   assert.equal(preview.parents[0].stability.after, 0);
   assert.equal(preview.parents[1].relationship.change, 0);
   assert.equal(preview.parents[1].stability.change, 0);

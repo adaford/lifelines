@@ -24,6 +24,8 @@ function fixture(age = 0) {
   for (const person of [state, ...state.parents]) for (const key of Object.keys(person.stats)) {
     person.stats[key] = 5; person.aptitudes[key] = 0;
   }
+  // Neutral crying keeps a baby's routine year from moving the ratings an event is tested on.
+  state.cryLevel = 3; state.babyChoice = 'cry';
   return state;
 }
 function roundTrip(state) {
@@ -96,7 +98,6 @@ test('a fully clipped automatic outcome has no event/history record or additiona
 
 test('partially clipped outcomes show only real changes and preserve legacy additive modifiers', () => {
   const target = 'household_parent_support_network', state = fixture();
-  state.cryLevel = 5;
   for (const parent of state.parents) { parent.stats.stability = 10; parent.relationship = 10; }
   state.stats.stability = 5; state.stats.social = 10; state.stats.health = 10;
   rollOnly(state, [target]);

@@ -1,6 +1,6 @@
 # Design log
 
-Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 043 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
+Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 044 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
 
 Rules that predate the log are in [`docs/original-spec/`](../original-spec/): [agent-rules.md](../original-spec/agent-rules.md), [game-rules.md](../original-spec/game-rules.md) and [handoff.md](../original-spec/handoff.md).
 
@@ -31,7 +31,8 @@ Code: `save-schema.js`, `validateSave` and `migrateSave` in `engine.js`.
 
 Code: `development.js`, `rating-changes.js`.
 
-- Records: 042 (balance.js constants; birth ratings near N(5, 1)), 034 (focus-driven gains and losses halved), 020 (ratings change only for a cause), 005 (stronger choices, smaller random residuals), 004, 003 (directional rating response).
+- Records: 044 (crying moves all seven ratings by one step per level), 042 (balance.js constants; birth ratings near N(5, 1)), 034 (focus-driven gains and losses halved), 020 (ratings change only for a cause), 005 (stronger choices, smaller random residuals), 004, 003 (directional rating response).
+- 044 replaces the infant crying amounts of 005.
 - 020 removes the passive drift, childhood offsets and wellbeing targets described in 004 and throughout the original spec, and disables `--fit` in the calibration script.
 - Original spec: "Character development and lifestyle" in handoff.md; "Deliberately simple rules" in game-rules.md.
 
@@ -39,7 +40,8 @@ Code: `development.js`, `rating-changes.js`.
 
 Code: `focus-rules.js`, `choice-impacts.js`, `development.js`.
 
-- Records: 042 (school budget 9; Friends, Family and Yourself effects; caregiver Health), 041 (toddler activity order), 037 (adult focus normalization), 034, 016 (stacking capacity and minimums), 015 (temporary focus-point effects), 007 (school budget and activity focus), 006 (toddler Electronics and Family time curves), 002 (base rules: 0-4 points, neutral 2, budgets, the shared curve).
+- Records: 044 (crying rule and its You/Parents preview), 042 (school budget 9; Friends, Family and Yourself effects; caregiver Health), 041 (toddler activity order), 037 (adult focus normalization), 034, 016 (stacking capacity and minimums), 015 (temporary focus-point effects), 007 (school budget and activity focus), 006 (toddler Electronics and Family time curves), 002 (base rules: 0-4 points, neutral 2, budgets, the shared curve).
+- 044 replaces the crying parts of 005 and 042: crying now moves all your ratings one way and each caregiver's Health, Mental stability and relationship the other.
 - Original spec: the focus and preview bullets of "Preserve the game's intent" in agent-rules.md.
 
 ### School
@@ -110,7 +112,7 @@ Code: `growth.js`, `mortality.js`, `percentiles.js`, `percentile-reference.js`, 
 
 Code: `app.js`, `styles.css`, `display.js`, `profile-view.js`, `narrative.js`, `choice-impacts.js`.
 
-- Records: 042 (parent Health, aligned parent bars, Career-tab GPA), 041, 039, 038 (dating potential and profiles), 036 (college and housing screens), 035 (career cards), 031, 030 (fame panel), 028, 027, 024, 023, 022, 016, 014, 013, 011 (perk rows).
+- Records: 044 (crying preview lines and help; parent Health in the year review), 042 (parent Health, aligned parent bars, Career-tab GPA), 041, 039, 038 (dating potential and profiles), 036 (college and housing screens), 035 (career cards), 031, 030 (fame panel), 028, 027, 024, 023, 022, 016, 014, 013, 011 (perk rows).
 - Original spec: "Preserve the game's intent" in agent-rules.md is the main layout specification; see also "Designed for phones" in game-rules.md and "Interface and validation" in handoff.md.
 
 ### Code structure
@@ -123,6 +125,7 @@ Newest first.
 
 | No. | Date | Record | Areas |
 | --- | --- | --- | --- |
+| 044 | 12 December 2026 | [Simple crying](044-simple-crying.md) | Ratings, focus, interface |
 | 043 | 24 November 2026 | [Realistic lifespans](043-realistic-lifespans.md) | Mortality, growth |
 | 042 | 24 November 2026 | [Stat-driven events, household events, low-health deaths and school stages](042-stat-driven-events-and-school-stages.md) | Events, focus, school, mortality, interface, saves |
 | 041 | 14 November 2026 | [Concise event stories and toddler activity order](041-concise-event-stories-and-toddler-order.md) | Events, focus, interface |

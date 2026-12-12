@@ -66,37 +66,33 @@ test('activity previews show stronger gains and losses without changing relative
   }
 });
 
-test('crying previews strengthen personal effects while preserving caregiver costs and the annual forecast', () => {
+test('crying previews move all your ratings one way and each parent the other, matching the annual forecast', () => {
   const state = toddler();
   state.age = 1;
   state.focus = { work: 3, social: 3, family: 3, self: 3 };
-  const expected = {
-    intelligence: [-.28, -.14, .14, .28, .41],
-    stability: [-.24, -.12, .12, .24, .36],
-    health: [-.09, -.04, 0, .05, .09],
-  };
-  const parentStability = [.1, 0, -.3, -.6, -.9];
+  const keys = ['intelligence', 'strength', 'attractiveness', 'social', 'creativity', 'health', 'stability'];
   for (let cryLevel = 1; cryLevel <= 5; cryLevel++) {
     state.cryLevel = cryLevel;
     const before = structuredClone(state);
     const entries = choiceImpacts(state);
-    for (const [stat, amounts] of Object.entries(expected)) {
+    const amount = .1 * (cryLevel - 3);
+    for (const stat of keys) {
       const entry = entries.find(entry => entry.stat === stat && !entry.parentId);
-      if (!amounts[cryLevel - 1]) assert.equal(entry, undefined);
-      else assert.ok(Math.abs(entry.change - amounts[cryLevel - 1]) < 1e-10, `${stat} at cry level ${cryLevel}`);
+      if (!amount) assert.equal(entry, undefined);
+      else assert.ok(Math.abs(entry.change - amount) < 1e-10, `${stat} at cry level ${cryLevel}`);
     }
     const forecast = annualForecast(state);
     for (const parent of state.parents) {
       const predicted = forecast.parents.find(person => person.id === parent.id);
-      for (const [stat, amount] of [['stability', parentStability[cryLevel - 1]], ['relationship', .1 * (cryLevel - 3)]]) {
+      for (const stat of ['health', 'stability', 'relationship']) {
         const entry = entries.find(entry => entry.parentId === parent.id && entry.stat === stat);
         if (!amount) assert.equal(entry, undefined);
-        else assert.ok(Math.abs(entry.change - amount) < 1e-10, `${stat} for ${parent.id} at cry level ${cryLevel}`);
-        assert.ok(Math.abs(predicted[stat].change - amount) < 1e-10, 'preview and annual parent changes use the same scale');
+        else assert.ok(Math.abs(entry.change + amount) < 1e-10, `${stat} for ${parent.id} at cry level ${cryLevel}`);
+        assert.ok(Math.abs(predicted[stat].change + amount) < 1e-10, 'preview and annual parent changes use the same scale');
       }
     }
-    assert.ok(!entries.some(entry => entry.stat === 'lifestyle' || entry.stat === 'strength' && !entry.parentId));
-    assert.deepEqual(state, before, 'previewing the scaled changes preserves saves and RNG');
+    assert.ok(!entries.some(entry => entry.stat === 'lifestyle'));
+    assert.deepEqual(state, before, 'previewing the changes preserves saves and RNG');
   }
 });
 

@@ -108,9 +108,7 @@ test('all five stats exist at birth with established natural ratings and average
   const slow = copy(fast);
   for (const { key } of SKILLS) { fast.aptitudes[key] = 3; slow.aptitudes[key] = -3; }
   advanceMatchedQuietYears(fast, slow);
-  for (const key of ['intelligence', 'social', 'creativity']) assert.ok(fast.stats[key] > slow.stats[key], `${key} practice responds to affinity`);
-  assert.equal(fast.stats.strength, 5, 'untrained infant Strength does not grow from affinity alone');
-  assert.equal(slow.stats.strength, 5);
+  for (const { key } of SKILLS) assert.ok(fast.stats[key] > slow.stats[key], `${key} gains from crying respond to affinity`);
   const parent = adult(90); haveChild(parent);
   for (const { key } of SKILLS) assert.ok(parent.children[0].stats[key] >= 0 && parent.children[0].stats[key] <= 10);
 });
@@ -201,14 +199,15 @@ test('one click advances one year, toddler activities start at two, school at fi
   assert.equal(setBabyChoice(state, 'cry').ok, false);
 });
 
-test('crying improves non-physical development more but stresses both parents', () => {
+test('crying raises all your ratings and lowers both parents Health, Mental stability and relationship', () => {
   const cry = createGame({ seed: 3 }), quiet = copy(cry);
   setBabyChoice(cry, 'cry'); setBabyChoice(quiet, 'quiet');
   advanceYear(cry); advanceYear(quiet);
-  for (const key of ['intelligence', 'social', 'creativity', 'stability']) assert.ok(cry.stats[key] > quiet.stats[key]);
-  assert.equal(cry.stats.strength, quiet.stats.strength, 'crying does not train strength');
-  assert.equal(cry.stats.attractiveness, quiet.stats.attractiveness);
-  for (let i = 0; i < 2; i++) assert.ok(cry.parents[i].stats.stability < quiet.parents[i].stats.stability);
+  for (const key of Object.keys(cry.stats)) assert.ok(cry.stats[key] > quiet.stats[key], `crying raises ${key}`);
+  for (let i = 0; i < 2; i++) {
+    for (const key of ['health', 'stability']) assert.ok(cry.parents[i].stats[key] < quiet.parents[i].stats[key], `crying lowers parent ${key}`);
+    assert.ok(cry.parents[i].relationship < quiet.parents[i].relationship, 'crying lowers parent relationships');
+  }
 });
 
 test('aptitude changes development speed without leaving the stat scale', () => {
@@ -682,6 +681,8 @@ test('a young heir keeps a deceased parents household support through guardiansh
   while (parent.age < 80) advanceYear(parent);
   haveChild(parent);
   while (parent.age < 85) advanceYear(parent);
+  // Temporary household support never passes to an heir (tested elsewhere); start without any.
+  parent.effects = [];
   const household = parent.lifestyle = 7;
   parent.alive = false; parent.death = { cause: 'disease', age: parent.age };
   succeed(parent, parent.children[0].id);

@@ -63,8 +63,17 @@ export const FOCUS_BALANCE = {
   // Raw per-unit inputs, before CHOICE_STAT_MULTIPLIER and the yearly scale.
   friendsSocial: .06, // Friends raises Social only
   familyParentHealth: .08, // Family and Family time: each caregiver's Health
-  // Each caregiver's Health by cry level 1-5, halved like the other cry effects.
-  cryParentHealth: [.1, 0, -.1, -.2, -.3],
+};
+
+// Crying at ages 0-1 (development.js) is one rule. Each cry level above
+// neutralLevel raises all seven of your ratings by playerStep a year and lowers
+// each caregiver's Health, Mental stability and relationship by parentStep;
+// each level below does the opposite. Natural aptitude and yearly variation
+// change the size of a change, never its direction.
+export const CRY_BALANCE = {
+  neutralLevel: 3,
+  playerStep: .1,
+  parentStep: .1,
 };
 
 // School (school.js, engine.js). Stage ages are inclusive; each stage keeps its

@@ -1,8 +1,8 @@
-import { annualForecast, effectiveStats, needsEducationChoice, focusLimits, caregivers, JOBS } from './engine.js?v=realistic-lifespans';
-import { infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentFocusCoefficient, unemploymentStabilityChange, toddlerActivityEffects, toddlerActivityNeutral, toddlerActivitySteps, schoolFocusEffects, schoolFocusSteps, focusChoiceEffects, focusEffectStrength, standardFocusCoefficients, TODDLER_FOCUS, TODDLER_ACTIVITY_EFFECTS, PARENT_FAMILY_HEALTH_GAIN, PARENT_FAMILY_RELATIONSHIP_GAIN } from './development.js?v=realistic-lifespans';
-import { DEFAULT_FOCUS, focusEffect, focusNeutralFor, isSchoolActivityFocus } from './focus-rules.js?v=realistic-lifespans';
-import { changedRating } from './rating-changes.js?v=realistic-lifespans';
-import { fameFocusKey } from './fame.js?v=realistic-lifespans';
+import { annualForecast, effectiveStats, needsEducationChoice, focusLimits, caregivers, JOBS } from './engine.js?v=simple-crying';
+import { infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentFocusCoefficient, unemploymentStabilityChange, toddlerActivityEffects, toddlerActivityNeutral, toddlerActivitySteps, schoolFocusEffects, schoolFocusSteps, focusChoiceEffects, focusEffectStrength, standardFocusCoefficients, TODDLER_FOCUS, TODDLER_ACTIVITY_EFFECTS, PARENT_FAMILY_HEALTH_GAIN, PARENT_FAMILY_RELATIONSHIP_GAIN } from './development.js?v=simple-crying';
+import { DEFAULT_FOCUS, focusEffect, focusNeutralFor, isSchoolActivityFocus } from './focus-rules.js?v=simple-crying';
+import { changedRating } from './rating-changes.js?v=simple-crying';
+import { fameFocusKey } from './fame.js?v=simple-crying';
 
 const nonzero = value => Math.abs(value) > .000001;
 const keyOf = entry => `${entry.parentId || 'you'}:${entry.stat}`;
@@ -187,4 +187,34 @@ export function choiceImpacts(state) {
     }
     return { ...entry, level };
   });
+}
+
+// Crying is one rule, so its preview reads as one line for you and one for
+// your parents: the ratings that can still move, their direction and their
+// relative strength. Parents with matching changes share a line, and a rating
+// held at its limit drops out of its line.
+const CRY_STAT_ORDER = ['health', 'stability', 'attractiveness', 'intelligence', 'strength', 'social', 'creativity', 'relationship'];
+export function cryImpactLines(state) {
+  if (state.age >= 2) return [];
+  const entries = choiceImpacts(state);
+  const group = list => {
+    const lines = [];
+    for (const entry of [...list].sort((a, b) => CRY_STAT_ORDER.indexOf(a.stat) - CRY_STAT_ORDER.indexOf(b.stat))) {
+      const change = Math.sign(entry.change);
+      let line = lines.find(item => item.change === change && item.level === entry.level);
+      if (!line) lines.push(line = { change, level: entry.level, stats: [] });
+      line.stats.push(entry.stat);
+    }
+    return lines;
+  };
+  const result = group(entries.filter(entry => !entry.parentId)).map(line => ({ target: 'you', ...line }));
+  for (const parentId of new Set(entries.filter(entry => entry.parentId).map(entry => entry.parentId))) {
+    for (const line of group(entries.filter(entry => entry.parentId === parentId))) {
+      const same = result.find(item => item.target === 'parents' && item.change === line.change
+        && item.level === line.level && item.stats.join() === line.stats.join());
+      if (same) same.parentIds.push(parentId);
+      else result.push({ target: 'parents', ...line, parentIds: [parentId] });
+    }
+  }
+  return result;
 }

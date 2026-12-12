@@ -5,6 +5,7 @@ import { BIRTH_CONDITIONS, MAX_BIRTH_CONDITIONS, applyBirthConditions, aptitudeB
 import { createGame, advanceYear, resolveEventChoice, EVENTS, effectiveStats, fitFocusAllocation, GENETICS_BALANCE } from '../engine.js';
 import { eventChances } from '../events.js';
 import { PERCENTILE_REFERENCE } from '../percentile-reference.js';
+import { CRY_BALANCE } from '../balance.js';
 
 test('childhood skill changes come only from chosen practice, without background deductions or gains', () => {
   const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-12, `${label}: ${actual} vs ${expected}`);
@@ -22,10 +23,10 @@ test('childhood skill changes come only from chosen practice, without background
     const state = { ...person, age };
     const before = structuredClone(state);
     const crying = infantChoiceEffects(state), total = skillChanges(state);
-    near(crying.intelligence, .414, 'maximum crying Intelligence contribution');
-    near(crying.social, .138, 'maximum crying Social contribution');
-    near(total.intelligence, .414, 'Intelligence changes solely from crying');
-    near(total.social, .138, 'Social changes solely from crying');
+    for (const key of ['intelligence', 'strength', 'social', 'creativity']) {
+      near(crying[key], 2 * CRY_BALANCE.playerStep, `maximum crying ${key} contribution`);
+      near(total[key], 0, `${key} has no other infant practice without care`);
+    }
     assert.deepEqual(state, before, 'reading development leaves ratings and choices unchanged');
   }
   assert.deepEqual(skillChanges({ ...person, age: 18, focus: { work: 2, social: 2, family: 2, self: 2 } }),
@@ -112,7 +113,7 @@ test('aptitude helps learning and retention while care and older-age focus still
   assert.ok(older.intelligence > .05 && older.intelligence < skillChanges(person(0)).intelligence);
   const baby = { ...person(0), age: 0, cryLevel: 3 };
   assert.ok(skillChanges({ ...baby, careFocus: 5 }).intelligence > skillChanges({ ...baby, careFocus: 1 }).intelligence);
-  assert.ok(skillChanges({ ...baby, cryLevel: 5 }).social > skillChanges({ ...baby, cryLevel: 1 }).social);
+  assert.ok(infantChoiceEffects({ ...baby, cryLevel: 5 }).social > infantChoiceEffects({ ...baby, cryLevel: 1 }).social);
   assert.deepEqual(skillChanges({ ...person(0), alive: false }), { intelligence: 0, strength: 0, social: 0, creativity: 0 });
 });
 
@@ -169,36 +170,30 @@ test('childhood wellbeing stays unchanged at low and high ratings without a caus
   assert.ok(rested.health > strained.health);
   assert.ok(rested.stability > strained.stability);
   const baby = { ...child, age: 0 };
-  assert.ok(childhoodWellbeing({ ...baby, cryLevel: 5 }).health > childhoodWellbeing({ ...baby, cryLevel: 1 }).health);
+  assert.ok(infantChoiceEffects({ ...baby, cryLevel: 5 }).health > infantChoiceEffects({ ...baby, cryLevel: 1 }).health);
+  assert.deepEqual(childhoodWellbeing({ ...baby, cryLevel: 5 }), { health: 0, stability: 0 }, 'a baby’s wellbeing changes come from crying alone');
   assert.deepEqual(childhoodWellbeing({ ...child, age: 18 }), { health: 0, stability: 0 });
   assert.deepEqual(childhoodWellbeing({ ...child, alive: false }), { health: 0, stability: 0 });
   assert.deepEqual(child.stats, { health: 5, stability: 5 });
 });
 
-test('crying choice effects isolate the selected level from background development and care', () => {
+test('crying moves every rating by the same step, apart from care and other development', () => {
+  const keys = ['intelligence', 'strength', 'attractiveness', 'social', 'creativity', 'health', 'stability'];
   for (const age of [0, 1]) for (const aptitude of [-3, 0, 3]) for (const careFocus of [1, 3, 5]) {
     const baby = { age, alive: true, careFocus,
-      stats: { intelligence: 2, strength: 8, social: 4, creativity: 7, health: 9, stability: 2 },
-      aptitudes: { intelligence: aptitude, strength: aptitude, social: aptitude, creativity: aptitude, health: aptitude, stability: aptitude } };
+      stats: { intelligence: 2, strength: 8, attractiveness: 5, social: 4, creativity: 7, health: 9, stability: 2 },
+      aptitudes: Object.fromEntries(keys.map(key => [key, aptitude])) };
     const before = structuredClone(baby);
+    const response = amount => amount * (amount >= 0 ? 1 + aptitude * .08 : 1 - aptitude * .07);
     const levels = Array.from({ length: 5 }, (_, index) => ({ ...baby, cryLevel: index + 1 }));
     const choices = levels.map(infantChoiceEffects);
     for (let index = 0; index < choices.length; index++) {
-      const effect = choices[index];
-      assert.equal(effect.strength, 0);
-      for (const key of ['intelligence', 'stability']) assert.ok(index < 2 ? effect[key] < 0 : effect[key] > 0);
-      if (index === 0) continue;
-      assert.ok(effect.intelligence > choices[index - 1].intelligence);
-      assert.ok(effect.stability > choices[index - 1].stability);
-      for (const key of ['intelligence', 'strength', 'social', 'creativity']) {
-        const annualDifference = skillChanges(levels[index])[key] - skillChanges(levels[0])[key];
-        assert.ok(Math.abs(annualDifference - (effect[key] - choices[0][key])) < 1e-10,
-          `${key} preview isolates exactly the effect used in the annual mean`);
+      for (const key of keys) {
+        assert.ok(Math.abs(choices[index][key] - response(CRY_BALANCE.playerStep * (index - 2))) < 1e-12, `${key} at cry level ${index + 1}`);
+        if (index) assert.ok(choices[index][key] > choices[index - 1][key], `${key} rises with every cry level`);
       }
-      for (const key of ['health', 'stability']) {
-        const annualDifference = childhoodWellbeing(levels[index])[key] - childhoodWellbeing(levels[0])[key];
-        assert.ok(Math.abs(annualDifference - (effect[key] - choices[0][key])) < 1e-10);
-      }
+      assert.deepEqual(skillChanges(levels[index]), skillChanges(levels[0]), 'care and development do not depend on crying');
+      assert.deepEqual(childhoodWellbeing(levels[index]), { health: 0, stability: 0 });
     }
     assert.deepEqual(baby, before, 'reading choice effects is pure');
     for (const inactive of [{ ...baby, age: 2 }, { ...baby, alive: false }]) {
@@ -262,7 +257,7 @@ test('toddler play, electronics and crafts have distinct development effects', (
     assert.deepEqual(childhoodWellbeing({ ...toddler, cryLevel: 1 }), childhoodWellbeing({ ...toddler, cryLevel: 5 }));
   }
   const baby = { ...toddler, age: 1 };
-  assert.ok(skillChanges({ ...baby, cryLevel: 5 }).social > skillChanges({ ...baby, cryLevel: 1 }).social);
+  assert.ok(infantChoiceEffects({ ...baby, cryLevel: 5 }).social > infantChoiceEffects({ ...baby, cryLevel: 1 }).social);
 });
 
 test('toddler events follow play, electronics and crafts while school events begin at five', () => {
