@@ -6,6 +6,7 @@ import { createSchoolRecord } from '../school.js';
 import { skillChanges, childhoodWellbeing, schoolAppearanceChange, schoolFocusEffects } from '../development.js';
 import { schoolChoiceImpacts } from '../choice-impacts.js';
 import { changedRating } from '../rating-changes.js';
+import { expectedSpareFocus } from './helpers/spare-focus.js';
 
 const copy = value => structuredClone(value);
 const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-10, `${label}: ${actual} versus ${expected}`);
@@ -195,7 +196,9 @@ test('school entry opens unjoined activities and adulthood drops only school foc
   toddler.focus = { work: 0, social: 2, family: 2, self: 2, creative: 4 };
   const school = quietMean(toddler);
   assert.equal(school.age, 5);
-  assert.deepEqual(school.focus, { work: 0, social: 2, family: 2, self: 2, sports: 0, extracurricular: 0 });
+  // Record 047: School is raised to neutral, then Family gets the last spare point; activities stay unjoined.
+  assert.deepEqual(school.focus, expectedSpareFocus(school, { work: 0, social: 2, family: 2, self: 2, sports: 0, extracurricular: 0 }));
+  assert.deepEqual(school.focus, { work: 2, social: 2, family: 3, self: 2, sports: 0, extracurricular: 0 });
   assert.deepEqual(school.yearSummary.decisions, { focus: toddler.focus, workLabel: 'Play', focusMax: 4, focusBudget: 10 });
   assert.equal(validateSave(school), true);
   const teen = student(17);
@@ -205,7 +208,9 @@ test('school entry opens unjoined activities and adulthood drops only school foc
   teen.focus = { work: 0, social: 0, family: 2, self: 2, sports: 2, extracurricular: 2 };
   const adult = quietMean(teen);
   assert.equal(adult.age, 18);
-  assert.deepEqual(adult.focus, { work: 0, social: 0, family: 2, self: 2 }, 'freed school points stay unspent');
+  // Record 047: freed school points are placed, raising the empty focuses to neutral.
+  assert.deepEqual(adult.focus, expectedSpareFocus(adult, { work: 0, social: 0, family: 2, self: 2 }), 'freed school points are placed');
+  assert.deepEqual(adult.focus, { work: 2, social: 2, family: 2, self: 2 });
   assert.deepEqual(adult.yearSummary.decisions, { focus: teen.focus, workLabel: 'School', focusMax: 4, focusBudget: 9, focusCaps: { sports: 2, extracurricular: 2 } });
   assert.equal(validateSave(adult), true);
 });

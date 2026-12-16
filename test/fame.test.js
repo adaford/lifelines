@@ -99,8 +99,9 @@ test('fame invitations persist, decline without a draw, and start exactly one re
 
 test('actual yearly rolls offer every fame route while respecting activity eligibility, one invitation and the shared cap', () => {
   const original = fixture(), before = copy(original), odds = eventOdds(original);
-  for (const [id, chance] of [['fame_sports_offer', .2], ['fame_extracurricular_offer', .2], ['fame_personal_offer', .05]]) {
-    assert.equal(odds.find(event => event.id === id).chance, chance);
+  // Record 047 career prospects: soccer (8) x0.7, chess (3) x1.2.
+  for (const [id, chance] of [['fame_sports_offer', .2 * .7], ['fame_extracurricular_offer', .2 * 1.2], ['fame_personal_offer', .05]]) {
+    assert.ok(Math.abs(odds.find(event => event.id === id).chance - chance) < 1e-12, id);
   }
   assert.deepEqual(original, before);
   const paused = copy(original); paused.school.sports.id = 'lacrosse'; paused.lifestyle = 6;
@@ -267,7 +268,8 @@ test('switching away from a famous source checks the new activity against househ
   state.school.offers.sports = ['lacrosse'];
   for (const parent of state.parents) { parent.lifestyle = 5; parent.career.progress = 5; }
   state.lifestyle = householdLifestyle(state);
-  assert.equal(state.lifestyle, 7);
+  // Soccer fame pays 1.3 times the rating bonus (career prospect 8, record 047): 5 + 2 x 1.3.
+  assert.equal(state.lifestyle, 7.6);
   reloadUnchanged(state);
   const before = copy(state);
   assert.equal(enrollSchoolActivity(state, 'sports', 'lacrosse').ok, false, 'lost sponsorship cannot pay the new activity requirement');
@@ -290,7 +292,7 @@ test('ending fame removes support for a child without caregivers while preservin
   state.fame.rating = 10;
   state.school.offers.sports = ['lacrosse'];
   state.lifestyle = householdLifestyle(state);
-  assert.equal(state.lifestyle, 7);
+  assert.equal(state.lifestyle, 7.6, 'soccer fame pays 1.3 times the rating bonus (record 047)');
   assert.equal(householdLifestyle(state, false), 5);
   const before = copy(state);
   assert.equal(enrollSchoolActivity(state, 'sports', 'lacrosse').ok, false);
@@ -304,7 +306,7 @@ test('ending fame removes support for a child without caregivers while preservin
   assert.equal(deceased.fame, null);
   assert.equal(deceased.lifestyle, 5, 'death also ends temporary support without retaining it as the fallback');
   assert.equal(deceased.yearSummary.fame.after, null);
-  assert.equal(deceased.yearSummary.lifestyle.before, 7);
+  assert.equal(deceased.yearSummary.lifestyle.before, 7.6);
   assert.equal(deceased.yearSummary.lifestyle.after, 5, 'the final review records the support ending');
   reloadUnchanged(deceased);
   const ordinary = fixture(15, null);

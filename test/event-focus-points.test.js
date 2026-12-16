@@ -4,6 +4,7 @@ import { EVENTS, createGame, advanceYear, annualForecast, resolveEventChoice,
   validateSave, migrateSave, setFocus, focusLimits, currentEffects, effectiveStats } from '../engine.js';
 import { defaultFocus, focusBudget, temporaryFocusPoints } from '../focus-rules.js';
 import { createSchoolRecord } from '../school.js';
+import { expectedSpareFocus } from './helpers/spare-focus.js';
 
 const copy = value => structuredClone(value);
 const calm = { mortalityRandom: () => 1, growthRandom: () => 0, parentCareerRandom: () => 1 };
@@ -70,7 +71,13 @@ test('a point-only choice immediately reduces the budget for one complete turn a
   assert.equal(next.yearSummary.decisions.focusPointModifier, -1);
   assert.equal(next.effects.some(entry => entry.id === id), false);
   assert.equal(focusBudget(next), 9);
-  assert.deepEqual(next.focus, state.focus, 'expiry restores capacity without refilling allocations');
+  // Record 047: the restored point is placed at the new year, and can still be lowered to rest.
+  assert.deepEqual(next.focus, expectedSpareFocus(next, state.focus), 'expiry restores capacity and places the point');
+  assert.equal(spent(next), 9);
+  const rested = copy(next);
+  assert.equal(setFocus(rested, 'self', rested.focus.self - 1).ok, true);
+  assert.equal(spent(rested), 8, 'a placed point can be left unused');
+  assert.equal(validateSave(rested), true);
   assert.equal(validateSave(next), true);
   assert.deepEqual(migrateSave(copy(next)), next, 'the reduced historical budget remains valid after the effect expires');
 });
@@ -95,13 +102,15 @@ test('timed point changes stack with each other and lifelong budgets while caps 
   assert.equal(temporaryFocusPoints(next), 1);
   assert.equal(focusLimits(next).self, 4);
   assert.equal(focusLimits(next).social, 1);
-  assert.deepEqual(next.focus, state.focus);
+  assert.deepEqual(next.focus, expectedSpareFocus(next, state.focus), 'spare points avoid the capped Social focus');
+  assert.equal(next.focus.social, 1);
+  assert.equal(spent(next), 11);
   assert.equal(validateSave(next), true);
   const expired = quietYear(next);
   assert.equal(expired.yearSummary.decisions.focusPointModifier, 1);
   assert.equal(expired.yearSummary.decisions.focusBudget, 11);
   assert.equal(focusBudget(expired), 10);
-  assert.deepEqual(expired.focus, state.focus);
+  assert.equal(spent(expired), 10, 'the expired allowance trims the allocation back to the new total');
   assert.equal(validateSave(expired), true);
 });
 
@@ -164,7 +173,7 @@ test('expiry of a positive point allowance trims only the newly excessive alloca
   assert.deepEqual(migrateSave(copy(next)), next);
 });
 
-test('birthday transitions preserve the recorded modifier and use the new stage budget without refilling', () => {
+test('birthday transitions preserve the recorded modifier and use the new stage budget and place spare points', () => {
   const toddler = pupil(4);
   choice(toddler, { focusPoints: -1, years: 2 });
   const school = quietYear(toddler);
@@ -174,7 +183,9 @@ test('birthday transitions preserve the recorded modifier and use the new stage 
   assert.equal(school.yearSummary.decisions.focusPointModifier, -1);
   assert.equal(school.yearSummary.decisions.focus.creative, toddler.focus.creative);
   assert.equal(focusBudget(school), 8);
-  assert.equal(spent(school), 7, 'the removed crafts allocation remains unspent');
+  const { creative, ...carried } = toddler.focus;
+  assert.deepEqual(school.focus, expectedSpareFocus(school, { ...carried, sports: 0, extracurricular: 0 }), 'the removed crafts allocation is placed by the spare-point rule');
+  assert.equal(spent(school), 8);
   assert.equal(validateSave(school), true);
   const teen = pupil(17);
   teen.focus.work = 4; teen.focus.social = 1;

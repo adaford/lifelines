@@ -4,6 +4,7 @@ import { createGame, advanceYear, annualForecast, migrateSave, validateSave, foc
 import { skillChanges, childhoodWellbeing, toddlerActivityEffects } from '../development.js';
 import { toddlerChoiceImpacts } from '../choice-impacts.js';
 import { changedRating } from '../rating-changes.js';
+import { expectedSpareFocus } from './helpers/spare-focus.js';
 
 const copy = value => structuredClone(value);
 const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-10, `${label}: ${actual} versus ${expected}`);
@@ -124,6 +125,8 @@ test('capped Electronics keeps its custom units after reload, clips bounds, and 
     assert.deepEqual(advanced.yearSummary.stats, forecast.stats);
     assert.equal(advanced.effects.length, 0);
     assert.equal(focusLimits(advanced).social, 4);
-    assert.equal(advanced.focus.social, points, 'expiry does not restore old allocations');
+    // Record 047: any spare points are placed by the rule at the new year; a full allocation is left as chosen.
+    assert.deepEqual(advanced.focus, expectedSpareFocus(advanced, reloaded.focus), 'expiry leaves the chosen allocation and places only spare points');
+    assert.ok(advanced.focus.social >= points);
   }
 });

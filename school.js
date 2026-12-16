@@ -1,6 +1,7 @@
-import { heightReference } from './growth.js?v=concise-events';
-import { fameActivityMatches } from './fame.js?v=concise-events';
-import { SCHOOL_BALANCE } from './balance.js?v=concise-events';
+import { heightReference } from './growth.js?v=focus-grades-prospects';
+import { fameActivityMatches } from './fame.js?v=focus-grades-prospects';
+import { SCHOOL_BALANCE } from './balance.js?v=focus-grades-prospects';
+import { activityProspect } from './activity-prospects.js?v=focus-grades-prospects';
 
 // Fictional school activities and success rules, independent of save mutation
 // and the gameplay RNG. The engine supplies effective ratings and any draw.
@@ -31,6 +32,8 @@ export function schoolOfferRules(lifestyle) {
   return { chance: .2 + .08 * rating, medianCount: Math.max(2, Math.round(rating)) };
 }
 
+// Each activity carries its 1-10 career prospect (record 047).
+const withProspect = kind => entry => Object.freeze({ ...entry, careerProspect: activityProspect(kind, entry.id) });
 export const SPORTS = Object.freeze([
   sport('basketball', 'Basketball', { strength: .7, height: .3 }),
   sport('soccer', 'Soccer'),
@@ -60,7 +63,7 @@ export const SPORTS = Object.freeze([
   sport('sport_climbing', 'Sport climbing', { strength: .55, intelligence: .3, stability: .15 }),
   sport('figure_skating', 'Figure skating', { strength: .5, creativity: .35, stability: .15 }),
   sport('artistic_swimming', 'Artistic swimming', { strength: .5, creativity: .3, health: .2 }),
-]);
+].map(withProspect('sports')));
 
 export const EXTRACURRICULARS = Object.freeze([
   activity('chess', 'Chess club', { intelligence: 1 }),
@@ -85,7 +88,7 @@ export const EXTRACURRICULARS = Object.freeze([
   activity('volunteering', 'Volunteering', { social: 1 }),
   activity('language_club', 'Language club', { intelligence: .6, social: .4 }),
   activity('film_club', 'Film club', { creativity: .7, social: .3 }),
-]);
+].map(withProspect('extracurricular')));
 
 const catalog = kind => kind === 'sports' ? SPORTS : kind === 'extracurricular' ? EXTRACURRICULARS : [];
 export const schoolActivity = (kind, id) => catalog(kind).find(entry => entry.id === id) || null;
@@ -97,7 +100,9 @@ export const currentSchoolEnrollment = (person, kind) => kind === 'sports'
   ? person.education.sport : person?.school?.[kind];
 export const currentSchoolActivity = (person, kind) => schoolActivity(kind, currentSchoolEnrollment(person, kind)?.id);
 
-const STUDY_GRADE_BASELINES = [50, 65, 80, 90, 97];
+// Record 047: grades are harder to earn. Intelligence 3.7 with 3 study points
+// is a B-, and with 4 an A-.
+const STUDY_GRADE_BASELINES = [50, 64, 76, 84, 94];
 export function gradeScore(study, intelligence) {
   const points = clamp(finite(study), 0, 4);
   const lower = Math.floor(points), upper = Math.ceil(points);

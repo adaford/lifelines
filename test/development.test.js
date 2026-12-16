@@ -288,6 +288,8 @@ test('neutral focus leaves ratings unchanged without consuming RNG in previews',
 
 test('v7 migration preserves existing height, bonds, random state and non-infant appearance', () => {
   const legacy = legacyV7(aged(10, 584));
+  // Version 7 saves never filled a ninth school point; record 047 now places it, so leave one unspent as a real v7 save would.
+  legacy.focus.work--;
   legacy.parents[0].relationship = 6.3;
   legacy.parents[1].relationship = 9.1;
   const before = copy(legacy);

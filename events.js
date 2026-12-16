@@ -1,13 +1,13 @@
 // Fictional life-sim probabilities and consequences, not real-world risk estimates.
 // Each eligible event gets an independent yearly roll. The engine caps a year at five.
 // Low/high factors are curved so extreme traits matter much more than small changes.
-import { legacyFocusValue, focusMaxFor } from './focus-rules.js?v=concise-events';
-import { APTITUDE_EVENTS } from './cross-aptitude-events.js?v=concise-events';
-import { schoolActivity, activityEligible, gradeScore } from './school.js?v=concise-events';
-import { boostStatRates, statEventFactor } from './event-rates.js?v=concise-events';
-import { LIFE_PERSONAL_EVENTS } from './life-events.js?v=concise-events';
-import { aptitudeBounds } from './birth-conditions.js?v=concise-events';
-import { SCHOOL_BALANCE } from './balance.js?v=concise-events';
+import { legacyFocusValue, focusMaxFor } from './focus-rules.js?v=focus-grades-prospects';
+import { APTITUDE_EVENTS } from './cross-aptitude-events.js?v=focus-grades-prospects';
+import { schoolActivity, activityEligible, gradeScore } from './school.js?v=focus-grades-prospects';
+import { boostStatRates, statEventFactor } from './event-rates.js?v=focus-grades-prospects';
+import { LIFE_PERSONAL_EVENTS } from './life-events.js?v=focus-grades-prospects';
+import { aptitudeBounds } from './birth-conditions.js?v=focus-grades-prospects';
+import { SCHOOL_BALANCE } from './balance.js?v=focus-grades-prospects';
 
 const low = key => [key, 'low'];
 const high = key => [key, 'high'];

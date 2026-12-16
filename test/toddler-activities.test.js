@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createGame, advanceYear, setFocus, validateSave, migrateSave, annualForecast } from '../engine.js';
 import { TODDLER_FOCUS, skillChanges, childhoodWellbeing, toddlerActivityEffects } from '../development.js';
+import { expectedSpareFocus } from './helpers/spare-focus.js';
 
 const copy = value => structuredClone(value);
 const toddler = () => {
@@ -133,7 +134,9 @@ test('age two unlocks five activities and the school transition preserves the co
   assert.equal(advanceYear(state, survives).ok, true);
   assert.equal(state.age, 5);
   assert.deepEqual(state.yearSummary.decisions, { focus: decisions, workLabel: 'Play', focusMax: 4, focusBudget: 10 });
-  assert.deepEqual(state.focus, { work: 3, social: 0, family: 2, self: 1, sports: 0, extracurricular: 0 });
+  // Record 047: the crafts points are placed, first raising Friends and Yourself to neutral.
+  assert.deepEqual(state.focus, expectedSpareFocus(state, { work: 3, social: 0, family: 2, self: 1, sports: 0, extracurricular: 0 }));
+  assert.deepEqual(state.focus, { work: 3, social: 2, family: 2, self: 2, sports: 0, extracurricular: 0 });
   assert.equal(validateSave(state), true);
   assert.deepEqual(migrateSave(state), state);
 });

@@ -183,6 +183,7 @@ test('one click advances one year, toddler activities start at two, school at fi
   state.conditions = [];
   assert.equal(setFocus(state, 'work', 0).ok, false);
   for (let age = 1; age <= 19; age++) {
+    finishChoices(state); // school milestone choices such as honors can still arrive without random events
     if (needsEducationChoice(state)) assert.equal(chooseEducation(state, 'work').ok, true);
     assert.equal(advanceYearAction(state, { mortalityRandom: () => 1, eventRandom: () => 1 }).ok, true); assert.equal(state.age, age);
     assert.equal(stage(state), age < 2 ? 'baby' : age < 5 ? 'toddler' : age < 13 ? 'child' : age < 18 ? 'teen' : 'adult');
@@ -488,6 +489,8 @@ test('v2 upgrades preserve school, current careers, and adults without consuming
   const examples = [[young, 'school', 0], [eighteen, 'undecided', 10], [unemployed, 'workforce', 10], [worker, 'workforce', 10], [professional, 'graduate', 15]];
   for (const [state, status, count] of examples) {
     state.effects = []; // These legacy career fixtures predate lifestyle event modifiers.
+    // Versions 1-2 had no condition focus points, so a point record 047 placed from one stays unspent here.
+    while (Object.values(state.focus).reduce((sum, points) => sum + points, 0) > 2 * Object.keys(state.focus).length) state.focus.work--;
     const sharedLifestyle = householdLifestyle(state);
     for (const parent of state.parents) if (parent.alive !== false) parent.lifestyle = sharedLifestyle; // Legacy parents shared one household rating.
     for (const old of [v2Save(state), legacySave(state)]) {
@@ -1013,6 +1016,7 @@ test('intelligence, stability, social focus, and athletic work strongly alter re
   assert.ok(chance('injury') > shopInjury * 4);
   assert.ok(chance('sports_sprain') > 0);
   state.age = 15; state.education = { status: 'school', years: 0 }; state.jobId = null;
+  state.focus.work = 3; // record 047: two study points now top out below the A that good grades need
   state.stats.intelligence = 1; const weakGrades = chance('good_grades');
   state.stats.intelligence = 10; assert.ok(chance('good_grades') > weakGrades * 20);
   assert.equal(chance('financial_scam'), 0);

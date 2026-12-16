@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { afterEach, describe, test } from 'node:test';
 import { parseHTML } from 'linkedom';
 import { toLegacyCentimeters, stripWellbeingAptitudes, legacyRatingFloor } from './helpers/legacy-height.js';
+import { expectedSpareFocus } from './helpers/spare-focus.js';
 import { MAX_FOCUS, focusBudget, defaultFocus } from '../focus-rules.js';
 import { createSchoolRecord, gradeLetter, activityGradeLetter, SPORTS, EXTRACURRICULARS } from '../school.js';
 import { createCollegeOffers, collegeById, collegeGradeScore } from '../college.js';
@@ -1232,14 +1233,16 @@ test('study headaches show a reduced budget for one full turn and preserve recor
   assert.ok(expired,'an event-free next routine isolates the recovery');
   assert.equal(expired.yearSummary.decisions.focusBudget,8);
   assert.equal(expired.yearSummary.decisions.focusPointModifier,-1);
-  assert.deepEqual(expired.focus,expiryInput.focus,'the returned point stays unspent');
+  // Record 047: the returned point is placed for the new year.
+  assert.deepEqual(expired.focus,expectedSpareFocus(expired,expiryInput.focus),'the returned point is placed by the spare-point rule');
   assert.equal(focusBudget(expired),9);
   ui=await mount(expired);
-  assert.equal(ui.query('.focus-panel .panel-heading .tag').textContent,'8 / 9 POINTS');
+  assert.equal(ui.query('.focus-panel .panel-heading .tag').textContent,'9 / 9 POINTS');
   assert.equal(ui.all('.active-effects').length,0);
-  assert.equal(ui.query('.focus-row[data-focus-key="work"] [data-delta="1"]').disabled,false);
   assert.match(ui.query('.journal-list').textContent,/-1 focus point this year/,'the recorded past outcome remains visible after expiry');
   assert.deepEqual(ui.saved(),expired,'reading the expired effect history never restores old allocations or edits recorded budgets');
+  ui.click('.focus-row[data-focus-key="self"] [data-delta="-1"]');
+  assert.equal(ui.query('.focus-panel .panel-heading .tag').textContent,'8 / 9 POINTS','a placed point can still be lowered to rest');
 });
 
 test('every displayed option applies its own lasting consequences without advancing time', async () => {
@@ -1424,17 +1427,18 @@ test('college sport choices use the adult budget and show separate college repor
   let ui=await mount(fixture);
   ui.click('[data-action="college-sport-options"]');
   assert.equal(ui.all('[data-action="college-sport-join"]').length,SPORTS.length);
-  assert.equal(ui.query('[data-action="college-sport-join"][data-id="lacrosse"]').disabled,true);
-  assert.match(ui.query('.modal-body').textContent,/Free one focus point to join/);
-  ui.click('.modal [data-action="close"]');
-  ui.click('.focus-row[data-focus-key="self"] [data-delta="-1"]');
-  ui.click('[data-action="college-sport-options"]');
+  // Record 047: a full budget no longer blocks joining; the point comes from the largest other focus.
   assert.equal(ui.query('[data-action="college-sport-join"][data-id="lacrosse"]').disabled,false);
+  assert.doesNotMatch(ui.query('.modal-body').textContent,/Free one focus point/);
+  assert.match(ui.query('.modal-body').textContent,/Joining takes a point from your largest other focus when none is free/);
+  assert.match(ui.query('[data-offer-id="basketball"]').textContent,/Career prospect\??: 10\/10/);
+  assert.doesNotMatch(ui.query('.modal-body').textContent,/Training:/);
   ui.click('[data-action="college-sport-join"][data-id="lacrosse"]');
   const saved=ui.saved();
   assert.equal(saved.education.sport.id,'lacrosse');
   assert.deepEqual(saved.school.sports,fixture.school.sports);
   assert.equal(saved.focus.sports,1);
+  assert.deepEqual(saved.focus,{...fixture.focus,self:fixture.focus.self-1,sports:1},'ties give up Yourself first');
   assert.match(ui.query('.college-sport-success').textContent,/College success N\/A/);
   const row=ui.query('.focus-row[data-focus-key="sports"]');
   assert.match(row.textContent,/Lacrosse/);
@@ -3321,9 +3325,10 @@ test('School GPA displays letter grades and help without changing the report whe
 
 test('expected GPA updates with study and effective Intelligence while preserving the earned report', async () => {
   for(const [age,intelligence,bonus,letters] of [
-    [5,5,0,['F-','D','B-','A-','A+']],
-    [10,1,2,['F-','D-','C','B','A']],
-    [17,8,0,['F','C-','B','A','A+']],
+    // Record 047 study baselines 50/64/76/84/94.
+    [5,5,0,['F-','D','C','B','A']],
+    [10,1,2,['F-','D-','C-','B-','A-']],
+    [17,8,0,['F','C-','B-','A-','A+']],
   ]) {
     const fixture=ageTo(createGame({seed:121}),age);
     fixture.conditions=[]; fixture.effects=[]; fixture.focus={...defaultFocus(fixture),work:0,social:fixture.age<18?1:2}; // room for four study points in the 9-point school budget
@@ -3492,7 +3497,8 @@ test('fame profile separates learning and household bonuses, stays on Year, and 
   assert.equal(ui.query('.fame-source').textContent,'Soccer');
   assert.match(ui.query('.fame-maintenance').textContent,/Sports focus/);
   assert.match(ui.query('.fame-learning-bonus').textContent,/\+5 Social learning ability.*Fame bonus/);
-  assert.match(ui.query('.fame-household-support').textContent,/\+1\.5 household Lifestyle/);
+  // Soccer's career prospect 8 pays 1.3 times the rating bonus (record 047): 1 x 1.3 + .5 support.
+  assert.match(ui.query('.fame-household-support').textContent,/\+1\.8 household Lifestyle/);
   assert.equal(ui.all('.fame-card .aptitude').length,0);
   assert.equal(ui.query('.status-strip [data-stat="social"] .aptitude').getAttribute('aria-label'),'Natural aptitude +1');
   ui.click('.fame-card [data-topic="fame"]');
@@ -3686,7 +3692,8 @@ test('annual enrollment offers unlock zero-to-two controls, apply lifestyle gate
   ui.click('[data-action="school-offers"][data-kind="sports"]');
   assert.equal(ui.all('.school-offer').length,3);
   assert.deepEqual(ui.all('.school-offer').map(card=>card.dataset.offerId),fixture.school.offers.sports);
-  assert.match(ui.query('.school-offer[data-offer-id="basketball"]').textContent,/Performance: Strength, Taller height.*Training: Strength\./);
+  assert.match(ui.query('.school-offer[data-offer-id="basketball"]').textContent,/Performance: Strength, Taller height\..*Career prospect\??: 10\/10/);
+  assert.doesNotMatch(ui.query('.school-offer[data-offer-id="basketball"]').textContent,/Training/,'training matches performance, so only Performance is listed');
   assert.doesNotMatch(ui.query('.school-offer[data-offer-id="basketball"]').textContent,/Health/);
   assert.equal(ui.query('[data-action="school-enroll"][data-id="lacrosse"]').disabled,true);
   assert.match(ui.query('.school-offer[data-offer-id="lacrosse"]').textContent,/Lifestyle 7\.0/);
@@ -3714,7 +3721,7 @@ test('annual enrollment offers unlock zero-to-two controls, apply lifestyle gate
   ui.click('.focus-row[data-focus-key="family"] [data-delta="-1"]');
   ui.click('[data-action="school-offers"][data-kind="extracurricular"]');
   assert.equal(ui.all('.school-offer').length,3);
-  assert.match(ui.query('.school-offer[data-offer-id="chess"]').textContent,/Training: Intelligence\./);
+  assert.match(ui.query('.school-offer[data-offer-id="chess"]').textContent,/Performance: Intelligence\..*Career prospect\??: 3\/10/);
   ui.click('[data-action="school-enroll"][data-id="chess"]');
   assert.deepEqual(ui.saved().school.extracurricular,{id:'chess',success:null});
   assert.equal(ui.saved().focus.extracurricular,1);
@@ -3931,7 +3938,8 @@ test('new sports display their broader performance factors and train exactly the
     ui.click('[data-action="school-offers"][data-kind="sports"]');
     assert.equal(ui.all('.school-offer').length,3);
     const card=ui.query(`.school-offer[data-offer-id="${id}"]`);
-    assert.deepEqual([...card.querySelectorAll('p')].map(paragraph=>paragraph.textContent),[`Performance: ${performance}.`,`Training: ${performance}.`]);
+    // Training always equals performance, so only Performance and the career prospect are listed (record 047).
+    assert.deepEqual([...card.querySelectorAll('p')].map(paragraph=>paragraph.textContent.replace('?:',':')),[`Performance: ${performance}.`,`Career prospect: ${SPORTS.find(sport=>sport.id===id).careerProspect}/10`]);
     assert.deepEqual(ui.saved(),before,'viewing performance requirements does not change ratings or consume RNG');
     assert.equal(ui.writes(),writes);
     ui.click(`[data-action="school-enroll"][data-id="${id}"]`);

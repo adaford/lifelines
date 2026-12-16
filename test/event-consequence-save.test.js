@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import * as game from '../engine.js';
 import { focusBudget } from '../focus-rules.js';
+import { expectedSpareFocus } from './helpers/spare-focus.js';
 
 const baselineUrl = new URL('../.baselines/event-consequences/engine.js', import.meta.url);
 const baseline = existsSync(baselineUrl) ? await import(baselineUrl.href) : null;
@@ -90,7 +91,7 @@ test('genuine pre-change empty pending choices and clipped history load exactly 
   exactReads(loaded);
 });
 
-test('meaningful focus commitments survive reload, expire after a complete year and do not refill points', () => {
+test('meaningful focus commitments survive reload, expire after a complete year and then place the recovered point', () => {
   const state = lifeAt(game, 12);
   state.conditions = [];
   state.focus = game.fitFocusAllocation(state, { work: 3, social: 2, family: 1, self: 2, sports: 0, extracurricular: 0 });
@@ -104,7 +105,9 @@ test('meaningful focus commitments survive reload, expire after a complete year 
   assert.deepEqual(restored, state);
   assert.equal(focusBudget(state), originalBudget);
   assert.equal(state.effects.some(effect => effect.id === 'study_headache'), false);
-  assert.deepEqual(state.focus, allocation);
+  // Record 047: the recovered point is placed by the spare-point rule at the new year.
+  assert.deepEqual(state.focus, expectedSpareFocus(state, allocation));
+  assert.equal(Object.values(state.focus).reduce((sum, points) => sum + points, 0), originalBudget);
   exactReads(state);
 });
 

@@ -1,6 +1,6 @@
 # Design log
 
-Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 046 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
+Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 047 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
 
 Rules that predate the log are in [`docs/original-spec/`](../original-spec/): [agent-rules.md](../original-spec/agent-rules.md), [game-rules.md](../original-spec/game-rules.md) and [handoff.md](../original-spec/handoff.md).
 
@@ -40,7 +40,8 @@ Code: `development.js`, `rating-changes.js`.
 
 Code: `focus-rules.js`, `choice-impacts.js`, `development.js`.
 
-- Records: 044 (crying rule and its You/Parents preview), 042 (school budget 9; Friends, Family and Yourself effects; caregiver Health), 041 (toddler activity order), 037 (adult focus normalization), 034, 016 (stacking capacity and minimums), 015 (temporary focus-point effects), 007 (school budget and activity focus), 006 (toddler Electronics and Family time curves), 002 (base rules: 0-4 points, neutral 2, budgets, the shared curve).
+- Records: 047 (spare points placed every year; joining takes a point from the largest other focus), 044 (crying rule and its You/Parents preview), 042 (school budget 9; Friends, Family and Yourself effects; caregiver Health), 041 (toddler activity order), 037 (adult focus normalization), 034, 016 (stacking capacity and minimums), 015 (temporary focus-point effects), 007 (school budget and activity focus), 006 (toddler Electronics and Family time curves), 002 (base rules: 0-4 points, neutral 2, budgets, the shared curve).
+- 047 replaces the no-refill rule of 015, 016 and 033: spare points, including ones returned when an effect expires, are placed at the end of every year.
 - 044 replaces the crying parts of 005 and 042: crying now moves all your ratings one way and each caregiver's Health, Mental stability and relationship the other.
 - Original spec: the focus and preview bullets of "Preserve the game's intent" in agent-rules.md.
 
@@ -48,7 +49,7 @@ Code: `focus-rules.js`, `choice-impacts.js`, `development.js`.
 
 Code: `school.js`.
 
-- Records: 042 (stage GPAs, end-of-stage rewards, first-year offers, training from success stats), 028 (expected activity success), 021 (random invitation sizes), 019 (Lifestyle-based invitations), 014 (expected GPA, inactivity effects), 013 (letter grades for activities), 010 (sport variety), 009 (participation units, height advantages, unrated first year), 007 (grades and enrollment).
+- Records: 047 (harder grade curve; Performance-only activity cards; career prospect 1–10), 042 (stage GPAs, end-of-stage rewards, first-year offers, training from success stats), 028 (expected activity success), 021 (random invitation sizes), 019 (Lifestyle-based invitations), 014 (expected GPA, inactivity effects), 013 (letter grades for activities), 010 (sport variety), 009 (participation units, height advantages, unrated first year), 007 (grades and enrollment).
 - Offer counts changed three times: five per category in 007, three in 010, Lifestyle-based in 019, and a random size around a Lifestyle median in 021. 009 replaces the activity training scale and starting success of 007.
 - School-linked events: 033, 015.
 
@@ -62,7 +63,7 @@ Code: `college.js`, `college-sports.js`, `housing.js`.
 
 Code: `jobs.js`, `career-profiles.js`, `career-rules.js`, `parent-careers.js`, `lifestyle.js`.
 
-- Records: 037 (resource ceiling), 035.
+- Records: 047 (athlete pay ceiling follows the sport's career prospect), 037 (resource ceiling), 035.
 - Original spec: "Household lifestyle" and "Careers and education" in handoff.md.
 
 ### Events: catalog, odds and outcomes
@@ -84,7 +85,7 @@ Code: `app.js`, `event-causes.js`, and the render-only lookups `event-copy-histo
 
 Code: `fame.js`, `fame-events.js`.
 
-- Records: 037, 036 (college teams), 032 (fame rises and falls through focus, not through fame events), 030.
+- Records: 047 (career prospect scales activity fame odds and Lifestyle), 037, 036 (college teams), 032 (fame rises and falls through focus, not through fame events), 030.
 
 ### Perks, affinities and genetics
 
@@ -112,7 +113,7 @@ Code: `growth.js`, `mortality.js`, `percentiles.js`, `percentile-reference.js`, 
 
 Code: `app.js`, `styles.css`, `display.js`, `profile-view.js`, `narrative.js`, `choice-impacts.js`.
 
-- Records: 045 (How to play focus budgets follow `focusBudget`), 044 (crying preview lines and help; parent Health in the year review), 042 (parent Health, aligned parent bars, Career-tab GPA), 041, 039, 038 (dating potential and profiles), 036 (college and housing screens), 035 (career cards), 031, 030 (fame panel), 028, 027, 024, 023, 022, 016, 014, 013, 011 (perk rows).
+- Records: 047 (career prospect on activity cards and its help), 045 (How to play focus budgets follow `focusBudget`), 044 (crying preview lines and help; parent Health in the year review), 042 (parent Health, aligned parent bars, Career-tab GPA), 041, 039, 038 (dating potential and profiles), 036 (college and housing screens), 035 (career cards), 031, 030 (fame panel), 028, 027, 024, 023, 022, 016, 014, 013, 011 (perk rows).
 - Original spec: "Preserve the game's intent" in agent-rules.md is the main layout specification; see also "Designed for phones" in game-rules.md and "Interface and validation" in handoff.md.
 
 ### Code structure
@@ -125,6 +126,7 @@ Newest first.
 
 | No. | Date | Record | Areas |
 | --- | --- | --- | --- |
+| 047 | 16 December 2026 | [Focus defaults, harder grades and career prospects](047-focus-defaults-grades-and-career-prospects.md) | Focus, school, fame, careers, interface |
 | 046 | 16 December 2026 | [Concise events](046-concise-events.md) | Events |
 | 045 | 12 December 2026 | [How to play focus budgets](045-how-to-play-focus-budgets.md) | Interface |
 | 044 | 12 December 2026 | [Simple crying](044-simple-crying.md) | Ratings, focus, interface |

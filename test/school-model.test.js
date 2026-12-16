@@ -15,10 +15,13 @@ function pupil(age = 12) {
 }
 
 test('study sets the main grade and Intelligence adjusts it without making effort ineffective', () => {
-  assert.deepEqual([0, 1, 2, 3, 4].map(study => gradeScore(study, 5)), [50, 65, 80, 90, 97]);
-  assert.equal(gradeScore(3, 3), 86);
-  assert.equal(gradeScore(3, 3), gradeScore(2, 8), 'more study lets a lower-Intelligence pupil match a higher-Intelligence pupil');
-  assert.deepEqual([0, 1, 2, 3, 4].map(study => gradeScore(study, 0)), [50, 55, 70, 80, 87]);
+  // Record 047 baselines: 50/64/76/84/94.
+  assert.deepEqual([0, 1, 2, 3, 4].map(study => gradeScore(study, 5)), [50, 64, 76, 84, 94]);
+  assert.equal(gradeScore(3, 3), 80);
+  assert.equal(gradeScore(3, 3), gradeScore(2, 7), 'more study lets a lower-Intelligence pupil match a higher-Intelligence pupil');
+  assert.equal(gradeLetter(gradeScore(3, 3.7)), 'B-', 'Intelligence 3.7 with three study points earns a B-');
+  assert.equal(gradeLetter(gradeScore(4, 3.7)), 'A-', 'and an A- with four');
+  assert.deepEqual([0, 1, 2, 3, 4].map(study => gradeScore(study, 0)), [50, 54, 66, 74, 84]);
   assert.equal(gradeScore(0, 10), 60, 'high Intelligence does not replace study');
   assert.ok(gradeScore(4, 0) > gradeScore(0, 10));
   for (const intelligence of [0, 1.2, 5, 9.9, 10]) {
@@ -35,10 +38,10 @@ test('Intelligence has a bounded adjustment and fractional study grades interpol
     assert.deepEqual(results, [...results].sort((a, b) => a - b));
     assert.ok(results.every(score => Math.abs(score - baseline) <= 10));
   }
-  assert.equal(gradeScore(.25, 5), 53.8);
-  assert.equal(gradeScore(2.5, 5), 85);
-  assert.equal(gradeScore(3.5, 5), 93.5);
-  assert.equal(gradeScore(3, 6.55), 93.1);
+  assert.equal(gradeScore(.25, 5), 53.5);
+  assert.equal(gradeScore(2.5, 5), 80);
+  assert.equal(gradeScore(3.5, 5), 89);
+  assert.equal(gradeScore(3, 6.55), 87.1);
   assert.equal(gradeScore(-2, 5), 50);
   assert.equal(gradeScore(20, 20), 100);
   assert.equal(gradeScore(NaN, 5), 50);
@@ -252,8 +255,8 @@ test('a school record computes a starting grade without inventing a completed re
   person.stats.intelligence = 8;
   const expected = copy(person);
   const record = createSchoolRecord(person);
-  assert.equal(record.gpa, 86);
-  assert.equal(gradeLetter(record.gpa), 'B');
+  assert.equal(record.gpa, 82, 'record 047: baseline 76 for two study points, plus 6 for Intelligence 8');
+  assert.equal(gradeLetter(record.gpa), 'B-');
   assert.equal(record.reportedAge, null);
   assert.equal(record.offersAge, 5);
   assert.equal(record.sports, null);

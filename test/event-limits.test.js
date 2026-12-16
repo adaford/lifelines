@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { legacyRatingFloor } from './helpers/legacy-height.js';
 import { defaultFocus } from '../focus-rules.js';
 import { createSchoolRecord } from '../school.js';
+import { expectedSpareFocus } from './helpers/spare-focus.js';
 import {
   EVENTS, createGame, setFocus, focusLimits, focusLimitDetails, advanceYear,
   annualForecast, resolveEventChoice, validateSave, migrateSave,
@@ -147,7 +148,9 @@ test('stage changes apply only the matching caps and transfer creative points wi
   assert.equal(state.age, 5);
   assert.equal(state.effects[0].years, 1);
   assert.deepEqual(focusLimits(state), { work: 4, social: 0, family: 4, self: 1, sports: 0, extracurricular: 0 });
-  assert.deepEqual(state.focus, { work: 2, social: 0, family: 2, self: 1, sports: 0, extracurricular: 0 });
+  // Record 047: points that fit no capped focus go to the lowest open everyday focus.
+  assert.deepEqual(state.focus, expectedSpareFocus(state, { work: 2, social: 0, family: 2, self: 1, sports: 0, extracurricular: 0 }));
+  assert.deepEqual(state.focus, { work: 4, social: 0, family: 4, self: 1, sports: 0, extracurricular: 0 });
   assert.equal(state.yearSummary.decisions.focus.creative, 4);
   assert.equal(validateSave(state), true);
   assert.match(setFocus(state, 'social', 1).reason, /Friends is limited to 0/);

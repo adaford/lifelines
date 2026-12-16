@@ -191,7 +191,9 @@ test('college sport reports preserve high-school records and obey the adult focu
   assert.equal(leaveCollegeSport(state).ok, true);
   assert.equal(state.education.sport, undefined);
   assert.equal(state.focus.sports, undefined);
-  assert.equal(Object.values(state.focus).reduce((sum, points) => sum + points, 0), usedBeforeLeaving - 2);
+  // Record 047: the two freed points are placed straight back into everyday focus.
+  assert.equal(usedBeforeLeaving, focusBudget(state));
+  assert.equal(Object.values(state.focus).reduce((sum, points) => sum + points, 0), focusBudget(state));
   assert.deepEqual(state.school, highSchool);
   reload(state);
 });

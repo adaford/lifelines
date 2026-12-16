@@ -180,7 +180,8 @@ test('real college sports invitations survive reload and acceptance across gradu
     for (let attempt = 0; attempt < 200 && !invited; attempt++) {
       const state = copy(original);
       state.rng = (state.rng + Math.imul(attempt, 2654435761)) >>> 0;
-      assert.equal(advanceYear(state, { eventRandom: () => .05, mortalityRandom: () => 1,
+      // Soccer's career prospect 8 caps college fame at .06 x 0.7 = .042 (record 047).
+      assert.equal(advanceYear(state, { eventRandom: () => .03, mortalityRandom: () => 1,
         growthRandom: () => 0, parentCareerRandom: () => 1, fameRandom: () => 1 }).ok, true);
       if (state.pendingEvents.some(event => event.eventId === 'fame_sports_offer')) invited = state;
     }

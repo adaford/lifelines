@@ -6,6 +6,7 @@ import { focusBudget, temporaryFocusPoints } from '../focus-rules.js';
 import { createSchoolRecord, EXTRACURRICULARS } from '../school.js';
 import { heightReference } from '../growth.js';
 import { changedRating } from '../rating-changes.js';
+import { expectedSpareFocus } from './helpers/spare-focus.js';
 
 const ids = ['school_sports_injury', 'sports_teammate_invite', 'study_headache', 'teacher_study_feedback',
   'school_activity_showcase', 'club_deadline_pressure', 'school_friends_outing', 'family_recipe_lesson'];
@@ -60,7 +61,7 @@ test('eight school activity events keep concrete outcomes and temporary time cos
   }
 });
 
-test('a rolled club deadline removes one total point for the next full year, including entry into adulthood, then expires without refilling', () => {
+test('a rolled club deadline removes one total point for the next full year, including entry into adulthood, then expires and places the recovered point', () => {
   const event = additions.find(event => event.id === 'club_deadline_pressure');
   for (const age of [12, 17]) {
     const original = pupil(age);
@@ -113,7 +114,9 @@ test('a rolled club deadline removes one total point for the next full year, inc
     assert.equal(completed.effects.some(effect => effect.id === pointEffect.id && effect.focusPoints === -1), false);
     assert.equal(temporaryFocusPoints(completed), 0);
     assert.equal(focusBudget(completed), age === 17 ? 8 : 9);
-    assert.deepEqual(completed.focus, allocated, 'expiry restores the total budget without allocating the recovered point');
+    // Record 047: the recovered point is placed for the new year by the spare-point rule.
+    assert.deepEqual(completed.focus, expectedSpareFocus(completed, allocated), 'expiry restores the total budget and places the recovered point');
+    assert.equal(Object.values(completed.focus).reduce((sum, points) => sum + points, 0), focusBudget(completed));
     assert.equal(validateSave(completed), true);
     assert.deepEqual(migrateSave(copy(completed)), completed, 'the expired effect leaves its historical decision budget valid');
   }

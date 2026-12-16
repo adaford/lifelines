@@ -1,8 +1,8 @@
-import { legacyFocusValue } from './focus-rules.js?v=concise-events';
-import { gradeScore } from './school.js?v=concise-events';
-import { boostStatRates, statEventFactor } from './event-rates.js?v=concise-events';
-import { EVENT_BALANCE } from './balance.js?v=concise-events';
-import { LIFE_FAMILY_EVENTS } from './life-events.js?v=concise-events';
+import { legacyFocusValue } from './focus-rules.js?v=focus-grades-prospects';
+import { gradeScore } from './school.js?v=focus-grades-prospects';
+import { boostStatRates, statEventFactor } from './event-rates.js?v=focus-grades-prospects';
+import { EVENT_BALANCE } from './balance.js?v=focus-grades-prospects';
+import { LIFE_FAMILY_EVENTS } from './life-events.js?v=focus-grades-prospects';
 // Fictional household events. Subject changes affect the named person; player
 // changes affect you. Relationship changes affect your bond with that person.
 // Individual rolls join the ordinary event pool and share its five-event cap.

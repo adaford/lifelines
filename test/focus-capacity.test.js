@@ -5,6 +5,7 @@ import { EVENTS, createGame, advanceYear, annualForecast, resolveEventChoice,
   enrollSchoolActivity, leaveSchoolActivity, effectiveStats, fitFocusAllocation } from '../engine.js';
 import { defaultFocus, focusBudget } from '../focus-rules.js';
 import { createSchoolRecord } from '../school.js';
+import { expectedSpareFocus } from './helpers/spare-focus.js';
 
 const calm = { mortalityRandom: () => 1, growthRandom: () => 0, parentCareerRandom: () => 1 };
 const copy = value => structuredClone(value);
@@ -59,12 +60,15 @@ test('repeated capacity penalties stack independently and expire after complete 
   const next = quietYear(state);
   assert.equal(focusLimits(next).work, 3);
   assert.equal(next.effects.length, 1);
-  assert.equal(next.focus.work, 2, 'expired capacity does not refill the allocation');
+  // Record 047: the two points the cap removed are placed at the new year, within the remaining cap.
+  assert.deepEqual(next.focus, expectedSpareFocus(next, state.focus), 'freed points are placed by the spare-point rule');
+  assert.ok(next.focus.work <= 3);
+  assert.equal(Object.values(next.focus).reduce((sum, points) => sum + points, 0), 9);
   assert.equal(next.yearSummary.decisions.focus.work, 2);
   assert.equal(validateSave(next), true);
   const ended = quietYear(next);
   assert.equal(focusLimits(ended).work, 4);
-  assert.equal(ended.focus.work, 2);
+  assert.deepEqual(ended.focus, next.focus, 'a full allocation is left as chosen when a cap expires');
   assert.equal(validateSave(ended), true);
 });
 

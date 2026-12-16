@@ -1,38 +1,39 @@
 // Lifelines: deterministic, browser-independent simulation rules.
 // All public actions mutate their state and return { ok, reason? }.
-import { createSaveValidator } from './save-schema.js?v=concise-events';
-import { JOBS } from './jobs.js?v=concise-events';
-import { careerFit, careerYear } from './career-rules.js?v=concise-events';
-import { collegeById, createCollegeOffers, collegeGradeScore, graduateJobOffers } from './college.js?v=concise-events';
-import { collegeSportSuccessAfterYear, collegeSportFameChance, professionalSportChance } from './college-sports.js?v=concise-events';
-import { HOUSING_BALANCE, nextHousing, housingLifestyle, housingChanges } from './housing.js?v=concise-events';
-import { MAX_RESOURCES, lifestyleFromResources, changedLifestyle } from './lifestyle.js?v=concise-events';
-import { GENETICS_BALANCE, inheritRatings, inheritAffinities, inheritedGrowthFactor } from './genetics.js?v=concise-events';
+import { createSaveValidator } from './save-schema.js?v=focus-grades-prospects';
+import { JOBS } from './jobs.js?v=focus-grades-prospects';
+import { careerFit, careerYear } from './career-rules.js?v=focus-grades-prospects';
+import { collegeById, createCollegeOffers, collegeGradeScore, graduateJobOffers } from './college.js?v=focus-grades-prospects';
+import { collegeSportSuccessAfterYear, collegeSportFameChance, professionalSportChance } from './college-sports.js?v=focus-grades-prospects';
+import { activityProspect, prospectPayFactor } from './activity-prospects.js?v=focus-grades-prospects';
+import { HOUSING_BALANCE, nextHousing, housingLifestyle, housingChanges } from './housing.js?v=focus-grades-prospects';
+import { MAX_RESOURCES, lifestyleFromResources, changedLifestyle } from './lifestyle.js?v=focus-grades-prospects';
+import { GENETICS_BALANCE, inheritRatings, inheritAffinities, inheritedGrowthFactor } from './genetics.js?v=focus-grades-prospects';
 export { GENETICS_BALANCE };
 export { lifestyleFromResources };
-import { EVENTS as PERSONAL_EVENTS, eventChances } from './events.js?v=concise-events';
-import { FAMILY_EVENTS, familyEventChances } from './family-events.js?v=concise-events';
-import { FAME_EVENTS, fameEventChances } from './fame-events.js?v=concise-events';
-import { hasFame, fameFocusKey, fameActivityMatches, fameStartingRating, fameNextRating, fameLossChance, fameLifestyleBonus } from './fame.js?v=concise-events';
-import { eventStatCause } from './event-causes.js?v=concise-events';
-import { eventDescriptionAtAge } from './life-events.js?v=concise-events';
-import { authoredConsequence, eventCanOccur, balanceEventOdds } from './event-rates.js?v=concise-events';
-import { mortalityRisk, rollMortality } from './mortality.js?v=concise-events';
-import { heightReference, advanceGrowth } from './growth.js?v=concise-events';
-import { initialParentCareer, careerForecast, advanceParentCareer } from './parent-careers.js?v=concise-events';
-import { naturalSkillRating, skillChanges, childhoodWellbeing, wellbeingResponse, infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentStabilityChange, standardFocusPractice, schoolAppearanceChange, DEVELOPMENT_BALANCE, BIRTH_VARIATION, SKILL_VARIATION, TODDLER_FOCUS, PARENT_FAMILY_RELATIONSHIP_GAIN, PARENT_FAMILY_STABILITY_GAIN, YEARLY_DECISION_SCALE } from './development.js?v=concise-events';
-import { PERCENTILE_REFERENCE } from './percentile-reference.js?v=concise-events';
-import { normalPercentile } from './percentiles.js?v=concise-events';
-import { changedRating } from './rating-changes.js?v=concise-events';
-import { MAX_FOCUS, DEFAULT_FOCUS, focusMaxFor, focusNeutralFor, isSchoolActivityFocus, focusEffect, focusKeysForAge, focusBudget, temporaryFocusPoints, defaultFocus, legacyFocusValue } from './focus-rules.js?v=concise-events';
-import { SCHOOL_OFFER_COUNT, schoolActivity, currentSchoolEnrollment, currentSchoolActivity, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, annualSchoolOffers, createSchoolRecord, schoolStage, recordStageGrade } from './school.js?v=concise-events';
-import { SCHOOL_BALANCE, AGING_BALANCE } from './balance.js?v=concise-events';
-import { assignBirthConditions, applyBirthConditions, getBirthConditions, conditionFocusLimits, aptitudeBounds } from './birth-conditions.js?v=concise-events';
+import { EVENTS as PERSONAL_EVENTS, eventChances } from './events.js?v=focus-grades-prospects';
+import { FAMILY_EVENTS, familyEventChances } from './family-events.js?v=focus-grades-prospects';
+import { FAME_EVENTS, fameEventChances } from './fame-events.js?v=focus-grades-prospects';
+import { hasFame, fameFocusKey, fameActivityMatches, fameStartingRating, fameNextRating, fameLossChance, fameLifestyleBonus } from './fame.js?v=focus-grades-prospects';
+import { eventStatCause } from './event-causes.js?v=focus-grades-prospects';
+import { eventDescriptionAtAge } from './life-events.js?v=focus-grades-prospects';
+import { authoredConsequence, eventCanOccur, balanceEventOdds } from './event-rates.js?v=focus-grades-prospects';
+import { mortalityRisk, rollMortality } from './mortality.js?v=focus-grades-prospects';
+import { heightReference, advanceGrowth } from './growth.js?v=focus-grades-prospects';
+import { initialParentCareer, careerForecast, advanceParentCareer } from './parent-careers.js?v=focus-grades-prospects';
+import { naturalSkillRating, skillChanges, childhoodWellbeing, wellbeingResponse, infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentStabilityChange, standardFocusPractice, schoolAppearanceChange, DEVELOPMENT_BALANCE, BIRTH_VARIATION, SKILL_VARIATION, TODDLER_FOCUS, PARENT_FAMILY_RELATIONSHIP_GAIN, PARENT_FAMILY_STABILITY_GAIN, YEARLY_DECISION_SCALE } from './development.js?v=focus-grades-prospects';
+import { PERCENTILE_REFERENCE } from './percentile-reference.js?v=focus-grades-prospects';
+import { normalPercentile } from './percentiles.js?v=focus-grades-prospects';
+import { changedRating } from './rating-changes.js?v=focus-grades-prospects';
+import { MAX_FOCUS, DEFAULT_FOCUS, focusMaxFor, focusNeutralFor, isSchoolActivityFocus, focusEffect, focusKeysForAge, focusBudget, temporaryFocusPoints, defaultFocus, legacyFocusValue } from './focus-rules.js?v=focus-grades-prospects';
+import { SCHOOL_OFFER_COUNT, schoolActivity, currentSchoolEnrollment, currentSchoolActivity, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, annualSchoolOffers, createSchoolRecord, schoolStage, recordStageGrade } from './school.js?v=focus-grades-prospects';
+import { SCHOOL_BALANCE, AGING_BALANCE } from './balance.js?v=focus-grades-prospects';
+import { assignBirthConditions, applyBirthConditions, getBirthConditions, conditionFocusLimits, aptitudeBounds } from './birth-conditions.js?v=focus-grades-prospects';
 export { DEVELOPMENT_BALANCE };
-export { heightPercentile } from './growth.js?v=concise-events';
-export { mortalityRisk } from './mortality.js?v=concise-events';
-import { datingPotential as datingPotentialRules, meetingChances as meetingRules, relationshipOdds as attractionRules, proposalChance as proposalRules, pregnancyChance as pregnancyRules, gestatingActor, createProspects, oneNightChance as casualRules, attractivenessAgeChange, appearanceDeclineAge } from './relationships.js?v=concise-events';
-export { JOBS, JOB_CATEGORIES } from './jobs.js?v=concise-events';
+export { heightPercentile } from './growth.js?v=focus-grades-prospects';
+export { mortalityRisk } from './mortality.js?v=focus-grades-prospects';
+import { datingPotential as datingPotentialRules, meetingChances as meetingRules, relationshipOdds as attractionRules, proposalChance as proposalRules, pregnancyChance as pregnancyRules, gestatingActor, createProspects, oneNightChance as casualRules, attractivenessAgeChange, appearanceDeclineAge } from './relationships.js?v=focus-grades-prospects';
+export { JOBS, JOB_CATEGORIES } from './jobs.js?v=focus-grades-prospects';
 export const EVENTS = [...PERSONAL_EVENTS, ...FAMILY_EVENTS, ...FAME_EVENTS];
 const EVENT_BY_ID = new Map(EVENTS.map(event => [event.id, event]));
 
@@ -320,6 +321,40 @@ function clampFocusToLimits(state) {
     excess--;
   }
 }
+// Record 047: every year starts with all focus points placed. A focus below its
+// neutral amount is raised first; the rest goes to the lowest everyday focus,
+// Family first on ties (closest to the old unspent-rest outcome), then the
+// usual order. Lowering a focus afterwards still rests.
+function placeSpareFocus(state) {
+  if (state.age < 2 || state.ended || state.needsSuccession) return;
+  const keys = focusKeys(state), limits = focusLimits(state);
+  const room = key => (state.focus[key] || 0) < limits[key];
+  let spare = focusBudget(state) - keys.reduce((sum, key) => sum + (state.focus[key] || 0), 0);
+  for (const key of keys) while (spare > 0 && (state.focus[key] || 0) < focusNeutralFor(state, key) && room(key)) { state.focus[key] = (state.focus[key] || 0) + 1; spare--; }
+  const everyday = keys.filter(key => !['sports', 'extracurricular'].includes(key)).sort((a, b) => (b === 'family') - (a === 'family'));
+  while (spare > 0) {
+    const open = everyday.filter(room);
+    if (!open.length) break;
+    const key = open.reduce((lowest, next) => state.focus[next] < state.focus[lowest] ? next : lowest);
+    state.focus[key]++; spare--;
+  }
+}
+// Record 047: joining an activity takes the points it needs from the largest
+// other focus (Yourself, Family, Friends, then School or Work on ties) instead
+// of asking the player to free them first. Returns null when nothing can move.
+function focusMakingRoom(state, key, starting, budget = focusBudget(state)) {
+  const focus = { ...state.focus, [key]: starting };
+  const minimums = focusMinimums(state);
+  const order = ['self', 'family', 'social', 'work', 'creative', 'extracurricular', 'sports'].filter(other => other !== key && Object.hasOwn(focus, other));
+  let excess = Object.values(focus).reduce((sum, points) => sum + points, 0) - budget;
+  while (excess > 0) {
+    const open = order.filter(other => focus[other] > (minimums[other] || 0));
+    if (!open.length) return null;
+    const from = open.reduce((largest, next) => focus[next] > focus[largest] ? next : largest);
+    focus[from]--; excess--;
+  }
+  return focus;
+}
 // Simulations can select a desired allocation using the same active constraints
 // as player actions without mutating the person, effects, or random stream.
 export function fitFocusAllocation(state, allocation) {
@@ -358,11 +393,11 @@ export function enrollSchoolActivity(state, kind, id) {
   if (!activity || !activityEligible(candidate, activity)) return fail('Your lifestyle does not meet this activity’s requirement.');
   if (focusLimits(candidate)[kind] < 1) return fail('This activity is currently restricted.');
   const starting = Math.min(focusLimits(candidate)[kind], Math.max(1, state.focus[kind], focusMinimums(candidate)[kind]));
-  const required = starting - state.focus[kind];
-  if (Object.values(state.focus).reduce((sum, value) => sum + value, 0) + required > focusBudget(state)) return fail(required === 1 ? 'Free one focus point before joining this activity.' : `Free ${required} focus points before joining this activity.`);
+  const focus = focusMakingRoom(state, kind, starting);
+  if (!focus) return fail('Your other focus minimums leave no room for this activity this year.');
   if (endsFame) endFame(state, 'A different direction', 'Switching activities ends the public profile built around your previous activity.');
   state.school[kind] = { id, success: null };
-  state.focus[kind] = starting;
+  state.focus = focus;
   return ok();
 }
 export function leaveSchoolActivity(state, kind) {
@@ -372,6 +407,7 @@ export function leaveSchoolActivity(state, kind) {
   if (hasFame(state) && state.fame.kind === kind) endFame(state, 'Leaving the spotlight', 'You leave the activity that brought you public attention.');
   state.school[kind] = null;
   state.focus[kind] = 0;
+  placeSpareFocus(state);
   return ok();
 }
 export function setBabyChoice(state, choice) {
@@ -461,10 +497,11 @@ export function joinCollegeSport(state, id) {
   const maximum = focusLimits(candidate).sports;
   if (maximum < 1) return fail('This sport is currently restricted.');
   const starting = Math.min(maximum, Math.max(1, state.focus.sports || 0, focusMinimums(candidate).sports));
-  if (Object.values(state.focus).reduce((sum, points) => sum + points, 0) + starting - (state.focus.sports || 0) > focusBudget(candidate)) return fail('Free a focus point before joining a college sport.');
+  const focus = focusMakingRoom({ ...state, focus: { sports: 0, ...state.focus } }, 'sports', starting, focusBudget(candidate));
+  if (!focus) return fail('Your other focus minimums leave no room for a college sport this year.');
   if (endsFame) endFame(state, 'A different direction', 'Switching sports ends the public profile built around your previous sport.');
   state.education.sport = candidate.education.sport;
-  state.focus.sports = starting;
+  state.focus = focus;
   return ok();
 }
 export function leaveCollegeSport(state) {
@@ -474,6 +511,7 @@ export function leaveCollegeSport(state) {
   if (fameActivityMatches(state, 'sports', state.education.sport.id)) endFame(state, 'Leaving the spotlight', 'You leave your college sport.');
   delete state.education.sport;
   clampFocusToLimits(state);
+  placeSpareFocus(state);
   return ok();
 }
 export function canTakeJob(state, job) {
@@ -711,8 +749,16 @@ function parentCareersForYear(state, careerRandom, growthRandom) {
 function selectedCollegeOffer(state) {
   return state.collegeApplications?.offers.find(offer => offer.collegeId === state.education.collegeId);
 }
+// A professional athlete's pay follows their sport's career prospect (record 047).
+export function careerJob(state, job) {
+  const sport = job?.id === 'athlete' ? state?.education?.sport?.id : null;
+  if (!sport) return job;
+  const pay = prospectPayFactor(activityProspect('sports', sport));
+  const maxSalary = Math.round(job.maxSalary * pay);
+  return { ...job, maxSalary, maxLifestyle: lifestyleFromResources(maxSalary, 0) };
+}
 function currentIncome(state) {
-  const job = JOBS.find(candidate => candidate.id === state.jobId);
+  const job = careerJob(state, JOBS.find(candidate => candidate.id === state.jobId));
   return careerYear({ job, stats: effectiveStats(state), focus: state.focus.work, years: state.jobYears, progress: state.careerProgress }).income;
 }
 function refreshHousing(state) {
@@ -728,7 +774,7 @@ function annualFinances(state) {
     state.lifestyle = householdLifestyle(state);
     return;
   }
-  const job = JOBS.find(candidate => candidate.id === state.jobId);
+  const job = careerJob(state, JOBS.find(candidate => candidate.id === state.jobId));
   if (job) {
     const career = careerYear({ job, stats: effectiveStats(state), focus: state.focus.work, years: state.jobYears, progress: state.careerProgress });
     state.performance = career.performance;
@@ -1355,6 +1401,7 @@ export function advanceYear(state, { mortalityRandom, growthRandom, parentCareer
     if (state.alive) log(state, 'Time for the next chapter', 'You retire at 85.', 'milestone');
   }
   if (!selected.length && !deaths.length && !state.history.some(memory => !oldMemories.has(memory.id))) log(state, 'Events', 'None', 'quiet');
+  placeSpareFocus(state);
   state.yearSummary = { ...yearChanges(before, state), decisions, ...(schoolReport ? { school: schoolReport } : {}), events: state.history.filter(memory => !oldMemories.has(memory.id)).map(({ title, text, kind, description, cause }) => ({ title, text, kind, ...(description === undefined ? {} : { description }), ...(cause ? { cause } : {}) })), dismissed: false };
   return { ok: true, eventId: selected[0]?.eventId || selected[0]?.id || null, eventIds: [...state.lastYearEvents] };
 }
@@ -1491,6 +1538,7 @@ export function succeed(state, heirId) {
   const inheritance = info.route === 'children' ? 'You inherit an equal share.' : 'You inherit the family legacy.';
   log(state, 'The story continues', 'You continue as ' + state.name + ', age ' + state.age + '. ' + inheritance, 'milestone');
   if (state.school) logSchoolOffers(state);
+  placeSpareFocus(state);
   return ok();
 }
 

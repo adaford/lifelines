@@ -1,5 +1,6 @@
-import { schoolActivity, activityPerformance } from './school.js?v=concise-events';
-import { fameActivityMatches, hasFame } from './fame.js?v=concise-events';
+import { schoolActivity, activityPerformance } from './school.js?v=focus-grades-prospects';
+import { fameActivityMatches, hasFame } from './fame.js?v=focus-grades-prospects';
+import { activityProspect, prospectChanceFactor } from './activity-prospects.js?v=focus-grades-prospects';
 
 // Fictional competition settings, not estimates of real recruitment odds.
 // College success is relative to a much more selective field than high school.
@@ -56,7 +57,9 @@ export function professionalSportChance(person) {
     / (10 - COLLEGE_SPORT_BALANCE.professionalMinimumSuccess), 0, 1);
   const abilityTail = clamp((ability - COLLEGE_SPORT_BALANCE.professionalMinimumAbility)
     / (10 - COLLEGE_SPORT_BALANCE.professionalMinimumAbility), 0, 1);
-  return COLLEGE_SPORT_BALANCE.professionalMaxChance * successTail ** COLLEGE_SPORT_BALANCE.professionalExponent * abilityTail;
+  // A higher career prospect is harder to break into (record 047).
+  return COLLEGE_SPORT_BALANCE.professionalMaxChance * successTail ** COLLEGE_SPORT_BALANCE.professionalExponent * abilityTail
+    * prospectChanceFactor(activityProspect('sports', selected.id));
 }
 
 export function collegeSportFameChance(person) {
@@ -64,5 +67,6 @@ export function collegeSportFameChance(person) {
   if (!collegeSportEligible(person) || hasFame(person) || person.ended || person.needsSuccession
     || !(person.focus?.sports > 0) || !(sport.seasons > 0)
     || !Number.isFinite(sport.success) || sport.success < COLLEGE_SPORT_BALANCE.fameMinimumSuccess) return 0;
-  return COLLEGE_SPORT_BALANCE.fameMaxChance * (clamp(sport.success, 0, 10) / 10) ** COLLEGE_SPORT_BALANCE.fameExponent;
+  return COLLEGE_SPORT_BALANCE.fameMaxChance * (clamp(sport.success, 0, 10) / 10) ** COLLEGE_SPORT_BALANCE.fameExponent
+    * prospectChanceFactor(activityProspect('sports', sport.id));
 }

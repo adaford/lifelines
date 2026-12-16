@@ -231,6 +231,8 @@ test('v6 saves gain cry level and parent bonds without rerolling progress or que
   legacy.effects = legacy.effects.filter(effect => effect.householdLifestyle === undefined && effect.focusCapacity === undefined && effect.focusMinimums === undefined && effect.focusPoints === undefined);
   legacy.effects.forEach(effect => { delete effect.focusLimits; });
   legacy.adultHeight ??= 170;
+  // Version 6 saves never filled a ninth school point; record 047 now places it, so leave one unspent as a real v6 save would.
+  legacy.focus.work--;
   for (const person of [legacy, ...legacy.parents, ...legacy.children, ...legacy.siblings, legacy.partner, ...legacy.encounters, legacy.pregnancy?.otherParent].filter(Boolean)) person.appearancePeakAge = 30;
   legacy.babyChoice = 'cry';
   delete legacy.cryLevel; delete legacy.alive; delete legacy.death; delete legacy.yearSummary;

@@ -171,13 +171,13 @@ test('joining requires an offered affordable activity and unlocks one of two foc
   assert.equal(focusLimits(state).sports, 2);
   offered(state, 'extracurricular', 'chess');
   const full = copy(state);
-  assert.equal(enrollSchoolActivity(state, 'extracurricular', 'chess').ok, false, 'defaults plus one activity fill the nine points');
-  assert.deepEqual(state, full);
-  assert.equal(setFocus(state, 'family', 1).ok, true);
-  join(state, 'extracurricular', 'chess');
+  // Record 047: with all nine points in use, joining takes a point from the largest other focus (ties: Yourself first).
+  assert.equal(enrollSchoolActivity(state, 'extracurricular', 'chess').ok, true, 'a full budget no longer blocks joining');
+  assert.deepEqual(state.focus, { ...full.focus, self: full.focus.self - 1, extracurricular: 1 });
+  assert.equal(state.rng, full.rng);
   assert.equal(Object.values(state.focus).reduce((sum, value) => sum + value, 0), 9);
   assert.equal(setFocus(state, 'sports', 2).ok, false, 'raising an activity still uses the shared budget');
-  assert.equal(setFocus(state, 'self', 1).ok, true);
+  assert.equal(setFocus(state, 'family', 1).ok, true);
   assert.equal(setFocus(state, 'sports', 2).ok, true);
   assert.equal(setFocus(state, 'sports', 3).ok, false);
   assert.equal(validateSave(state), true);
@@ -360,7 +360,7 @@ test('grades use study and effective Intelligence at the beginning of the comple
   state.effects = [{ id: 'old-learning-bonus', name: 'Saved bonus', years: 1, modifiers: { intelligence: 1 }, kind: 'positive' }];
   const expected = gradeScore(2, 5.5), before = copy(state);
   const forecast = annualForecast(state);
-  assert.equal(forecast.school.gpa, 81);
+  assert.equal(forecast.school.gpa, 77, 'record 047 baseline 76 for two study points, plus Intelligence');
   assert.equal(forecast.school.study, 2);
   assert.equal(forecast.school.intelligence, 5.5);
   assert.deepEqual(state, before);
@@ -483,6 +483,10 @@ test('unreported success stays N/A while participation is paused, then initializ
   assert.equal(validateSave(paused), true);
   assert.deepEqual(migrateSave(copy(paused)), paused);
   paused.lifestyle = 7;
+  // Record 047 placed the paused point in an everyday focus at the new year; rest one to resume the sport.
+  assert.equal(Object.values(paused.focus).reduce((sum, points) => sum + points, 0), focusBudget(paused));
+  assert.equal(setFocus(paused, 'sports', 1).ok, false, 'a full budget needs a point lowered first');
+  assert.equal(setFocus(paused, 'work', paused.focus.work - 1).ok, true);
   assert.equal(setFocus(paused, 'sports', 1).ok, true);
   const expected = Math.round((5 + activitySuccessChange({ ...paused, stats: effectiveStats(paused) }, schoolActivity('sports', 'lacrosse'), 1)) * 100) / 100;
   const active = quietYear(paused);
@@ -504,7 +508,8 @@ test('unreported success stays N/A while participation is paused, then initializ
 test('school begins with unjoined activities and the final school report survives adulthood without continuing to change', () => {
   const child = quietYear(pupil(4));
   assert.equal(child.age, 5);
-  assert.equal(child.school.gpa, gradeScore(child.focus.work, effectiveStats(child).intelligence));
+  // The unreported placeholder is set from the carried allocation before record 047 places spare points; it is never shown or averaged.
+  assert.equal(child.school.gpa, gradeScore(pupil(4).focus.work, effectiveStats(child).intelligence));
   assert.equal(child.school.reportedAge, null);
   assert.equal(child.focus.sports, 0);
   assert.equal(child.focus.extracurricular, 0);
@@ -580,7 +585,7 @@ test('parent reactions use this year’s grade and grounding shares the five-eve
   const chances = candidate => familyEventChances(candidate, effectiveStats(candidate));
   state.school.gpa = 50;
   state.stats.intelligence = 10;
-  state.focus.work = 2;
+  state.focus.work = 3; // record 047: two study points no longer reach the grade that earns praise
   assert.ok(chances(state).filter(event => positive.includes(event.eventId)).every(event => event.chance > 0));
   assert.ok(chances(state).filter(event => negative.includes(event.eventId)).every(event => event.chance === 0));
   state.school.gpa = 100;

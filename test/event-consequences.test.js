@@ -4,6 +4,7 @@ import { EVENTS, createGame, advanceYear, eventOdds, annualForecast, resolveEven
   validateSave, migrateSave, effectiveStats, chooseEducation } from '../engine.js';
 import { defaultFocus, focusBudget } from '../focus-rules.js';
 import { createSchoolRecord } from '../school.js';
+import { expectedSpareFocus } from './helpers/spare-focus.js';
 
 const calm = { mortalityRandom: () => 1, growthRandom: () => 0, parentCareerRandom: () => 1, fameRandom: () => 1 };
 const copy = value => structuredClone(value);
@@ -13,6 +14,11 @@ const emptyDecisions = ['college_roommate', 'neighborhood_dispute', 'work_confli
 function fixture(age = 0) {
   const state = createGame({ seed: 7301 });
   if (age >= 18) while (state.age < age) {
+    // School milestone choices (such as honors) still arrive without random events.
+    while (state.pendingEvents.length) {
+      const pending = state.pendingEvents[0];
+      assert.equal(resolveEventChoice(state, definition(pending.eventId).choices[0].id, pending.eventId, pending.subjectId).ok, true);
+    }
     if (state.education.status === 'undecided') assert.equal(chooseEducation(state, 'work').ok, true);
     assert.equal(advanceYear(state, { ...calm, eventRandom: () => 1 }).ok, true);
   }
@@ -118,7 +124,7 @@ test('partially clipped outcomes show only real changes and preserve legacy addi
   roundTrip(covered);
 });
 
-test('focus-only events record their consequence and last one complete routine without refilling points', () => {
+test('focus-only events record their consequence and last one complete routine, then the recovered point is placed', () => {
   const state = fixture(12); state.focus.work = 3; state.focus.family = 1;
   roundTrip(state);
   const budget = focusBudget(state);
@@ -135,7 +141,9 @@ test('focus-only events record their consequence and last one complete routine w
   assert.equal(advanceYear(state, { ...calm, eventRandom: () => 1 }).ok, true);
   assert.equal(focusBudget(state), budget);
   assert.equal(state.effects.find(effect => effect.id === 'study_headache'), undefined);
-  assert.deepEqual(state.focus, allocation);
+  // Record 047: the recovered point is placed by the spare-point rule at the new year.
+  assert.deepEqual(state.focus, expectedSpareFocus(state, allocation));
+  assert.equal(Object.values(state.focus).reduce((sum, value) => sum + value, 0), budget);
   roundTrip(state);
 });
 

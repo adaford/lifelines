@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { collegeSportEligible, collegeSportSuccessAfterYear, professionalSportChance, collegeSportFameChance, COLLEGE_SPORT_BALANCE } from '../college-sports.js';
 import { schoolActivity, currentSchoolActivity, currentSchoolEnrollment, activityEligible, activitySuccessAfterYear } from '../school.js';
+import { activityProspect, prospectChanceFactor } from '../activity-prospects.js';
 import { focusBudget, focusKeysForAge, focusMaxFor, focusNeutralFor, defaultFocus, fitFocusBudget } from '../focus-rules.js';
 import { standardFocusCoefficients, standardFocusPractice, skillChanges, YEARLY_DECISION_SCALE } from '../development.js';
 
@@ -107,7 +108,13 @@ test('professional recruitment requires four seasons and the extreme college tai
   Object.assign(state.education.sport, { success: 10, seasons: 3 });
   assert.equal(professionalSportChance(state), 0);
   state.education.sport.seasons = 4;
-  assert.equal(professionalSportChance(state), COLLEGE_SPORT_BALANCE.professionalMaxChance);
+  // Record 047: the sport's career prospect scales the offer (soccer 8 -> 0.7).
+  assert.equal(professionalSportChance(state), COLLEGE_SPORT_BALANCE.professionalMaxChance * prospectChanceFactor(activityProspect('sports', 'soccer')));
+  for (const [harder, easier] of [['basketball', 'archery'], ['football', 'rowing']]) {
+    const high = player(10, harder), low = player(10, easier);
+    for (const person of [high, low]) Object.assign(person.education.sport, { success: 10, seasons: 4 });
+    assert.ok(professionalSportChance(high) < professionalSportChance(low), `${harder} is harder to go pro in than ${easier}`);
+  }
   state.education.sport.success = 9;
   const veryGood = professionalSportChance(state);
   assert.ok(veryGood > 0 && veryGood < .004);
@@ -127,7 +134,7 @@ test('college Fame chances need earned success and participation and remain sepa
   const state = player(10);
   assert.equal(collegeSportFameChance(state), 0);
   Object.assign(state.education.sport, { success: 10, seasons: 1 });
-  assert.equal(collegeSportFameChance(state), .06);
+  assert.equal(collegeSportFameChance(state), .06 * prospectChanceFactor(activityProspect('sports', 'soccer')));
   state.education.sport.success = 7;
   assert.ok(collegeSportFameChance(state) > 0 && collegeSportFameChance(state) < .004);
   state.focus.sports = 0;

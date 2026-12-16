@@ -10,6 +10,7 @@ import {
   EVENTS, JOBS,
 } from '../engine.js';
 import { SPORTS } from '../school.js';
+import { focusBudget } from '../focus-rules.js';
 
 const copy = state => structuredClone(state);
 const calm = { eventRandom: () => 1, mortalityRandom: () => 1, growthRandom: () => 0, parentCareerRandom: () => 1, fameRandom: () => 1 };
@@ -27,7 +28,14 @@ function action(state, label, run) {
 }
 function livingAt(age = 18, seed = 55019) {
   const state = createGame({ seed });
-  while (state.age < age) assert.equal(advanceYear(state, calm).ok, true);
+  while (state.age < age) {
+    // School milestone choices (such as honors) arrive even in event-free years.
+    while (state.pendingEvents.length) {
+      const pending = state.pendingEvents[0], event = EVENTS.find(entry => entry.id === pending.eventId);
+      assert.equal(resolveEventChoice(state, event.choices[0].id, event.id, pending.subjectId).ok, true);
+    }
+    assert.equal(advanceYear(state, calm).ok, true);
+  }
   check(state, 'initial state');
   return state;
 }
@@ -86,9 +94,14 @@ test('college sport commitments, temporary restrictions and pending decisions re
   check(state, 'saved recovery limit');
   assert.equal(action(state, 'join while physically restricted', () => joinCollegeSport(state, 'swimming')).ok, false);
   assert.equal(action(state, 'complete recovery', () => advanceYear(state, calm)).ok, true);
+  const spent = focus => Object.values(focus).reduce((sum, points) => sum + points, 0);
+  // Record 047: points freed by the expired limit are placed at the new year, and joining takes its point from the largest other focus.
+  assert.equal(spent(state.focus), focusBudget(state), 'recovered points are placed at the new year');
+  const recovered = copy(state.focus);
   assert.equal(action(state, 'join after recovery', () => joinCollegeSport(state, 'swimming')).ok, true);
   assert.equal(state.focus.sports, 1, 'joining adds only its explicitly assigned point');
-  assert.equal(state.focus.self, 0, 'expiry never refills prior allocation');
+  assert.equal(spent(state.focus), spent(recovered), 'the joining point is taken from another focus');
+  assert.equal(Object.keys(recovered).filter(key => state.focus[key] !== recovered[key]).length, 1, 'exactly one other focus gives up a point');
   assert.equal(action(state, 'first new team report', () => advanceYear(state, calm)).ok, true);
   state.pendingEvents = [{ eventId: 'fame_sports_offer', age: state.age, fameActivityId: 'swimming' }];
   state.lastYearEvents = ['fame_sports_offer'];

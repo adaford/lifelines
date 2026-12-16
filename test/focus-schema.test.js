@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createGame as createGameWithConditions, advanceYear, setFocus, focusLimits, validateSave, migrateSave, annualForecast } from '../engine.js';
 import { defaultFocus, focusBudget } from '../focus-rules.js';
 import { createSchoolRecord } from '../school.js';
+import { expectedSpareFocus } from './helpers/spare-focus.js';
 
 // These focus-only fixtures explicitly exclude optional birth constraints.
 const createGame = options => { const state = createGameWithConditions(options); state.conditions = []; state.focus = defaultFocus(state.age); return state; };
@@ -89,7 +90,9 @@ test('current toddlers require all five focus keys and current reviews record th
   const before = copy(state.focus);
   assert.equal(advanceYear(state, calmYear).ok, true);
   assert.deepEqual(state.yearSummary.decisions, { focus: before, workLabel: 'Play', focusMax: 4, focusBudget: 10 });
-  assert.deepEqual(state.focus, defaultFocus(5), 'birthday five leaves optional activities unjoined');
+  // Record 047: the ninth school point is placed in Family; optional activities stay unjoined.
+  assert.deepEqual(state.focus, expectedSpareFocus(state, defaultFocus(5)));
+  assert.deepEqual(state.focus, { ...defaultFocus(5), family: defaultFocus(5).family + 1 }, 'birthday five places the spare point in Family and leaves activities unjoined');
   assert.equal(validateSave(state), true);
   const malformed = copy(state);
   delete malformed.yearSummary.decisions.focus.creative;

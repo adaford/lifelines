@@ -61,7 +61,12 @@ test('unjoined activities incur their fixed penalties and the nine-point budget 
   assert.deepEqual(state.focus, { work: 2, social: 2, family: 2, self: 2, sports: 1, extracurricular: 0 });
   assert.equal(focusBudget(state), 9);
   state.school.offers.extracurricular = ['chess', ...state.school.offers.extracurricular.filter(id => id !== 'chess')].slice(0, 3);
-  assert.equal(enrollSchoolActivity(state, 'extracurricular', 'chess').ok, false, 'a second activity needs a point freed first');
+  // Record 047: a second activity no longer needs a point freed first; it takes one from the largest other focus.
+  const automatic = structuredClone(state);
+  assert.equal(enrollSchoolActivity(automatic, 'extracurricular', 'chess').ok, true, 'a second activity joins without freeing a point');
+  assert.deepEqual(automatic.focus, { work: 2, social: 2, family: 2, self: 1, sports: 1, extracurricular: 1 });
+  assert.equal(automatic.rng, state.rng);
+  // Freeing a point yourself still decides where it comes from.
   assert.equal(setFocus(state, 'social', 1).ok, true);
   join(state, 'extracurricular', 'chess');
   assert.deepEqual(state.focus, { work: 2, social: 1, family: 2, self: 2, sports: 1, extracurricular: 1 });

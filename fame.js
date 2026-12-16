@@ -1,5 +1,7 @@
 // Fictional fame progression. These pure rules never roll randomness or mutate a life.
 // Keep this module independent of enrollment, development and focus catalogs.
+import { activityProspect, prospectChanceFactor, prospectPayFactor } from './activity-prospects.js?v=focus-grades-prospects';
+
 const KINDS = ['sports', 'extracurricular', 'personal'];
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const finite = (value, fallback = 0) => Number.isFinite(value) ? value : fallback;
@@ -48,7 +50,9 @@ export function fameLossChance(value) {
 export function fameLifestyleBonus(person) {
   if (!hasFame(person)) return 0;
   const current = rating(person.fame.rating);
-  return clamp((current >= 7 ? (current - 6) * .5 : 0) + clamp(finite(person.fame.support), -2, 2), -2, 3);
+  // Activity fame pays according to the activity's career prospect (record 047).
+  const pay = person.fame.kind === 'personal' ? 1 : prospectPayFactor(activityProspect(person.fame.kind, person.fame.activityId));
+  return clamp((current >= 7 ? (current - 6) * .5 * pay : 0) + clamp(finite(person.fame.support), -2, 2), -2, 3 * pay);
 }
 
 export function fameOpportunityChance(person, kind, stats = person?.stats) {
@@ -63,5 +67,6 @@ export function fameOpportunityChance(person, kind, stats = person?.stats) {
   // Catalog-specific eligibility (such as Lacrosse's Lifestyle requirement)
   // is checked by the engine before including this invitation in its roll pool.
   const weighted = .5 * rating(enrolled.success) + .25 * social + .25 * appearance;
-  return .20 * (weighted / 10) ** 8;
+  // A higher career prospect is harder to break into (record 047).
+  return .20 * (weighted / 10) ** 8 * prospectChanceFactor(activityProspect(kind, enrolled.id));
 }

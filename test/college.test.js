@@ -20,8 +20,9 @@ function student(seed = 1) {
 }
 
 test('college grades apply difficulty before final clipping and reward effort at every ability', () => {
-  assert.equal(gradeLetter(collegeGradeScore(9.5, 4, 10)), 'A');
-  assert.ok(collegeGradeScore(2, 2, 5) >= 83, 'a guided college allows a B at two study points');
+  // Record 047 lowered the study baselines, which college grades share.
+  assert.equal(gradeLetter(collegeGradeScore(9.5, 4, 10)), 'A-');
+  assert.ok(collegeGradeScore(2, 2, 5) >= 80, 'a guided college allows a B- at two study points');
   assert.ok(collegeGradeScore(9.5, 2, 5) < 70, 'the same effort is insufficient at the hardest college');
   for (const college of COLLEGES) {
     for (let intelligence = 0; intelligence <= 10; intelligence++) {

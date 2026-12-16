@@ -4,6 +4,7 @@ import { hasFame, fameFocusKey, fameActivityMatches, fameLearningBonus, fameFocu
   fameNextRating, fameStartingRating, fameLossChance, fameLifestyleBonus, fameOpportunityChance } from '../fame.js';
 import { FAME_EVENTS, fameEventChances } from '../fame-events.js';
 import { eventStatCause, formatEventCause } from '../event-causes.js';
+import { activityProspect, prospectChanceFactor } from '../activity-prospects.js';
 
 function person(kind = 'sports') {
   return { age: 15, alive: true, ended: false, needsSuccession: false, rng: 54321,
@@ -63,16 +64,19 @@ test('fame progression uses its focus curve, bounded magnitude variation, and ex
 test('fame invitations favor exceptional earned performance and social presentation without changing the save', () => {
   const state = person(); state.fame = null;
   const before = structuredClone(state);
-  near(fameOpportunityChance(state, 'sports'), .20 * .8 ** 8);
-  near(fameOpportunityChance(state, 'extracurricular'), .20 * .8 ** 8);
+  // Record 047: a career prospect scales activity invitations (soccer 8 -> 0.7, chess 3 -> 1.2).
+  const soccer = prospectChanceFactor(activityProspect('sports', 'soccer')), chess = prospectChanceFactor(activityProspect('extracurricular', 'chess'));
+  near(soccer, .7); near(chess, 1.2);
+  near(fameOpportunityChance(state, 'sports'), .20 * .8 ** 8 * soccer);
+  near(fameOpportunityChance(state, 'extracurricular'), .20 * .8 ** 8 * chess);
   near(fameOpportunityChance(state, 'personal'), .05 * .8 ** 10);
-  near(fameOpportunityChance(state, 'sports', { social: 10, attractiveness: 6 }), .20 * .8 ** 8);
-  near(fameOpportunityChance(state, 'sports', { social: 0, attractiveness: 0 }), .20 * .4 ** 8);
+  near(fameOpportunityChance(state, 'sports', { social: 10, attractiveness: 6 }), .20 * .8 ** 8 * soccer);
+  near(fameOpportunityChance(state, 'sports', { social: 0, attractiveness: 0 }), .20 * .4 ** 8 * soccer);
   assert.deepEqual(state, before, 'opportunity reads preserve the complete person and RNG');
   state.stats = { social: 10, attractiveness: 10 }; state.school.sports.success = 10;
-  assert.equal(fameOpportunityChance(state, 'sports'), .2); assert.equal(fameOpportunityChance(state, 'personal'), .05);
+  near(fameOpportunityChance(state, 'sports'), .2 * soccer); assert.equal(fameOpportunityChance(state, 'personal'), .05);
   state.stats = { social: 100, attractiveness: 100 }; state.school.sports.success = 100;
-  assert.equal(fameOpportunityChance(state, 'sports'), .2, 'temporary ratings cannot exceed the opportunity ceiling');
+  near(fameOpportunityChance(state, 'sports'), .2 * soccer); // temporary ratings cannot exceed the opportunity ceiling
   state.school.sports.success = null; assert.equal(fameOpportunityChance(state, 'sports'), 0, 'unearned success never qualifies');
   state.school.sports.success = 10; state.focus.sports = 0; assert.equal(fameOpportunityChance(state, 'sports'), 0);
   state.focus.sports = 2;
