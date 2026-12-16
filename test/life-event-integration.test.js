@@ -50,7 +50,7 @@ function famousOrphan() {
 test('an actual household grant preserves the fame-free orphan baseline, legacy effects, expiry and quit', () => {
   for (const legacy of [false, true]) {
     const state = famousOrphan();
-    const eventId = 'life_personal_intelligence_lifestyle_support';
+    const eventId = 'everyday_study_grant';
     if (legacy) state.effects = [{ id: eventId, name: 'Recorded legacy help', description: 'Keep this recorded effect.',
       years: 2, modifiers: { health: .3 }, lifestyle: 1, kind: 'positive' }];
     assert.equal(state.lifestyle, 7);
@@ -77,7 +77,7 @@ test('an actual household grant preserves the fame-free orphan baseline, legacy 
   }
 });
 
-test('an actual sibling event changes only its target and captures the stage before the birthday', () => {
+test('an actual sibling event changes only its named outcomes and records its cause', () => {
   const state = createGame({ seed: 432117, firstName: 'Jamie', surname: 'Support' });
   Object.assign(state, { age: 25, parents: [], conditions: [], effects: [], height: 68,
     adultHeight: 68, maturityAge: 18, money: 0, income: 0,
@@ -88,22 +88,22 @@ test('an actual sibling event changes only its target and captures the stage bef
   Object.assign(sibling, { id: 'younger-sibling', age: 12, height: 58, conditions: [], parentIds: ['prior-parent'], lifestyle: 4 });
   state.siblings = [sibling];
   for (const person of [state, sibling]) for (const key in person.stats) { person.stats[key] = 5; person.aptitudes[key] = 0; }
-  sibling.stats.health = 8;
+  sibling.stats.strength = 2;
   state.lifestyle = 1;
   reload(state);
   const control = copy(state);
-  rollOnly(state, 'life_sibling_health_strength_support:younger-sibling');
+  rollOnly(state, 'household_sibling_sprained_ankle:younger-sibling');
   assert.equal(advanceYear(control, { ...steady, eventRandom: () => 1 }).ok, true);
-  assert.deepEqual(state.lastYearEvents, ['life_sibling_health_strength_support:younger-sibling']);
+  assert.deepEqual(state.lastYearEvents, ['household_sibling_sprained_ankle:younger-sibling']);
   assert.equal(sibling.age, 13);
-  assert.equal(sibling.stats.strength, changedRating(control.siblings[0].stats.strength, .18));
-  for (const key of Object.keys(sibling.stats).filter(key => key !== 'strength')) assert.equal(sibling.stats[key], control.siblings[0].stats[key], key);
+  assert.equal(sibling.stats.health, changedRating(control.siblings[0].stats.health, -.1));
+  for (const key of Object.keys(sibling.stats).filter(key => key !== 'health')) assert.equal(sibling.stats[key], control.siblings[0].stats[key], key);
+  assert.ok(sibling.relationship > control.siblings[0].relationship);
   assert.deepEqual(state.stats, control.stats, 'the sibling outcome does not affect the player');
-  const entry = state.history.find(memory => memory.title === `${sibling.name}: Health and movement sessions: a supported place`);
+  const entry = state.history.find(memory => memory.title === `${sibling.name}: A sprained ankle`);
   assert.ok(entry);
-  assert.match(entry.description, /neighborhood children's program/);
-  assert.doesNotMatch(entry.description, /youth program/);
-  assert.match(entry.cause, /high Health \(8.0\/10\)/);
+  assert.equal(entry.description, `${sibling.name} sprains an ankle, and you fetch and carry for them for weeks.`);
+  assert.match(entry.cause, /low Strength \(2.0\/10\)/);
   assert.equal(state.yearSummary.events.find(memory => memory.title === entry.title).description, entry.description);
   reload(state);
 });

@@ -1,5 +1,5 @@
-import { schoolActivity, activityPerformance } from './school.js?v=school-points-help';
-import { fameActivityMatches, hasFame } from './fame.js?v=school-points-help';
+import { schoolActivity, activityPerformance } from './school.js?v=concise-events';
+import { fameActivityMatches, hasFame } from './fame.js?v=concise-events';
 
 // Fictional competition settings, not estimates of real recruitment odds.
 // College success is relative to a much more selective field than high school.

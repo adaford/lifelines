@@ -4,7 +4,7 @@
 // Causes: a stat and direction ("low health"), relationship, grades, or random.
 // Effects: the stats an event (or any of its choices) can raise or lower.
 import { EVENTS } from '../engine.js';
-import { eventClass, eventHasConsequence } from '../event-rates.js';
+import { eventClass, eventCanOccur } from '../event-rates.js';
 
 const STATS = ['intelligence', 'strength', 'attractiveness', 'social', 'creativity', 'health', 'stability', 'lifestyle', 'relationship'];
 const causes = event => {
@@ -26,7 +26,7 @@ const effects = event => {
   }
   return result;
 };
-const live = EVENTS.filter(event => !event.scheduled && eventHasConsequence(event) && event.baseChance > 0);
+const live = EVENTS.filter(event => !event.scheduled && eventCanOccur(event) && event.baseChance > 0);
 const table = new Map();
 for (const event of live) for (const cause of causes(event)) {
   const row = table.get(cause) || { events: [], counts: {} };

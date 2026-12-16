@@ -14,7 +14,7 @@ const hasBaseline = existsSync(new URL('events.js', baselineUrl));
 
 test('every event, choice and age-specific narrative uses at most two concise sentences', t => {
   const before = structuredClone(events), report = auditEventCopy(events);
-  assert.equal(report.counts.definitions, 1077);
+  assert.equal(report.counts.definitions, 1170);
   assert.equal(new Set(events.map(event => event.id)).size, events.length);
   assert.equal(report.counts.decisions, 81);
   assert.ok(report.counts.stageVariants > 3000, 'the limit applies to all authored age variants, not just the default description');
@@ -98,4 +98,18 @@ test('historical story recognition reproduces every frozen age variant and maps 
   assert.equal(checked, 3664);
   assert.deepEqual(events, before, 'recognition does not rewrite catalog descriptions or mechanics');
   t.diagnostic(`${checked} frozen age-specific stories reproduced byte-for-byte with their corresponding concise descriptions.`);
+});
+
+// Record 046: a story that can still happen is one short, concrete incident.
+// Retired definitions keep their old wording only for saved history.
+test('events that can still occur tell one short incident in at most 25 words', async () => {
+  const { EVENTS } = await import('../engine.js');
+  const { eventCanOccur } = await import('../event-rates.js');
+  const live = EVENTS.filter(eventCanOccur);
+  assert.ok(live.length > 400);
+  for (const event of live) for (const [path, text] of [['description', event.description], ...(event.choices || []).map(choice => [choice.id, choice.description])]) {
+    const metrics = copyMetrics(text);
+    assert.ok(metrics.sentences >= 1 && metrics.sentences <= 2 && metrics.words <= 25, `${event.id}/${path}: ${text}`);
+  }
+  assert.ok(live.every(event => !event.descriptionsByStage), 'no assembled stage stories can occur');
 });

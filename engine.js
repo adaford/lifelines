@@ -1,38 +1,38 @@
 // Lifelines: deterministic, browser-independent simulation rules.
 // All public actions mutate their state and return { ok, reason? }.
-import { createSaveValidator } from './save-schema.js?v=school-points-help';
-import { JOBS } from './jobs.js?v=school-points-help';
-import { careerFit, careerYear } from './career-rules.js?v=school-points-help';
-import { collegeById, createCollegeOffers, collegeGradeScore, graduateJobOffers } from './college.js?v=school-points-help';
-import { collegeSportSuccessAfterYear, collegeSportFameChance, professionalSportChance } from './college-sports.js?v=school-points-help';
-import { HOUSING_BALANCE, nextHousing, housingLifestyle, housingChanges } from './housing.js?v=school-points-help';
-import { MAX_RESOURCES, lifestyleFromResources, changedLifestyle } from './lifestyle.js?v=school-points-help';
-import { GENETICS_BALANCE, inheritRatings, inheritAffinities, inheritedGrowthFactor } from './genetics.js?v=school-points-help';
+import { createSaveValidator } from './save-schema.js?v=concise-events';
+import { JOBS } from './jobs.js?v=concise-events';
+import { careerFit, careerYear } from './career-rules.js?v=concise-events';
+import { collegeById, createCollegeOffers, collegeGradeScore, graduateJobOffers } from './college.js?v=concise-events';
+import { collegeSportSuccessAfterYear, collegeSportFameChance, professionalSportChance } from './college-sports.js?v=concise-events';
+import { HOUSING_BALANCE, nextHousing, housingLifestyle, housingChanges } from './housing.js?v=concise-events';
+import { MAX_RESOURCES, lifestyleFromResources, changedLifestyle } from './lifestyle.js?v=concise-events';
+import { GENETICS_BALANCE, inheritRatings, inheritAffinities, inheritedGrowthFactor } from './genetics.js?v=concise-events';
 export { GENETICS_BALANCE };
 export { lifestyleFromResources };
-import { EVENTS as PERSONAL_EVENTS, eventChances } from './events.js?v=school-points-help';
-import { FAMILY_EVENTS, familyEventChances } from './family-events.js?v=school-points-help';
-import { FAME_EVENTS, fameEventChances } from './fame-events.js?v=school-points-help';
-import { hasFame, fameFocusKey, fameActivityMatches, fameStartingRating, fameNextRating, fameLossChance, fameLifestyleBonus } from './fame.js?v=school-points-help';
-import { eventStatCause } from './event-causes.js?v=school-points-help';
-import { eventDescriptionAtAge } from './life-events.js?v=school-points-help';
-import { authoredConsequence, eventHasConsequence, balanceEventOdds } from './event-rates.js?v=school-points-help';
-import { mortalityRisk, rollMortality } from './mortality.js?v=school-points-help';
-import { heightReference, advanceGrowth } from './growth.js?v=school-points-help';
-import { initialParentCareer, careerForecast, advanceParentCareer } from './parent-careers.js?v=school-points-help';
-import { naturalSkillRating, skillChanges, childhoodWellbeing, wellbeingResponse, infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentStabilityChange, standardFocusPractice, schoolAppearanceChange, DEVELOPMENT_BALANCE, BIRTH_VARIATION, SKILL_VARIATION, TODDLER_FOCUS, PARENT_FAMILY_RELATIONSHIP_GAIN, PARENT_FAMILY_STABILITY_GAIN, YEARLY_DECISION_SCALE } from './development.js?v=school-points-help';
-import { PERCENTILE_REFERENCE } from './percentile-reference.js?v=school-points-help';
-import { normalPercentile } from './percentiles.js?v=school-points-help';
-import { changedRating } from './rating-changes.js?v=school-points-help';
-import { MAX_FOCUS, DEFAULT_FOCUS, focusMaxFor, focusNeutralFor, isSchoolActivityFocus, focusEffect, focusKeysForAge, focusBudget, temporaryFocusPoints, defaultFocus, legacyFocusValue } from './focus-rules.js?v=school-points-help';
-import { SCHOOL_OFFER_COUNT, schoolActivity, currentSchoolEnrollment, currentSchoolActivity, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, annualSchoolOffers, createSchoolRecord, schoolStage, recordStageGrade } from './school.js?v=school-points-help';
-import { SCHOOL_BALANCE, AGING_BALANCE } from './balance.js?v=school-points-help';
-import { assignBirthConditions, applyBirthConditions, getBirthConditions, conditionFocusLimits, aptitudeBounds } from './birth-conditions.js?v=school-points-help';
+import { EVENTS as PERSONAL_EVENTS, eventChances } from './events.js?v=concise-events';
+import { FAMILY_EVENTS, familyEventChances } from './family-events.js?v=concise-events';
+import { FAME_EVENTS, fameEventChances } from './fame-events.js?v=concise-events';
+import { hasFame, fameFocusKey, fameActivityMatches, fameStartingRating, fameNextRating, fameLossChance, fameLifestyleBonus } from './fame.js?v=concise-events';
+import { eventStatCause } from './event-causes.js?v=concise-events';
+import { eventDescriptionAtAge } from './life-events.js?v=concise-events';
+import { authoredConsequence, eventCanOccur, balanceEventOdds } from './event-rates.js?v=concise-events';
+import { mortalityRisk, rollMortality } from './mortality.js?v=concise-events';
+import { heightReference, advanceGrowth } from './growth.js?v=concise-events';
+import { initialParentCareer, careerForecast, advanceParentCareer } from './parent-careers.js?v=concise-events';
+import { naturalSkillRating, skillChanges, childhoodWellbeing, wellbeingResponse, infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentStabilityChange, standardFocusPractice, schoolAppearanceChange, DEVELOPMENT_BALANCE, BIRTH_VARIATION, SKILL_VARIATION, TODDLER_FOCUS, PARENT_FAMILY_RELATIONSHIP_GAIN, PARENT_FAMILY_STABILITY_GAIN, YEARLY_DECISION_SCALE } from './development.js?v=concise-events';
+import { PERCENTILE_REFERENCE } from './percentile-reference.js?v=concise-events';
+import { normalPercentile } from './percentiles.js?v=concise-events';
+import { changedRating } from './rating-changes.js?v=concise-events';
+import { MAX_FOCUS, DEFAULT_FOCUS, focusMaxFor, focusNeutralFor, isSchoolActivityFocus, focusEffect, focusKeysForAge, focusBudget, temporaryFocusPoints, defaultFocus, legacyFocusValue } from './focus-rules.js?v=concise-events';
+import { SCHOOL_OFFER_COUNT, schoolActivity, currentSchoolEnrollment, currentSchoolActivity, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, annualSchoolOffers, createSchoolRecord, schoolStage, recordStageGrade } from './school.js?v=concise-events';
+import { SCHOOL_BALANCE, AGING_BALANCE } from './balance.js?v=concise-events';
+import { assignBirthConditions, applyBirthConditions, getBirthConditions, conditionFocusLimits, aptitudeBounds } from './birth-conditions.js?v=concise-events';
 export { DEVELOPMENT_BALANCE };
-export { heightPercentile } from './growth.js?v=school-points-help';
-export { mortalityRisk } from './mortality.js?v=school-points-help';
-import { datingPotential as datingPotentialRules, meetingChances as meetingRules, relationshipOdds as attractionRules, proposalChance as proposalRules, pregnancyChance as pregnancyRules, gestatingActor, createProspects, oneNightChance as casualRules, attractivenessAgeChange, appearanceDeclineAge } from './relationships.js?v=school-points-help';
-export { JOBS, JOB_CATEGORIES } from './jobs.js?v=school-points-help';
+export { heightPercentile } from './growth.js?v=concise-events';
+export { mortalityRisk } from './mortality.js?v=concise-events';
+import { datingPotential as datingPotentialRules, meetingChances as meetingRules, relationshipOdds as attractionRules, proposalChance as proposalRules, pregnancyChance as pregnancyRules, gestatingActor, createProspects, oneNightChance as casualRules, attractivenessAgeChange, appearanceDeclineAge } from './relationships.js?v=concise-events';
+export { JOBS, JOB_CATEGORIES } from './jobs.js?v=concise-events';
 export const EVENTS = [...PERSONAL_EVENTS, ...FAMILY_EVENTS, ...FAME_EVENTS];
 const EVENT_BY_ID = new Map(EVENTS.map(event => [event.id, event]));
 
@@ -598,7 +598,7 @@ export function eventOdds(state) {
     if (kind && kind !== 'personal' && !activityEligible(state, currentSchoolActivity(state, kind))) return { ...roll, chance: 0 };
     return roll;
   });
-  const live = [...own, ...family, ...fame].map(roll => eventHasConsequence(EVENT_BY_ID.get(roll.eventId || roll.id)) ? roll : { ...roll, chance: 0 });
+  const live = [...own, ...family, ...fame].map(roll => eventCanOccur(EVENT_BY_ID.get(roll.eventId || roll.id)) ? roll : { ...roll, chance: 0 });
   return balanceEventOdds(live, roll => EVENT_BY_ID.get(roll.eventId || roll.id), state.lastYearEvents || []);
 }
 

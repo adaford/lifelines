@@ -1,6 +1,6 @@
 // Ordinary, fictional experiences connecting causes to different consequences.
 // A definition has age-specific stories, rather than seven near-identical rolls.
-import { causalBridge } from './life-event-bridges.js?v=school-points-help';
+import { causalBridge } from './life-event-bridges.js?v=concise-events';
 export const LIFE_EVENT_STATS = ['intelligence', 'strength', 'attractiveness', 'social', 'creativity', 'health', 'stability', 'lifestyle'];
 export const LIFE_EVENT_STAGES = [
   { id: 'infant', min: 0, max: 1, place: 'At a baby group' },
@@ -155,6 +155,9 @@ function entry(source, target, positive, subjectType) {
     // encounters. They share the stat pools (record 042), which spreads a
     // pool's chance across many events instead of repeating a few.
     baseChance: family ? .00012 : .0003, supplemental: true,
+    // Retired in record 046: these assembled stories never read as a concrete
+    // incident. Definitions stay so saved history and effects still resolve.
+    retired: true,
     ...(source === 'relationship' ? { relationshipFactor: positive ? 'high' : 'low' }
       : { statFactors: [[source, positive ? 'high' : 'low']] }),
     years: target === 'lifestyle' ? 1 : 0, modifiers: {},

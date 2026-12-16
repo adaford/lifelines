@@ -166,7 +166,7 @@ test('actual parent, guardian, partner and child events capture the named relati
     // Keep the same low-stat causes and actor ownership, using incidents that
     // still have a consequence after empty legacy definitions were retired.
     eventId = ['parent', 'guardian'].includes(role) ? 'household_parent_missed_pickup'
-      : role === 'partner' ? 'life_partner_health_intelligence_setback' : 'life_child_health_intelligence_setback';
+      : role === 'partner' ? 'household_partner_surgery' : 'household_child_hospital_night';
     person.stats[stat] = 2.3;
     original.stats[stat] = 9;
     const event = EVENTS.find(event => event.id === eventId), expected = eventStatCause(event, person);

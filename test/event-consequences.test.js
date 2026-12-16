@@ -81,8 +81,8 @@ test('empty automatic events and decisions are retained for history but have no 
 });
 
 test('a fully clipped automatic outcome has no event/history record or additional random draws', () => {
-  const target = 'life_personal_intelligence_strength_support';
-  const state = fixture(); state.stats.intelligence = 10; state.stats.strength = 10;
+  const target = 'everyday_baby_outdoor_play';
+  const state = fixture(); state.stats.health = 10; state.stats.strength = 10;
   const quiet = copy(state), originalHistory = copy(state.history);
   assert.equal(advanceYear(quiet, { ...calm, eventRandom: () => 1 }).ok, true);
   rollOnly(state, [target]);
@@ -106,14 +106,14 @@ test('partially clipped outcomes show only real changes and preserve legacy addi
   assert.doesNotMatch(text, /social|health|Relationship|10 → 10|No stat changes/i);
   roundTrip(state);
 
-  const covered = fixture(); covered.stats.intelligence = 10; covered.stats.strength = 5;
+  const covered = fixture(); covered.stats.health = 10; covered.stats.strength = 5;
   covered.effects = [{ id: 'legacy-strength', name: 'Saved strength', description: 'Preserved support.', years: 2, modifiers: { strength: 10 }, kind: 'positive' }];
   assert.equal(effectiveStats(covered).strength, 15);
   // effectiveStats preserves legacy additive values rather than clipping them;
   // the permanent base still changes and the old effect remains untouched.
-  rollOnly(covered, ['life_personal_intelligence_strength_support']);
+  rollOnly(covered, ['everyday_baby_outdoor_play']);
   assert.ok(covered.stats.strength > 5);
-  assert.match(memory(covered, 'life_personal_intelligence_strength_support').text, /strength 15 →/);
+  assert.match(memory(covered, 'everyday_baby_outdoor_play').text, /strength 15 →/);
   assert.equal(covered.effects[0].years, 1);
   roundTrip(covered);
 });
@@ -226,10 +226,10 @@ test('clipped candidates keep the existing five-candidate cap and never backfill
   let found;
   for (let seed = 1; seed <= 100; seed++) {
     const state = fixture(); state.rng = seed;
-    state.stats.intelligence = 10; state.stats.strength = 10;
+    state.stats.health = 10; state.stats.strength = 10;
     for (const parent of state.parents) { parent.stats.stability = 0; parent.relationship = 0; }
     const odds = shuffledOdds(state);
-    const clippedIndex = odds.findIndex(roll => roll.id === 'life_personal_intelligence_strength_support');
+    const clippedIndex = odds.findIndex(roll => roll.id === 'everyday_baby_outdoor_play');
     if (clippedIndex < 4 || clippedIndex >= odds.length - 1) continue;
     const earlier = odds.slice(0, clippedIndex).filter(roll => {
       const event = definition(roll.eventId || roll.id);
@@ -264,4 +264,21 @@ test('clipped abandonment still records its real care change and preserves guard
   assert.ok(state.history.some(entry => entry.title.includes('adopts you')));
   assert.ok(state.history.some(entry => entry.title.endsWith('Takes over your care')));
   roundTrip(state);
+});
+
+test('retired events keep their definitions for saved lives but never roll', () => {
+  const retired = EVENTS.filter(event => event.retired);
+  assert.equal(retired.length, 688 + 17, 'the generated matrix and seventeen contrived rare events');
+  assert.ok(retired.every(event => event.id.startsWith('life_') || event.id.startsWith('aptitude_')));
+  for (const age of [0, 3, 10, 16, 30, 70]) {
+    const state = fixture(age);
+    for (const value of [0, 10]) {
+      for (const key of Object.keys(state.stats)) state.stats[key] = value;
+      for (const parent of state.parents) { for (const key of Object.keys(parent.stats)) parent.stats[key] = value; parent.relationship = value; }
+      const before = copy(state);
+      const odds = eventOdds(state);
+      assert.ok(odds.filter(roll => definition(roll.eventId || roll.id).retired).every(roll => roll.chance === 0), `${age}/${value}`);
+      assert.deepEqual(state, before);
+    }
+  }
 });

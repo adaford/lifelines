@@ -235,8 +235,8 @@ test('event chances are absolute, leave quiet years and respond to choices and s
   const chance = id => eventOdds(state).find(event => event.id === id).chance;
   state.stats.stability = 10; const calm = chance('crisis');
   state.stats.stability = 1; assert.ok(chance('crisis') > calm);
-  state.focus.social = 0; const isolated = chance('friendship');
-  state.focus.social = 5; assert.ok(chance('friendship') > isolated);
+  state.focus.social = 0; const isolated = chance('social_invitation');
+  state.focus.social = 5; assert.ok(chance('social_invitation') > isolated);
   assert.ok(eventOdds(state).every(event => event.chance >= 0 && event.chance < 1));
   assert.equal(eventOdds(createGame({ seed: 1 })).find(event => event.id === 'crisis').chance, 0);
 });
@@ -736,6 +736,10 @@ test('v1 saves migrate every family member and active effects without resetting 
   for (const person of [state, ...state.children, ...state.siblings]) if (person.age < 3) person.stats.attractiveness = 5;
   state.effects = [{ id: 'crisis', name: 'A difficult year', description: 'Recovering', years: 2, modifiers: { stability: -1.5, social: -1.3 }, kind: 'negative' }];
   legacyRatingFloor(state);
+  // Saves before schema 20 never held perk overflow beyond the ±3 base range.
+  for (const person of [state, ...state.parents, ...state.children, ...state.siblings, ...state.lineage]) {
+    for (const key of Object.keys(person.aptitudes)) person.aptitudes[key] = Math.max(-3, Math.min(3, person.aptitudes[key]));
+  }
   const old = legacySave(state);
   const snapshot = copy(old);
   const migrated = migrateSave(old);
@@ -1287,7 +1291,7 @@ test('generic pregnancy roles also support a gestating player with a male partne
 test('family focus grows partner and child relationships; dependent children have visible household tradeoffs', () => {
   const base=coupledLife(2108);
   base.conditions = [];
-  for (const effect of base.effects) for (const key of ['focusLimits', 'focusCapacity', 'focusMinimums', 'focusPoints']) delete effect[key];
+  for (const effect of base.effects) for (const key of ['focusLimits', 'focusCapacity', 'focusMinimums', 'focusPoints', 'householdLifestyle']) delete effect[key];
   base.partner.canGestate=false; // Keep this comparison focused on care, not births.
   base.partner.relationship=5;
   const beforeSocial=effectiveStats(base).social;

@@ -169,3 +169,27 @@ afterEach(()=>{
     else delete globalThis[key];
   }
 });
+
+// Record 046 wording, captured independently of the history module.
+const oldFirstWords='You quickly pick up the simple word games a visiting relative plays with you. Their afternoon visits become lively back-and-forth games that help you feel at ease around people.';
+test('record 046 shows old handwritten and family stories in today’s short wording without rewriting the save',async()=>{
+  const state=completedBoundaryYear(),parent=state.parents[0];
+  const firstWords=EVENTS.find(event=>event.id==='first_words');
+  const parentStory=EVENTS.find(event=>event.id==='household_parent_support');
+  const oldParent='After {name} struggles to keep up with meals and laundry, a neighbor brings cooked food and helps with chores for a few weeks, giving you both a calmer home.';
+  record(state,[
+    {title:"Joining a relative's word games",kind:'positive',description:oldFirstWords,text:`${oldFirstWords} Your social 5 → 5.2.`},
+    {title:`${parent.name}: ${parentStory.name}`,kind:'positive',description:oldParent.replaceAll('{name}',parent.name),text:`${oldParent.replaceAll('{name}',parent.name)} ${parent.name}: Health 5 → 5.1.`},
+  ]);
+  for(let reload=0;reload<2;reload++) {
+    const ui=await mount(state),writes=ui.writes();
+    const rows=ui.all('.year-review-events li');
+    const personal=rows.find(row=>row.querySelector('strong').textContent==="Joining a relative's word games");
+    const family=rows.find(row=>row.querySelector('strong').textContent.includes(parent.name));
+    assert.ok(personal,'the saved title stays');
+    assert.equal(personal.querySelector('.year-event-description').textContent,firstWords.description);
+    assert.equal(family.querySelector('.year-event-description').textContent,annotateNarrative(parentStory.description.replaceAll('{name}',parent.name),state));
+    assert.deepEqual(ui.saved(),state);
+    assert.equal(ui.writes(),writes);
+  }
+});

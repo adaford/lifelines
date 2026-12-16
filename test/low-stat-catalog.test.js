@@ -5,7 +5,7 @@ import { EVENTS, createGame, advanceYear, eventOdds, effectiveStats, validateSav
 import { defaultFocus } from '../focus-rules.js';
 import { createSchoolRecord } from '../school.js';
 import { changedRating } from '../rating-changes.js';
-import { lowStatEventTarget, eventHasConsequence, LOW_STAT_EVENT_CAP } from '../event-rates.js';
+import { lowStatEventTarget, eventCanOccur, LOW_STAT_EVENT_CAP } from '../event-rates.js';
 
 const stats = ['health', 'stability', 'intelligence', 'strength', 'social', 'creativity', 'attractiveness', 'lifestyle'];
 const additions = PERSONAL_EVENTS.filter(event => event.id.startsWith('low_stat_'));
@@ -47,7 +47,7 @@ const anyChance = rates => 1 - rates.reduce((none, rate) => none * (1 - rate.cha
 test('six original minor definitions remain available without inventing consequences for retired incidents', () => {
   assert.equal(additions.length, 6);
   const ordinaryCatalog = EVENTS.filter(event => event.category !== 'Fame' && !event.supplemental);
-  assert.equal(ordinaryCatalog.length, 356, 'including four scheduled school milestones');
+  assert.equal(ordinaryCatalog.length, 449, 'including four scheduled school milestones and the 93 everyday events of record 046');
   assert.equal(ordinaryCatalog.filter(event => event.choices).length, 75);
   for (const event of additions) {
     assert.equal(event.category, 'Everyday setbacks');
@@ -74,7 +74,7 @@ test('retained raw catalog probability rules preserve their low-stat floor witho
       setRating(state, key, rating);
       const before = copy(state);
       const rates = eventChances(state, effectiveStats(state));
-      const pool = related(rates, key).filter(rate => eventHasConsequence(metadata.get(rate.id)));
+      const pool = related(rates, key).filter(rate => eventCanOccur(metadata.get(rate.id)));
       if (rating <= 2) {
         assert.ok(pool.length > 0, `${age}/${key}: an eligible pool exists`);
         // A thin pool saturates once every adjustable member reaches the per-event cap.

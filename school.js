@@ -1,6 +1,6 @@
-import { heightReference } from './growth.js?v=school-points-help';
-import { fameActivityMatches } from './fame.js?v=school-points-help';
-import { SCHOOL_BALANCE } from './balance.js?v=school-points-help';
+import { heightReference } from './growth.js?v=concise-events';
+import { fameActivityMatches } from './fame.js?v=concise-events';
+import { SCHOOL_BALANCE } from './balance.js?v=concise-events';
 
 // Fictional school activities and success rules, independent of save mutation
 // and the gameplay RNG. The engine supplies effective ratings and any draw.

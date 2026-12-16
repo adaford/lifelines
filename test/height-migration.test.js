@@ -24,9 +24,9 @@ function lifeAt(age) {
 
 test('v9 centimetre saves convert every family measurement and review while preserving all other progress', () => {
   const state = lifeAt(35);
-  // V9 predates focus-limit effects; isolate the height migration from newly
+  // V9 predates focus-limit and household-support effects; isolate the height migration from newly
   // rolled restrictions that cannot be represented in that older schema.
-  state.effects = state.effects.filter(effect => !effect.focusLimits && !effect.focusCapacity && !effect.focusMinimums && !effect.focusPoints);
+  state.effects = state.effects.filter(effect => !effect.focusLimits && !effect.focusCapacity && !effect.focusMinimums && !effect.focusPoints && !effect.householdLifestyle);
   assert.equal(haveChild(state).ok, true);
   const adult = { ...copy(state.parents[1]), id: 'unit-adult', name: 'Summer Reed', age: 30, money: 0, gender: 'female', canGestate: true, attractedTo: ['male'] };
   state.siblings = [{ ...copy(adult), id: 'unit-sibling', name: 'Casey Reed' }];

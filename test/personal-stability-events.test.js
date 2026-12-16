@@ -54,7 +54,7 @@ test('personal mental-stability catalog keeps severity and support while affecti
   assert.equal(admission.maxStability, 2);
   assert.equal(admission.statChanges.social, -1.1);
   assert.equal(admission.statChanges.stability, undefined, 'an event caused by Mental stability cannot change that rating');
-  assert.match(admission.description, /secure psychiatric ward against your wishes/);
+  assert.match(admission.description, /psychiatric ward against your wishes/);
   const minor = additions.find(event => event.id === 'mental_leave_gathering');
   assert.ok(Math.abs(admission.statChanges.social) >= 4 * Math.abs(minor.statChanges.social));
   assert.ok(additions.some(event => event.kind === 'positive' && event.maxStability !== undefined && event.statChanges?.social >= .45));

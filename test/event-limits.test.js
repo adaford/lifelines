@@ -82,6 +82,7 @@ test('a randomly rolled broken bone applies its Play cap to the newly playable t
     state.conditions = [];
     state.age = 2;
     state.focus = { work: 4, social: 1, family: 2, self: 1, creative: 2 };
+    if (!validateSave(state)) continue; // Only start from a loadable toddler fixture.
     assert.equal(advanceYear(state, calmYear).ok, true);
     // Isolate this injury's cap from independently rolled scheduling costs.
     if (state.lastYearEvents.includes('broken_bone') && state.effects.every(effect => effect.id === 'broken_bone')) { injured = state; break; }

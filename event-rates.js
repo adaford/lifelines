@@ -1,6 +1,6 @@
 // Event odds shared by every catalog. Game odds, not real-world estimates; the
 // knobs live in EVENT_BALANCE (balance.js). All functions are pure.
-import { EVENT_BALANCE as B } from './balance.js?v=school-points-help';
+import { EVENT_BALANCE as B } from './balance.js?v=concise-events';
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const hazard = chance => -Math.log1p(-chance);
@@ -44,6 +44,11 @@ export function authoredConsequence(outcome) {
 export function eventHasConsequence(event) {
   return event.id === 'household_parent_abandonment'
     || (event.choices?.length ? event.choices.some(authoredConsequence) : authoredConsequence(event));
+}
+// A retired event (record 046) keeps its definition so saved history, effects
+// and pending choices still resolve, but it can never be rolled again.
+export function eventCanOccur(event) {
+  return Boolean(event) && !event.retired && eventHasConsequence(event);
 }
 
 // 'stat': caused by a rating, a relationship or school grades. 'fame': fame has
@@ -98,7 +103,7 @@ export function boostStatRates(catalog, rates, values, targetScale = 1) {
   const capacity = hazard(B.poolEventCap);
   const groups = new Map();
   for (const [index, event] of catalog.entries()) {
-    if (!event || event.rare || !hazards[index] || !eventHasConsequence(event)) continue;
+    if (!event || event.rare || !hazards[index] || !eventCanOccur(event)) continue;
     for (const [key, direction] of event.statFactors || []) {
       const group = `${key}:${direction}`;
       if (!statPoolTarget(values?.[key], direction)) continue;

@@ -36,7 +36,7 @@ function fixture(age) {
 
 test('catalog uses signed capacity changes and concrete minimum commitments without changing decision counts', () => {
   const events = [...PERSONAL_EVENTS, ...FAMILY_EVENTS];
-  assert.equal(events.filter(event => !event.supplemental).length, 356, 'all original definitions remain, with four school milestones');
+  assert.equal(events.filter(event => !event.supplemental).length, 449, 'all original definitions remain, with four school milestones and 93 everyday events (record 046)');
   assert.equal(events.filter(event => event.choices).length, 75);
   for (const event of events) for (const outcome of [event, ...(event.choices || [])]) {
     assert.equal(outcome.focusLimits, undefined, `${event.id} no longer authors absolute event caps`);

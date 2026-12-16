@@ -6,25 +6,25 @@ import {
   offeredJobs, offeredColleges, joinCollegeSport, leaveCollegeSport, needsEducationChoice, pendingEventSubject, pendingEventChoices, focusLimits, focusMinimums, focusLimitDetails, caregivers,
   relationshipOdds, meetingChances, datingPotential, proposalChance, pregnancyChance, oneNightChance,
   respondToEncounter, proposeMarriage, endRelationship, normalizeSurname, heightPercentile, statPercentiles
-} from './engine.js?v=school-points-help';
-import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=school-points-help';
-import { legacyLifeEventCopies } from './life-event-copy-history.js?v=school-points-help';
-import { formatEventCause } from './event-causes.js?v=school-points-help';
-import { eventDescriptionAtAge } from './life-events.js?v=school-points-help';
-import { annotateNarrative } from './narrative.js?v=school-points-help';
-import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=school-points-help';
-import { avatar, genderBadge, parentLabel } from './profile-view.js?v=school-points-help';
+} from './engine.js?v=concise-events';
+import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=concise-events';
+import { legacyLifeEventCopies } from './life-event-copy-history.js?v=concise-events';
+import { formatEventCause } from './event-causes.js?v=concise-events';
+import { eventDescriptionAtAge } from './life-events.js?v=concise-events';
+import { annotateNarrative } from './narrative.js?v=concise-events';
+import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=concise-events';
+import { avatar, genderBadge, parentLabel } from './profile-view.js?v=concise-events';
 
-import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=school-points-help';
-import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=school-points-help';
-import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=school-points-help';
-import { collegeSportSuccessAfterYear } from './college-sports.js?v=school-points-help';
-import { housingDetails } from './housing.js?v=school-points-help';
-import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=school-points-help';
-import { getBirthConditions } from './birth-conditions.js?v=school-points-help';
-import { initialCareerProgress } from './career-rules.js?v=school-points-help';
-import { lifestyleDisplayValue } from './lifestyle.js?v=school-points-help';
-import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=school-points-help';
+import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=concise-events';
+import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=concise-events';
+import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=concise-events';
+import { collegeSportSuccessAfterYear } from './college-sports.js?v=concise-events';
+import { housingDetails } from './housing.js?v=concise-events';
+import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=concise-events';
+import { getBirthConditions } from './birth-conditions.js?v=concise-events';
+import { initialCareerProgress } from './career-rules.js?v=concise-events';
+import { lifestyleDisplayValue } from './lifestyle.js?v=concise-events';
+import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=concise-events';
 
 const SAVE_KEY = 'lifelines.save.v1';
 const app = document.querySelector('#app');
@@ -393,7 +393,10 @@ const eventCopiesFor = entry => [...LEGACY_EVENT_COPY, ...EVENTS]
   .flatMap(event => [event, ...Object.values(event.descriptionsByStage || {}).map(description => ({...event,description,copyOnly:true})), ...legacyLifeEventCopies(event)]);
 const eventImpactTag = event => ['minor','moderate','major'].includes(event?.severity)
   ? `<small class="event-impact" data-severity="${event.severity}">${{minor:'Minor event',moderate:'Moderate event',major:'Major event'}[event.severity]}</small>` : '';
-const recordedEventImpact = entry => eventImpactTag(EVENTS.find(event => entry.title===event.name || entry.title.endsWith(`: ${event.name}`)));
+const titleMatches = (entry, event) => entry.title===event.name || entry.title.endsWith(`: ${event.name}`);
+// A renamed event is found through its old title in the render-only history.
+const recordedEventImpact = entry => eventImpactTag(EVENTS.find(event => titleMatches(entry, event))
+  || EVENTS.find(event => event.id === LEGACY_EVENT_COPY.find(copy => copy.id && titleMatches(entry, copy))?.id));
 const isNoEventEntry = entry => entry.title === 'A quiet year' || entry.kind === 'quiet' && entry.title === 'Events' && entry.text === 'None';
 function meaningfulFocusOutcome(entry, text) {
   const lines=splitEventOutcome(text);

@@ -4308,7 +4308,7 @@ test('perk affinity totals beyond the base range stay visible on player, dating 
       person.aptitudes.health=4;
       person.aptitudes.stability=-4;
     }
-    fixture.focus=defaultFocus(fixture);
+    fixture.effects=[]; fixture.focus=defaultFocus(fixture);
     fixture.yearSummary=null;
     assert.equal(validateSave(fixture),true,'perk contributions permit these saved affinity totals');
     const assertBadge=(badge,value,label)=>{

@@ -1,6 +1,6 @@
 # Design log
 
-Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 045 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
+Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 046 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
 
 Rules that predate the log are in [`docs/original-spec/`](../original-spec/): [agent-rules.md](../original-spec/agent-rules.md), [game-rules.md](../original-spec/game-rules.md) and [handoff.md](../original-spec/handoff.md).
 
@@ -69,15 +69,15 @@ Code: `jobs.js`, `career-profiles.js`, `career-rules.js`, `parent-careers.js`, `
 
 Code: `events.js`, `family-events.js`, `life-events.js`, `life-event-bridges.js`, `cross-aptitude-events.js`, `event-rates.js`.
 
-- Records: 042 (stat-driven odds curve, two-way pools, random-event split and ratio, repeat suppression, household events, choice trade-offs), 041 (stories of at most two sentences), 039 (only events with a real consequence), 034 (life-stage coverage), 033 (deadline event costs a focus point), 032 (an event never changes its own causal stat), 029 (selective mental-stability effects), 025 (realistic causes), 018 (frequent events at very low stats), 017 (mental-stability event tiers), 016 and 015 (focus-related events), 012, 006 (events are concrete incidents), 003 (permanent changes, rare cross-stat affinity events).
-- 029 replaces the incidental mental-stability amounts of earlier event rules. 033 gives the deadline event a focus-point cost, replacing the earlier instruction to leave it without an effect. 039 withdraws earlier frequency promises that relied on empty events.
+- Records: 046 (retired generated and contrived events; 93 concise everyday events refill the stat pools; live stories at most 25 words), 042 (stat-driven odds curve, two-way pools, random-event split and ratio, repeat suppression, household events, choice trade-offs), 041 (stories of at most two sentences), 039 (only events with a real consequence), 034 (life-stage coverage), 033 (deadline event costs a focus point), 032 (an event never changes its own causal stat), 029 (selective mental-stability effects), 025 (realistic causes), 018 (frequent events at very low stats), 017 (mental-stability event tiers), 016 and 015 (focus-related events), 012, 006 (events are concrete incidents), 003 (permanent changes, rare cross-stat affinity events).
+- 029 replaces the incidental mental-stability amounts of earlier event rules. 033 gives the deadline event a focus-point cost, replacing the earlier instruction to leave it without an effect. 039 withdraws earlier frequency promises that relied on empty events. 046 retires the generated life-stage matrix of 034 and seventeen contrived cross-aptitude events of 003; their definitions remain only for saved lives.
 - Original spec: "Events and decisions" and "Abandonment and care by relatives" in handoff.md; the event bullets of "Preserve the game's intent" in agent-rules.md.
 
 ### Events: how they are shown
 
 Code: `app.js`, `event-causes.js`, and the render-only lookups `event-copy-history.js`, `life-event-copy-history.js`, `life-event-bridges-history.js`.
 
-- Records: 042 (timed lines read "this year", highlighted cause notes), 041 (saved long stories map to short ones), 039 (review colors, focus-only outcomes), 031 (one line per effect), 027 (chronological year reviews), 023 (short cause notes), 022 (cause capture), 016 (colored changes).
+- Records: 046 (old saved stories show today's shorter wording under their saved titles), 042 (timed lines read "this year", highlighted cause notes), 041 (saved long stories map to short ones), 039 (review colors, focus-only outcomes), 031 (one line per effect), 027 (chronological year reviews), 023 (short cause notes), 022 (cause capture), 016 (colored changes).
 - 023 replaces the wording of the cause notes introduced in 022.
 
 ### Fame
@@ -125,6 +125,7 @@ Newest first.
 
 | No. | Date | Record | Areas |
 | --- | --- | --- | --- |
+| 046 | 16 December 2026 | [Concise events](046-concise-events.md) | Events |
 | 045 | 12 December 2026 | [How to play focus budgets](045-how-to-play-focus-budgets.md) | Interface |
 | 044 | 12 December 2026 | [Simple crying](044-simple-crying.md) | Ratings, focus, interface |
 | 043 | 24 November 2026 | [Realistic lifespans](043-realistic-lifespans.md) | Mortality, growth |

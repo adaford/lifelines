@@ -99,7 +99,7 @@ test('fame encounters have concrete normalized outcomes and pure age, route and 
   const stabilityIds = [];
   for (const event of FAME_EVENTS) {
     assert.ok(event.minAge >= 6 && event.maxAge <= 84 && event.minAge <= event.maxAge);
-    assert.equal(event.category, 'Fame'); assert.ok(event.description.length > 50);
+    assert.equal(event.category, 'Fame'); assert.ok(event.description.length > 30);
     if (event.choices) assert.equal(new Set(event.choices.map(choice => choice.id)).size, event.choices.length);
     for (const item of [event, ...(event.choices || [])]) {
       assert.deepEqual(item.modifiers, {}); assert.equal(item.years, 0); assert.equal(item.lifestyle, undefined);
