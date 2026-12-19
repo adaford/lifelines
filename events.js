@@ -1,13 +1,13 @@
 // Fictional life-sim probabilities and consequences, not real-world risk estimates.
 // Each eligible event gets an independent yearly roll. The engine caps a year at five.
 // Low/high factors are curved so extreme traits matter much more than small changes.
-import { legacyFocusValue, focusMaxFor } from './focus-rules.js?v=plain-perks-good-news';
-import { APTITUDE_EVENTS } from './cross-aptitude-events.js?v=plain-perks-good-news';
-import { schoolActivity, activityEligible, gradeScore } from './school.js?v=plain-perks-good-news';
-import { boostStatRates, statEventFactor } from './event-rates.js?v=plain-perks-good-news';
-import { LIFE_PERSONAL_EVENTS } from './life-events.js?v=plain-perks-good-news';
-import { aptitudeBounds } from './birth-conditions.js?v=plain-perks-good-news';
-import { SCHOOL_BALANCE } from './balance.js?v=plain-perks-good-news';
+import { legacyFocusValue, focusMaxFor } from './focus-rules.js?v=every-perk-reviewed';
+import { APTITUDE_EVENTS } from './cross-aptitude-events.js?v=every-perk-reviewed';
+import { schoolActivity, activityEligible, gradeScore } from './school.js?v=every-perk-reviewed';
+import { boostStatRates, statEventFactor } from './event-rates.js?v=every-perk-reviewed';
+import { LIFE_PERSONAL_EVENTS } from './life-events.js?v=every-perk-reviewed';
+import { aptitudeBounds } from './birth-conditions.js?v=every-perk-reviewed';
+import { SCHOOL_BALANCE } from './balance.js?v=every-perk-reviewed';
 
 const low = key => [key, 'low'];
 const high = key => [key, 'high'];

@@ -1,6 +1,6 @@
 # Design log
 
-Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 048 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
+Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 049 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
 
 Rules that predate the log are in [`docs/original-spec/`](../original-spec/): [agent-rules.md](../original-spec/agent-rules.md), [game-rules.md](../original-spec/game-rules.md) and [handoff.md](../original-spec/handoff.md).
 
@@ -91,7 +91,8 @@ Code: `fame.js`, `fame-events.js`.
 
 Code: `birth-conditions.js`, `genetics.js`.
 
-- Records: 048 (plain perk names and one-sentence descriptions), 040 (perks can push affinity beyond ±3), 038 (inherited ratings and affinities, perk odds from parents), 034 (48 birth profiles), 024 (clearer names and limit wording), 011 (perks change affinities, never ratings), 006, 001 (base rules).
+- Records: 049 (all 148 perks reviewed; older perks show a sentence; 12 retired, 44 drawn at birth), 048 (plain perk names and one-sentence descriptions), 040 (perks can push affinity beyond ±3), 038 (inherited ratings and affinities, perk odds from parents), 034 (48 birth profiles), 024 (clearer names and limit wording), 011 (perks change affinities, never ratings), 006, 001 (base rules).
+- 049 replaces the 48-perk count of 034 and 048.
 - 048 replaces the names and descriptions of 034, not its effects or chances.
 - 011 replaces the birth stat bonuses of 001 and the inline stat effects of 006. 040 replaces the ±3 clamp of 011.
 - Original spec: "Birth conditions" in game-rules.md and handoff.md.
@@ -127,6 +128,7 @@ Newest first.
 
 | No. | Date | Record | Areas |
 | --- | --- | --- | --- |
+| 049 | 20 December 2026 | [Every perk reviewed](049-every-perk-reviewed.md) | Perks, interface |
 | 048 | 19 December 2026 | [Plain perk wording and good work news](048-plain-perks-and-good-work-news.md) | Perks, careers, Lifestyle, events |
 | 047 | 16 December 2026 | [Focus defaults, harder grades and career prospects](047-focus-defaults-grades-and-career-prospects.md) | Focus, school, fame, careers, interface |
 | 046 | 16 December 2026 | [Concise events](046-concise-events.md) | Events |

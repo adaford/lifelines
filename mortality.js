@@ -32,7 +32,7 @@ const LIFE_TABLE = [
   [.762319,.762319], [.800435,.800435], [.840457,.840457], [.882480,.882480], [.926604,.926604],
 ];
 
-import { MORTALITY_BALANCE as M } from './balance.js?v=plain-perks-good-news';
+import { MORTALITY_BALANCE as M } from './balance.js?v=every-perk-reviewed';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const stat = (person, key) => clamp(Number.isFinite(person.stats?.[key]) ? person.stats[key] : 5, 0, 10);

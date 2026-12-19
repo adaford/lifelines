@@ -23,6 +23,7 @@ const neutral = person => {
 };
 function stateAt(age) {
   const state = createGame({ seed: 84721 });
+  state.conditions = []; // a perk must not change the focus budget under test
   state.age = age;
   if (age >= 18) {
     state.education = { status: 'undecided', years: 0 };

@@ -6,25 +6,25 @@ import {
   offeredJobs, offeredColleges, joinCollegeSport, leaveCollegeSport, needsEducationChoice, pendingEventSubject, pendingEventChoices, focusLimits, focusMinimums, focusLimitDetails, caregivers,
   relationshipOdds, meetingChances, datingPotential, proposalChance, pregnancyChance, oneNightChance,
   respondToEncounter, proposeMarriage, endRelationship, normalizeSurname, heightPercentile, statPercentiles
-} from './engine.js?v=plain-perks-good-news';
-import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=plain-perks-good-news';
-import { legacyLifeEventCopies } from './life-event-copy-history.js?v=plain-perks-good-news';
-import { formatEventCause } from './event-causes.js?v=plain-perks-good-news';
-import { eventDescriptionAtAge } from './life-events.js?v=plain-perks-good-news';
-import { annotateNarrative } from './narrative.js?v=plain-perks-good-news';
-import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=plain-perks-good-news';
-import { avatar, genderBadge, parentLabel } from './profile-view.js?v=plain-perks-good-news';
+} from './engine.js?v=every-perk-reviewed';
+import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=every-perk-reviewed';
+import { legacyLifeEventCopies } from './life-event-copy-history.js?v=every-perk-reviewed';
+import { formatEventCause } from './event-causes.js?v=every-perk-reviewed';
+import { eventDescriptionAtAge } from './life-events.js?v=every-perk-reviewed';
+import { annotateNarrative } from './narrative.js?v=every-perk-reviewed';
+import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=every-perk-reviewed';
+import { avatar, genderBadge, parentLabel } from './profile-view.js?v=every-perk-reviewed';
 
-import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=plain-perks-good-news';
-import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=plain-perks-good-news';
-import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=plain-perks-good-news';
-import { collegeSportSuccessAfterYear } from './college-sports.js?v=plain-perks-good-news';
-import { housingDetails } from './housing.js?v=plain-perks-good-news';
-import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=plain-perks-good-news';
-import { getBirthConditions } from './birth-conditions.js?v=plain-perks-good-news';
-import { initialCareerProgress } from './career-rules.js?v=plain-perks-good-news';
-import { lifestyleDisplayValue } from './lifestyle.js?v=plain-perks-good-news';
-import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=plain-perks-good-news';
+import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=every-perk-reviewed';
+import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=every-perk-reviewed';
+import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=every-perk-reviewed';
+import { collegeSportSuccessAfterYear } from './college-sports.js?v=every-perk-reviewed';
+import { housingDetails } from './housing.js?v=every-perk-reviewed';
+import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=every-perk-reviewed';
+import { getBirthConditions } from './birth-conditions.js?v=every-perk-reviewed';
+import { initialCareerProgress } from './career-rules.js?v=every-perk-reviewed';
+import { lifestyleDisplayValue } from './lifestyle.js?v=every-perk-reviewed';
+import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=every-perk-reviewed';
 
 const SAVE_KEY = 'lifelines.save.v1';
 const app = document.querySelector('#app');
@@ -164,7 +164,7 @@ function birthConditionsView(person) {
   if (!conditions.length) return '';
   return `<ul class="birth-conditions" role="list" aria-label="${esc(person.name)}: perks">${conditions.map(condition=>{
     const effects=birthConditionEffects(condition);
-    return `<li class="birth-condition" data-condition-id="${esc(condition.id)}" aria-label="${esc(condition.name)}: ${esc(effects.join('; '))}"><strong class="birth-condition-name">${esc(condition.name)}</strong>${condition.legacy?'':`<p class="perk-description">${esc(condition.description)}</p>`}<div class="birth-condition-effects">${effects.map(effect=>`<span class="birth-condition-effect">${esc(effect)}</span>`).join('')}</div></li>`;
+    return `<li class="birth-condition" data-condition-id="${esc(condition.id)}" aria-label="${esc(condition.name)}: ${esc(effects.join('; '))}"><strong class="birth-condition-name">${esc(condition.name)}</strong><p class="perk-description">${esc(condition.description)}</p><div class="birth-condition-effects">${effects.map(effect=>`<span class="birth-condition-effect">${esc(effect)}</span>`).join('')}</div></li>`;
   }).join('')}</ul>`;
 }
 

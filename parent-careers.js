@@ -1,9 +1,9 @@
 // Household career progression is a fictional game model, not measured employment
 // or income data. Continuous progress supports the visible 0–10 lifestyle score.
 // Keep random draws caller-owned so saves and annual previews stay deterministic.
-import { JOBS } from './jobs.js?v=plain-perks-good-news';
-import { careerYear, initialCareerProgress } from './career-rules.js?v=plain-perks-good-news';
-import { lifestyleChange, roundLifestyle } from './lifestyle.js?v=plain-perks-good-news';
+import { JOBS } from './jobs.js?v=every-perk-reviewed';
+import { careerYear, initialCareerProgress } from './career-rules.js?v=every-perk-reviewed';
+import { lifestyleChange, roundLifestyle } from './lifestyle.js?v=every-perk-reviewed';
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const finite = (value, fallback) => Number.isFinite(value) ? value : fallback;
 const round = roundLifestyle;

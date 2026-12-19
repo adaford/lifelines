@@ -1116,6 +1116,7 @@ test('a new event previews activity tradeoffs and frees points when the choice a
 test('a focus-only choice previews signed whole points and duration without changing the pending save', async () => {
   const fixture=createGame({seed:78123});
   fixture.age=3; fixture.conditions=[]; fixture.focus=defaultFocus(3); fixture.effects=[];
+  clampFixtureAffinitiesToBase(fixture);
   fixture.pendingEvents=[{eventId:'broken_tablet',age:3}];
   fixture.lastYearEvents=['broken_tablet'];
   const choice=EVENTS.find(event=>event.id==='broken_tablet').choices[0];
@@ -1150,7 +1151,7 @@ test('a focus-only choice previews signed whole points and duration without chan
 });
 
 test('pending choices and active effects render one escaped effect per line with explicit focus cap labels', async () => {
-  const fixture=ageTo(createGame({seed:78124}),3);
+  const fixture=ageTo(createGame({seed:78125}),3);
   fixture.conditions=[]; fixture.focus={work:1,social:2,family:2,self:2,creative:2};
   clampFixtureAffinitiesToBase(fixture);
   fixture.effects=[{id:'saved-recovery-lines',name:'Recovery <img src=x>',description:'A saved restriction.',years:2,kind:'negative',modifiers:{health:-.4,intelligence:.5},focusPoints:-1,focusLimits:{toddler:{work:1,social:2}}}];
@@ -4468,6 +4469,7 @@ test('dating prospects show their own perk rows and perk-free profiles stay comp
   assert.equal(ui.all('.profile-bar .birth-conditions').length,0);
   ui.click('.nav-list [data-tab="family"]');
   assert.equal(ui.query('.encounter-card [data-condition-id="autism"] .birth-condition-name').textContent,'Autism');
+  assert.equal(ui.query('.encounter-card [data-condition-id="autism"] .perk-description').textContent,'Thinks deeply but finds socializing tiring.','older perks explain themselves too');
   assert.deepEqual(ui.all('.encounter-card [data-condition-id="autism"] .birth-condition-effect').map(node=>node.textContent),['+1 Intelligence affinity','Focus Friends max 1 from age 5, lifelong']);
   assert.deepEqual(ui.all('.encounter-card [data-condition-id="literal_thinker"] .birth-condition-effect').map(node=>node.textContent),['-1 Creativity affinity','+1 Intelligence affinity']);
   assert.equal(ui.all('.encounter-card .birth-condition').length,2);

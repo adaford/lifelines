@@ -573,7 +573,7 @@ test('succession resets education for heirs and mandatory retirement takes prece
 });
 
 test('family focus improves children, and arrivals are limited to one per year', () => {
-  const caring = adult(9);
+  const caring = adult(10);
   caring.effects = [];
   // Keep unrelated low-stat events out of this routine parenting comparison.
   for (const key of Object.keys(caring.stats)) caring.stats[key] = 5;
@@ -1157,7 +1157,7 @@ test('adult encounters are yearly, bounded, adult-only, and survive saved reload
 });
 
 test('pursuit can succeed or be declined once, with partner bonuses and lifestyle costs', () => {
-  const base=datingLife(2103);
+  const base=datingLife(2104);
   assert.ok(base.encounters.length);
   const target=base.encounters[0];
   const outcomes=new Set();

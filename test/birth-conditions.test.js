@@ -27,7 +27,7 @@ function adult(seed = 80319) {
 
 test('all active birth profiles retain independent odds with a 25 percent relative boost per carrying parent', () => {
   assert.equal(BIRTH_CONDITIONS.length, 148);
-  assert.equal(ACTIVE_BIRTH_CONDITIONS.length, 48);
+  assert.equal(ACTIVE_BIRTH_CONDITIONS.length, 44);
   assert.equal(new Set(BIRTH_CONDITIONS.map(entry => entry.id)).size, 148);
   assert.equal(MAX_BIRTH_CONDITIONS, 5);
   assert.equal(INHERITANCE_CHANCE_BOOST_PER_PARENT, .25);
@@ -284,7 +284,7 @@ test('invalid, repeated, missing, and more-than-five saved conditions are reject
 test('new birth profiles balance helpful and challenging mechanics without forcing every profile into either category', () => {
   const counts = Object.fromEntries(['positive', 'negative', 'mixed'].map(kind =>
     [kind, ACTIVE_BIRTH_CONDITIONS.filter(entry => entry.kind === kind).length]));
-  assert.deepEqual(counts, { positive: 22, negative: 22, mixed: 4 });
+  assert.deepEqual(counts, { positive: 20, negative: 20, mixed: 4 });
   for (const entry of ACTIVE_BIRTH_CONDITIONS) {
     const effects = [...Object.values(entry.aptitudeChanges), entry.focusPoints || 0].filter(Boolean);
     assert.ok(effects.length);
@@ -333,10 +333,11 @@ test('clinical profiles distinguish individual strengths, specific learning disa
 test('perks say what they do in one short plain sentence', () => {
   const names = BIRTH_CONDITIONS.map(entry => entry.name.toLowerCase());
   assert.equal(new Set(names).size, names.length, 'every perk has its own name');
-  for (const { id, name, description } of ACTIVE_BIRTH_CONDITIONS) {
+  assert.equal(new Set(BIRTH_CONDITIONS.map(entry => entry.description)).size, BIRTH_CONDITIONS.length, 'every perk has its own sentence');
+  for (const { id, name, description } of BIRTH_CONDITIONS) {
     assert.ok(description.split(/\s+/).length <= 12, `${id}: ${description}`);
     assert.match(description, /^[A-Z][^.;:]*\.$/, `${id} is one sentence`);
-    assert.doesNotMatch(`${name} ${description}`, /eventual achievements|does not|\bprofile\b|predisposition|processing|this person|your/i, id);
+    assert.doesNotMatch(`${name} ${description}`, /eventual achievements|does not|\bprofile\b|predisposition|processing|this person|\byou|readily|takes more effort/i, id);
   }
   const slower = ACTIVE_BIRTH_CONDITIONS.find(entry => entry.id === 'deliberate_processing');
   assert.deepEqual([slower.name, slower.description], ['Slower learner', 'Needs more time to learn new things.']);
@@ -373,7 +374,7 @@ test('every parental legacy perk has either an active successor or a rare inheri
   const activeById = new Map(ACTIVE_BIRTH_CONDITIONS.map((entry, index) => [entry.id, { entry, index }]));
   assert.equal(LEGACY_INHERITANCE_CHANCE_PER_PARENT, .003);
   for (const id of Object.keys(LEGACY_INHERITANCE_SUCCESSORS)) assert.ok(legacy.some(entry => entry.id === id), id);
-  for (const retired of legacy) {
+  for (const retired of legacy.filter(entry => !entry.retired)) {
     const successors = LEGACY_INHERITANCE_SUCCESSORS[retired.id];
     if (successors) {
       assert.ok(successors.length > 0 && new Set(successors).size === successors.length);
@@ -399,6 +400,30 @@ test('every parental legacy perk has either an active successor or a rare inheri
       assert.deepEqual(generateBirthConditions(roll(.0045), [[retired.id, retired.id], []]), [], 'duplicate parental perk cannot amplify legacy odds');
       assert.deepEqual(generateBirthConditions(roll(0)), [], `${retired.id} has no independent birth route`);
     }
+  }
+});
+
+test('retired perks stay valid for people who have them but are never drawn or inherited', () => {
+  const retired = BIRTH_CONDITIONS.filter(entry => entry.retired);
+  assert.deepEqual(retired.map(entry => entry.id).sort(), ['cooperative', 'dental_difficulties', 'eczema_predisposition', 'enamel_resilience',
+    'enamel_vulnerability', 'needs_recovery', 'resilient_skin', 'screen_sensitive', 'sensitive_skin', 'skin_barrier', 'symmetrical_features', 'uneven_features']);
+  for (const { id } of retired) {
+    assert.equal(validateBirthConditions([id]), true);
+    assert.ok(!ACTIVE_BIRTH_CONDITIONS.some(entry => entry.id === id));
+    assert.equal(LEGACY_INHERITANCE_SUCCESSORS[id], undefined);
+    let call = 0;
+    const inherited = generateBirthConditions(() => call++ < ACTIVE_BIRTH_CONDITIONS.length ? .999 : 0, [[id], [id]]);
+    assert.deepEqual(inherited, [], `${id} is not passed on`);
+    assert.equal(call, ACTIVE_BIRTH_CONDITIONS.length, `${id} takes no draw`);
+    const state = createGame({ seed: 4901 });
+    state.conditions = [...state.conditions.filter(other => other !== id), id].slice(-MAX_BIRTH_CONDITIONS);
+    for (const [key, amount] of Object.entries(BIRTH_CONDITIONS.find(entry => entry.id === id).aptitudeChanges)) {
+      const { min, max } = aptitudeBounds(state, key);
+      state.aptitudes[key] = Math.max(min, Math.min(max, state.aptitudes[key] + amount));
+    }
+    state.focus = fitFocusBudget(state, state.focus);
+    assert.equal(validateSave(state), true, id);
+    assert.deepEqual(migrateSave(clone(state)), state, `${id} survives a reload`);
   }
 });
 
