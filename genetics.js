@@ -1,6 +1,6 @@
-import { heightReference } from './growth.js?v=focus-grades-prospects';
-import { aptitudeBounds } from './birth-conditions.js?v=focus-grades-prospects';
-import { BIRTH_BALANCE } from './balance.js?v=focus-grades-prospects';
+import { heightReference } from './growth.js?v=plain-perks-good-news';
+import { aptitudeBounds } from './birth-conditions.js?v=plain-perks-good-news';
+import { BIRTH_BALANCE } from './balance.js?v=plain-perks-good-news';
 
 // Fictional inheritance settings for the game, not claims about human genetics.
 // One shared scalar controls the spread around the parents' mean. Zero removes

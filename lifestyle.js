@@ -74,3 +74,9 @@ export function lifestyleDisplayValue(value) {
   const rating = finite(value);
   return rating < 10 ? Math.min(9.9, Math.round(rating * 10) / 10) : Math.round(rating * 10) / 10;
 }
+
+// Record 048: good news must add at least 0.1, both stored and as displayed.
+export function lifestyleVisiblyRises(before, after) {
+  const step = .1 - 1e-9;
+  return after - before >= step && lifestyleDisplayValue(after) - lifestyleDisplayValue(before) >= step;
+}

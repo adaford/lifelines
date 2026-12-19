@@ -1,6 +1,6 @@
-import { schoolActivity, activityPerformance } from './school.js?v=focus-grades-prospects';
-import { fameActivityMatches, hasFame } from './fame.js?v=focus-grades-prospects';
-import { activityProspect, prospectChanceFactor } from './activity-prospects.js?v=focus-grades-prospects';
+import { schoolActivity, activityPerformance } from './school.js?v=plain-perks-good-news';
+import { fameActivityMatches, hasFame } from './fame.js?v=plain-perks-good-news';
+import { activityProspect, prospectChanceFactor } from './activity-prospects.js?v=plain-perks-good-news';
 
 // Fictional competition settings, not estimates of real recruitment odds.
 // College success is relative to a much more selective field than high school.

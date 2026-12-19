@@ -75,8 +75,8 @@ export const PERCENTILE_REFERENCE = {
   "stats": {
     "intelligence": {
       "mean": 5,
-      "observedMean": 4.599122,
-      "sd": 1.227786,
+      "observedMean": 4.599447,
+      "sd": 1.227426,
       "ages": [
         {
           "mean": 5,
@@ -115,65 +115,65 @@ export const PERCENTILE_REFERENCE = {
         },
         {
           "mean": 5,
-          "observedMean": 5.02789,
-          "sd": 1.201758
+          "observedMean": 5.027958,
+          "sd": 1.201697
         },
         {
           "mean": 5,
-          "observedMean": 4.99605,
-          "sd": 1.199957
+          "observedMean": 4.996277,
+          "sd": 1.200092
         },
         {
           "mean": 5,
-          "observedMean": 4.959243,
-          "sd": 1.203131
+          "observedMean": 4.959409,
+          "sd": 1.203214
         },
         {
           "mean": 5,
-          "observedMean": 4.926064,
-          "sd": 1.202396
+          "observedMean": 4.926155,
+          "sd": 1.202451
         },
         {
           "mean": 5,
-          "observedMean": 4.893649,
-          "sd": 1.201783
+          "observedMean": 4.893806,
+          "sd": 1.201843
         },
         {
           "mean": 5,
-          "observedMean": 4.855784,
-          "sd": 1.205943
+          "observedMean": 4.856034,
+          "sd": 1.20607
         },
         {
           "mean": 5,
-          "observedMean": 4.821182,
-          "sd": 1.210324
+          "observedMean": 4.821387,
+          "sd": 1.210422
         },
         {
           "mean": 5,
-          "observedMean": 4.773858,
-          "sd": 1.211775
+          "observedMean": 4.774197,
+          "sd": 1.212077
         },
         {
           "mean": 5,
-          "observedMean": 4.736015,
-          "sd": 1.217988
+          "observedMean": 4.736096,
+          "sd": 1.218113
         },
         {
           "mean": 5,
-          "observedMean": 4.689597,
-          "sd": 1.218437
+          "observedMean": 4.689784,
+          "sd": 1.218642
         },
         {
           "mean": 5,
-          "observedMean": 4.645019,
-          "sd": 1.222898
+          "observedMean": 4.645209,
+          "sd": 1.223023
         }
       ]
     },
     "strength": {
       "mean": 5,
-      "observedMean": 3.961886,
-      "sd": 1.215348,
+      "observedMean": 3.964839,
+      "sd": 1.215963,
       "ages": [
         {
           "mean": 5,
@@ -192,85 +192,85 @@ export const PERCENTILE_REFERENCE = {
         },
         {
           "mean": 5,
-          "observedMean": 5.033239,
-          "sd": 1.225596
+          "observedMean": 5.033317,
+          "sd": 1.225555
         },
         {
           "mean": 5,
-          "observedMean": 5.029814,
-          "sd": 1.228841
+          "observedMean": 5.030003,
+          "sd": 1.228817
         },
         {
           "mean": 5,
-          "observedMean": 5.030916,
-          "sd": 1.232114
+          "observedMean": 5.031259,
+          "sd": 1.232073
         },
         {
           "mean": 5,
-          "observedMean": 4.943117,
-          "sd": 1.229753
+          "observedMean": 4.943459,
+          "sd": 1.229718
         },
         {
           "mean": 5,
-          "observedMean": 4.859922,
-          "sd": 1.227655
+          "observedMean": 4.860302,
+          "sd": 1.22747
         },
         {
           "mean": 5,
-          "observedMean": 4.777135,
-          "sd": 1.224587
+          "observedMean": 4.777574,
+          "sd": 1.224559
         },
         {
           "mean": 5,
-          "observedMean": 4.691444,
-          "sd": 1.223498
+          "observedMean": 4.692188,
+          "sd": 1.223448
         },
         {
           "mean": 5,
-          "observedMean": 4.606081,
-          "sd": 1.222937
+          "observedMean": 4.606857,
+          "sd": 1.222891
         },
         {
           "mean": 5,
-          "observedMean": 4.525134,
-          "sd": 1.221484
+          "observedMean": 4.526143,
+          "sd": 1.221468
         },
         {
           "mean": 5,
-          "observedMean": 4.441758,
-          "sd": 1.221457
+          "observedMean": 4.442987,
+          "sd": 1.221623
         },
         {
           "mean": 5,
-          "observedMean": 4.360762,
-          "sd": 1.220453
+          "observedMean": 4.362285,
+          "sd": 1.220594
         },
         {
           "mean": 5,
-          "observedMean": 4.280811,
-          "sd": 1.219418
+          "observedMean": 4.282748,
+          "sd": 1.21981
         },
         {
           "mean": 5,
-          "observedMean": 4.198639,
-          "sd": 1.219149
+          "observedMean": 4.20072,
+          "sd": 1.219581
         },
         {
           "mean": 5,
-          "observedMean": 4.118595,
-          "sd": 1.218459
+          "observedMean": 4.12092,
+          "sd": 1.219077
         },
         {
           "mean": 5,
-          "observedMean": 4.037782,
-          "sd": 1.216226
+          "observedMean": 4.040556,
+          "sd": 1.216745
         }
       ]
     },
     "attractiveness": {
       "mean": 5,
-      "observedMean": 4.981472,
-      "sd": 1.171177,
+      "observedMean": 4.981493,
+      "sd": 1.171329,
       "ages": [
         {
           "mean": 5,
@@ -314,60 +314,60 @@ export const PERCENTILE_REFERENCE = {
         },
         {
           "mean": 5,
-          "observedMean": 4.991448,
-          "sd": 1.175219
+          "observedMean": 4.991498,
+          "sd": 1.175157
         },
         {
           "mean": 5,
-          "observedMean": 4.986643,
-          "sd": 1.174781
+          "observedMean": 4.986694,
+          "sd": 1.174719
         },
         {
           "mean": 5,
-          "observedMean": 4.982703,
-          "sd": 1.173823
+          "observedMean": 4.982779,
+          "sd": 1.173778
         },
         {
           "mean": 5,
-          "observedMean": 4.978809,
-          "sd": 1.173156
+          "observedMean": 4.978912,
+          "sd": 1.17313
         },
         {
           "mean": 5,
-          "observedMean": 4.97411,
-          "sd": 1.173085
+          "observedMean": 4.974213,
+          "sd": 1.173059
         },
         {
           "mean": 5,
-          "observedMean": 4.969372,
-          "sd": 1.173039
+          "observedMean": 4.969476,
+          "sd": 1.173014
         },
         {
           "mean": 5,
-          "observedMean": 4.971809,
-          "sd": 1.173665
+          "observedMean": 4.972042,
+          "sd": 1.173659
         },
         {
           "mean": 5,
-          "observedMean": 4.973782,
-          "sd": 1.172371
+          "observedMean": 4.974015,
+          "sd": 1.172364
         },
         {
           "mean": 5,
-          "observedMean": 4.975287,
-          "sd": 1.172101
+          "observedMean": 4.975416,
+          "sd": 1.172131
         },
         {
           "mean": 5,
-          "observedMean": 4.978556,
-          "sd": 1.172026
+          "observedMean": 4.978577,
+          "sd": 1.172178
         }
       ]
     },
     "social": {
       "mean": 5,
-      "observedMean": 4.373872,
-      "sd": 1.316189,
+      "observedMean": 4.375085,
+      "sd": 1.315038,
       "ages": [
         {
           "mean": 5,
@@ -386,85 +386,85 @@ export const PERCENTILE_REFERENCE = {
         },
         {
           "mean": 5,
-          "observedMean": 5.078353,
-          "sd": 1.221848
+          "observedMean": 5.078401,
+          "sd": 1.221873
         },
         {
           "mean": 5,
-          "observedMean": 5.081553,
-          "sd": 1.228653
+          "observedMean": 5.0816,
+          "sd": 1.228675
         },
         {
           "mean": 5,
-          "observedMean": 5.077956,
-          "sd": 1.231401
+          "observedMean": 5.078004,
+          "sd": 1.231421
         },
         {
           "mean": 5,
-          "observedMean": 5.024974,
-          "sd": 1.233762
+          "observedMean": 5.025225,
+          "sd": 1.233769
         },
         {
           "mean": 5,
-          "observedMean": 4.969161,
-          "sd": 1.237757
+          "observedMean": 4.969634,
+          "sd": 1.237691
         },
         {
           "mean": 5,
-          "observedMean": 4.912598,
-          "sd": 1.241079
+          "observedMean": 4.912984,
+          "sd": 1.240968
         },
         {
           "mean": 5,
-          "observedMean": 4.860353,
-          "sd": 1.246039
+          "observedMean": 4.860727,
+          "sd": 1.245872
         },
         {
           "mean": 5,
-          "observedMean": 4.80329,
-          "sd": 1.250862
+          "observedMean": 4.803651,
+          "sd": 1.25075
         },
         {
           "mean": 5,
-          "observedMean": 4.738389,
-          "sd": 1.253285
+          "observedMean": 4.738743,
+          "sd": 1.253112
         },
         {
           "mean": 5,
-          "observedMean": 4.687003,
-          "sd": 1.257411
+          "observedMean": 4.687344,
+          "sd": 1.257232
         },
         {
           "mean": 5,
-          "observedMean": 4.637103,
-          "sd": 1.258841
+          "observedMean": 4.637768,
+          "sd": 1.258658
         },
         {
           "mean": 5,
-          "observedMean": 4.564192,
-          "sd": 1.280216
+          "observedMean": 4.565056,
+          "sd": 1.280266
         },
         {
           "mean": 5,
-          "observedMean": 4.517701,
-          "sd": 1.283869
+          "observedMean": 4.51907,
+          "sd": 1.283786
         },
         {
           "mean": 5,
-          "observedMean": 4.469648,
-          "sd": 1.291076
+          "observedMean": 4.471083,
+          "sd": 1.290954
         },
         {
           "mean": 5,
-          "observedMean": 4.422647,
-          "sd": 1.30632
+          "observedMean": 4.423654,
+          "sd": 1.305496
         }
       ]
     },
     "creativity": {
       "mean": 5,
-      "observedMean": 4.665908,
-      "sd": 1.222983,
+      "observedMean": 4.668015,
+      "sd": 1.223428,
       "ages": [
         {
           "mean": 5,
@@ -498,70 +498,70 @@ export const PERCENTILE_REFERENCE = {
         },
         {
           "mean": 5,
-          "observedMean": 5.0165,
-          "sd": 1.197293
+          "observedMean": 5.016818,
+          "sd": 1.197279
         },
         {
           "mean": 5,
-          "observedMean": 4.994958,
-          "sd": 1.198129
+          "observedMean": 4.99545,
+          "sd": 1.197876
         },
         {
           "mean": 5,
-          "observedMean": 4.972958,
-          "sd": 1.195467
+          "observedMean": 4.973627,
+          "sd": 1.195434
         },
         {
           "mean": 5,
-          "observedMean": 4.954064,
-          "sd": 1.199139
+          "observedMean": 4.954722,
+          "sd": 1.1993
         },
         {
           "mean": 5,
-          "observedMean": 4.931908,
-          "sd": 1.198596
+          "observedMean": 4.932592,
+          "sd": 1.198739
         },
         {
           "mean": 5,
-          "observedMean": 4.884583,
-          "sd": 1.202696
+          "observedMean": 4.885357,
+          "sd": 1.202854
         },
         {
           "mean": 5,
-          "observedMean": 4.861254,
-          "sd": 1.202163
+          "observedMean": 4.862132,
+          "sd": 1.202249
         },
         {
           "mean": 5,
-          "observedMean": 4.837912,
-          "sd": 1.207385
+          "observedMean": 4.839124,
+          "sd": 1.207596
         },
         {
           "mean": 5,
-          "observedMean": 4.784417,
-          "sd": 1.213321
+          "observedMean": 4.786066,
+          "sd": 1.213805
         },
         {
           "mean": 5,
-          "observedMean": 4.75475,
-          "sd": 1.215174
+          "observedMean": 4.756477,
+          "sd": 1.215936
         },
         {
           "mean": 5,
-          "observedMean": 4.72784,
-          "sd": 1.218079
+          "observedMean": 4.729691,
+          "sd": 1.218726
         },
         {
           "mean": 5,
-          "observedMean": 4.702581,
-          "sd": 1.220399
+          "observedMean": 4.70456,
+          "sd": 1.220817
         }
       ]
     },
     "health": {
       "mean": 5,
-      "observedMean": 4.865194,
-      "sd": 1.244155,
+      "observedMean": 4.865486,
+      "sd": 1.243725,
       "ages": [
         {
           "mean": 5,
@@ -600,65 +600,65 @@ export const PERCENTILE_REFERENCE = {
         },
         {
           "mean": 5,
-          "observedMean": 4.963728,
-          "sd": 1.224939
+          "observedMean": 4.963746,
+          "sd": 1.224923
         },
         {
           "mean": 5,
-          "observedMean": 4.96142,
-          "sd": 1.225593
+          "observedMean": 4.961463,
+          "sd": 1.225562
         },
         {
           "mean": 5,
-          "observedMean": 4.958163,
-          "sd": 1.224931
+          "observedMean": 4.958205,
+          "sd": 1.2249
         },
         {
           "mean": 5,
-          "observedMean": 4.956731,
-          "sd": 1.225505
+          "observedMean": 4.956774,
+          "sd": 1.225474
         },
         {
           "mean": 5,
-          "observedMean": 4.955688,
-          "sd": 1.22515
+          "observedMean": 4.955736,
+          "sd": 1.225115
         },
         {
           "mean": 5,
-          "observedMean": 4.951778,
-          "sd": 1.2276
+          "observedMean": 4.951826,
+          "sd": 1.227565
         },
         {
           "mean": 5,
-          "observedMean": 4.949699,
-          "sd": 1.228252
+          "observedMean": 4.949717,
+          "sd": 1.228277
         },
         {
           "mean": 5,
-          "observedMean": 4.932363,
-          "sd": 1.229077
+          "observedMean": 4.932497,
+          "sd": 1.229079
         },
         {
           "mean": 5,
-          "observedMean": 4.915156,
-          "sd": 1.232892
+          "observedMean": 4.915133,
+          "sd": 1.23295
         },
         {
           "mean": 5,
-          "observedMean": 4.899992,
-          "sd": 1.235256
+          "observedMean": 4.899924,
+          "sd": 1.235253
         },
         {
           "mean": 5,
-          "observedMean": 4.883365,
-          "sd": 1.239154
+          "observedMean": 4.883664,
+          "sd": 1.238831
         }
       ]
     },
     "stability": {
       "mean": 5,
-      "observedMean": 4.760599,
-      "sd": 1.284607,
+      "observedMean": 4.760305,
+      "sd": 1.284936,
       "ages": [
         {
           "mean": 5,
@@ -682,81 +682,81 @@ export const PERCENTILE_REFERENCE = {
         },
         {
           "mean": 5,
-          "observedMean": 4.951168,
-          "sd": 1.225042
+          "observedMean": 4.951127,
+          "sd": 1.225024
         },
         {
           "mean": 5,
-          "observedMean": 4.940302,
-          "sd": 1.227226
+          "observedMean": 4.940262,
+          "sd": 1.227208
         },
         {
           "mean": 5,
-          "observedMean": 4.932923,
-          "sd": 1.230328
+          "observedMean": 4.932882,
+          "sd": 1.23031
         },
         {
           "mean": 5,
-          "observedMean": 4.925405,
-          "sd": 1.234885
+          "observedMean": 4.925364,
+          "sd": 1.234866
         },
         {
           "mean": 5,
-          "observedMean": 4.920113,
-          "sd": 1.235065
+          "observedMean": 4.920164,
+          "sd": 1.235132
         },
         {
           "mean": 5,
-          "observedMean": 4.916302,
-          "sd": 1.235739
+          "observedMean": 4.916282,
+          "sd": 1.235856
         },
         {
           "mean": 5,
-          "observedMean": 4.910935,
-          "sd": 1.236064
+          "observedMean": 4.910788,
+          "sd": 1.236187
         },
         {
           "mean": 5,
-          "observedMean": 4.889689,
-          "sd": 1.239272
+          "observedMean": 4.889562,
+          "sd": 1.239414
         },
         {
           "mean": 5,
-          "observedMean": 4.881877,
-          "sd": 1.246342
+          "observedMean": 4.881679,
+          "sd": 1.246543
         },
         {
           "mean": 5,
-          "observedMean": 4.876141,
-          "sd": 1.24941
+          "observedMean": 4.875896,
+          "sd": 1.24965
         },
         {
           "mean": 5,
-          "observedMean": 4.832581,
-          "sd": 1.261106
+          "observedMean": 4.832335,
+          "sd": 1.261336
         },
         {
           "mean": 5,
-          "observedMean": 4.81565,
-          "sd": 1.264368
+          "observedMean": 4.815343,
+          "sd": 1.264524
         },
         {
           "mean": 5,
-          "observedMean": 4.799736,
-          "sd": 1.27024
+          "observedMean": 4.799445,
+          "sd": 1.270571
         },
         {
           "mean": 5,
-          "observedMean": 4.782497,
-          "sd": 1.277489
+          "observedMean": 4.782395,
+          "sd": 1.2778
         }
       ]
     }
   },
   "height": {
     "male": {
-      "mean": 69.208267,
-      "sd": 3.346851,
+      "mean": 69.208425,
+      "sd": 3.347001,
       "ages": [
         {
           "mean": 19.64866,
@@ -791,50 +791,50 @@ export const PERCENTILE_REFERENCE = {
           "sd": 2.085207
         },
         {
-          "mean": 50.18779,
-          "sd": 2.219592
+          "mean": 50.187785,
+          "sd": 2.2196
         },
         {
-          "mean": 52.39902,
-          "sd": 2.355668
+          "mean": 52.39901,
+          "sd": 2.355682
         },
         {
-          "mean": 54.405955,
-          "sd": 2.478971
+          "mean": 54.405939,
+          "sd": 2.478991
         },
         {
-          "mean": 56.356161,
-          "sd": 2.628999
+          "mean": 56.356146,
+          "sd": 2.629018
         },
         {
-          "mean": 58.579231,
-          "sd": 2.837689
+          "mean": 58.579211,
+          "sd": 2.83771
         },
         {
-          "mean": 61.342054,
-          "sd": 3.120348
+          "mean": 61.342028,
+          "sd": 3.120373
         },
         {
-          "mean": 64.247877,
-          "sd": 3.334961
+          "mean": 64.248242,
+          "sd": 3.335039
         },
         {
-          "mean": 66.66484,
-          "sd": 3.40911
+          "mean": 66.665008,
+          "sd": 3.409195
         },
         {
-          "mean": 68.274014,
-          "sd": 3.381718
+          "mean": 68.274121,
+          "sd": 3.381837
         },
         {
-          "mean": 69.033239,
-          "sd": 3.35191
+          "mean": 69.033396,
+          "sd": 3.352068
         }
       ]
     },
     "female": {
-      "mean": 64.09932,
-      "sd": 3.053433,
+      "mean": 64.099726,
+      "sd": 3.053759,
       "ages": [
         {
           "mean": 19.35754,
@@ -869,44 +869,44 @@ export const PERCENTILE_REFERENCE = {
           "sd": 2.099726
         },
         {
-          "mean": 50.183374,
-          "sd": 2.236613
+          "mean": 50.183379,
+          "sd": 2.236615
         },
         {
-          "mean": 52.28778,
-          "sd": 2.362245
+          "mean": 52.287795,
+          "sd": 2.362252
         },
         {
-          "mean": 54.320728,
-          "sd": 2.51362
+          "mean": 54.32093,
+          "sd": 2.513715
         },
         {
-          "mean": 56.728644,
-          "sd": 2.738316
+          "mean": 56.729004,
+          "sd": 2.738435
         },
         {
-          "mean": 59.4817,
-          "sd": 2.974964
+          "mean": 59.482372,
+          "sd": 2.975109
         },
         {
-          "mean": 61.833008,
-          "sd": 3.082577
+          "mean": 61.833641,
+          "sd": 3.082718
         },
         {
-          "mean": 63.311033,
-          "sd": 3.077913
+          "mean": 63.311586,
+          "sd": 3.078165
         },
         {
-          "mean": 63.954579,
-          "sd": 3.051669
+          "mean": 63.955046,
+          "sd": 3.05198
         },
         {
-          "mean": 64.091405,
-          "sd": 3.05023
+          "mean": 64.091811,
+          "sd": 3.050557
         },
         {
-          "mean": 64.09932,
-          "sd": 3.053433
+          "mean": 64.099726,
+          "sd": 3.053759
         }
       ]
     }
@@ -917,72 +917,72 @@ export const PERCENTILE_REFERENCE = {
       "sd": 1.998775
     },
     {
-      "mean": 4.977549,
-      "sd": 1.981771
+      "mean": 4.978338,
+      "sd": 1.9829
     },
     {
-      "mean": 4.993716,
-      "sd": 1.961285
+      "mean": 4.995432,
+      "sd": 1.963736
     },
     {
-      "mean": 5.017202,
-      "sd": 1.940393
+      "mean": 5.019815,
+      "sd": 1.944088
     },
     {
-      "mean": 5.035985,
-      "sd": 1.921219
+      "mean": 5.039449,
+      "sd": 1.92607
     },
     {
-      "mean": 5.054025,
-      "sd": 1.902955
+      "mean": 5.058538,
+      "sd": 1.909214
     },
     {
-      "mean": 5.071385,
-      "sd": 1.878129
+      "mean": 5.077038,
+      "sd": 1.885921
     },
     {
-      "mean": 5.091505,
-      "sd": 1.85239
+      "mean": 5.098127,
+      "sd": 1.861412
     },
     {
-      "mean": 5.114016,
-      "sd": 1.827631
+      "mean": 5.12145,
+      "sd": 1.837653
     },
     {
-      "mean": 5.13678,
-      "sd": 1.807737
+      "mean": 5.145198,
+      "sd": 1.819156
     },
     {
-      "mean": 5.157489,
-      "sd": 1.781567
+      "mean": 5.166874,
+      "sd": 1.794146
     },
     {
-      "mean": 5.172806,
-      "sd": 1.761509
+      "mean": 5.183363,
+      "sd": 1.77548
     },
     {
-      "mean": 5.192165,
-      "sd": 1.744696
+      "mean": 5.203608,
+      "sd": 1.759684
     },
     {
-      "mean": 5.212439,
-      "sd": 1.727924
+      "mean": 5.224784,
+      "sd": 1.743996
     },
     {
-      "mean": 5.23309,
-      "sd": 1.707775
+      "mean": 5.246478,
+      "sd": 1.724797
     },
     {
-      "mean": 5.250669,
-      "sd": 1.687418
+      "mean": 5.264788,
+      "sd": 1.70502
     },
     {
-      "mean": 5.264941,
-      "sd": 1.667388
+      "mean": 5.280057,
+      "sd": 1.68668
     },
     {
-      "mean": 5.278291,
-      "sd": 1.652326
+      "mean": 5.294486,
+      "sd": 1.673061
     }
   ]
 };

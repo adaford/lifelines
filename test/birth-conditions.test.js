@@ -324,10 +324,22 @@ test('clinical profiles distinguish individual strengths, specific learning disa
     assert.equal(lookup(id).focusPoints, -1, 'extra planning has a time cost');
   }
   assert.notEqual(lookup('dyslexia').group, lookup('dyscalculia').group, 'different learning disabilities can coexist');
-  assert.match(lookup('bipolar_predisposition').description, /risk profile, not a diagnosis at birth/);
+  assert.match(lookup('bipolar_predisposition').name, /risk/, 'a risk, not a diagnosis at birth');
   assert.equal(lookup('bipolar_predisposition').aptitudeChanges.intelligence, undefined);
   assert.deepEqual(lookup('exceptional_reasoning').aptitudeChanges, { intelligence: 1 });
   assert.ok(ACTIVE_BIRTH_CONDITIONS.every(entry => !/crazy|insane|mad genius/i.test(entry.name)));
+});
+
+test('perks say what they do in one short plain sentence', () => {
+  const names = BIRTH_CONDITIONS.map(entry => entry.name.toLowerCase());
+  assert.equal(new Set(names).size, names.length, 'every perk has its own name');
+  for (const { id, name, description } of ACTIVE_BIRTH_CONDITIONS) {
+    assert.ok(description.split(/\s+/).length <= 12, `${id}: ${description}`);
+    assert.match(description, /^[A-Z][^.;:]*\.$/, `${id} is one sentence`);
+    assert.doesNotMatch(`${name} ${description}`, /eventual achievements|does not|\bprofile\b|predisposition|processing|this person|your/i, id);
+  }
+  const slower = ACTIVE_BIRTH_CONDITIONS.find(entry => entry.id === 'deliberate_processing');
+  assert.deepEqual([slower.name, slower.description], ['Slower learner', 'Needs more time to learn new things.']);
 });
 
 test('all 100 legacy perks remain valid with their original affinity and lifelong focus mechanics', () => {

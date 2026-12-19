@@ -1,4 +1,4 @@
-import { lifestyleDisplayValue } from './lifestyle.js?v=focus-grades-prospects';
+import { lifestyleDisplayValue } from './lifestyle.js?v=plain-perks-good-news';
 export const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 export const focusCapLabel = (label, maximum) => `'${String(label)}' focus max ${maximum}`;

@@ -1,39 +1,39 @@
 // Lifelines: deterministic, browser-independent simulation rules.
 // All public actions mutate their state and return { ok, reason? }.
-import { createSaveValidator } from './save-schema.js?v=focus-grades-prospects';
-import { JOBS } from './jobs.js?v=focus-grades-prospects';
-import { careerFit, careerYear } from './career-rules.js?v=focus-grades-prospects';
-import { collegeById, createCollegeOffers, collegeGradeScore, graduateJobOffers } from './college.js?v=focus-grades-prospects';
-import { collegeSportSuccessAfterYear, collegeSportFameChance, professionalSportChance } from './college-sports.js?v=focus-grades-prospects';
-import { activityProspect, prospectPayFactor } from './activity-prospects.js?v=focus-grades-prospects';
-import { HOUSING_BALANCE, nextHousing, housingLifestyle, housingChanges } from './housing.js?v=focus-grades-prospects';
-import { MAX_RESOURCES, lifestyleFromResources, changedLifestyle } from './lifestyle.js?v=focus-grades-prospects';
-import { GENETICS_BALANCE, inheritRatings, inheritAffinities, inheritedGrowthFactor } from './genetics.js?v=focus-grades-prospects';
+import { createSaveValidator } from './save-schema.js?v=plain-perks-good-news';
+import { JOBS } from './jobs.js?v=plain-perks-good-news';
+import { careerFit, careerYear } from './career-rules.js?v=plain-perks-good-news';
+import { collegeById, createCollegeOffers, collegeGradeScore, graduateJobOffers } from './college.js?v=plain-perks-good-news';
+import { collegeSportSuccessAfterYear, collegeSportFameChance, professionalSportChance } from './college-sports.js?v=plain-perks-good-news';
+import { activityProspect, prospectPayFactor } from './activity-prospects.js?v=plain-perks-good-news';
+import { HOUSING_BALANCE, nextHousing, housingLifestyle, housingChanges } from './housing.js?v=plain-perks-good-news';
+import { MAX_RESOURCES, lifestyleFromResources, changedLifestyle, lifestyleVisiblyRises } from './lifestyle.js?v=plain-perks-good-news';
+import { GENETICS_BALANCE, inheritRatings, inheritAffinities, inheritedGrowthFactor } from './genetics.js?v=plain-perks-good-news';
 export { GENETICS_BALANCE };
 export { lifestyleFromResources };
-import { EVENTS as PERSONAL_EVENTS, eventChances } from './events.js?v=focus-grades-prospects';
-import { FAMILY_EVENTS, familyEventChances } from './family-events.js?v=focus-grades-prospects';
-import { FAME_EVENTS, fameEventChances } from './fame-events.js?v=focus-grades-prospects';
-import { hasFame, fameFocusKey, fameActivityMatches, fameStartingRating, fameNextRating, fameLossChance, fameLifestyleBonus } from './fame.js?v=focus-grades-prospects';
-import { eventStatCause } from './event-causes.js?v=focus-grades-prospects';
-import { eventDescriptionAtAge } from './life-events.js?v=focus-grades-prospects';
-import { authoredConsequence, eventCanOccur, balanceEventOdds } from './event-rates.js?v=focus-grades-prospects';
-import { mortalityRisk, rollMortality } from './mortality.js?v=focus-grades-prospects';
-import { heightReference, advanceGrowth } from './growth.js?v=focus-grades-prospects';
-import { initialParentCareer, careerForecast, advanceParentCareer } from './parent-careers.js?v=focus-grades-prospects';
-import { naturalSkillRating, skillChanges, childhoodWellbeing, wellbeingResponse, infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentStabilityChange, standardFocusPractice, schoolAppearanceChange, DEVELOPMENT_BALANCE, BIRTH_VARIATION, SKILL_VARIATION, TODDLER_FOCUS, PARENT_FAMILY_RELATIONSHIP_GAIN, PARENT_FAMILY_STABILITY_GAIN, YEARLY_DECISION_SCALE } from './development.js?v=focus-grades-prospects';
-import { PERCENTILE_REFERENCE } from './percentile-reference.js?v=focus-grades-prospects';
-import { normalPercentile } from './percentiles.js?v=focus-grades-prospects';
-import { changedRating } from './rating-changes.js?v=focus-grades-prospects';
-import { MAX_FOCUS, DEFAULT_FOCUS, focusMaxFor, focusNeutralFor, isSchoolActivityFocus, focusEffect, focusKeysForAge, focusBudget, temporaryFocusPoints, defaultFocus, legacyFocusValue } from './focus-rules.js?v=focus-grades-prospects';
-import { SCHOOL_OFFER_COUNT, schoolActivity, currentSchoolEnrollment, currentSchoolActivity, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, annualSchoolOffers, createSchoolRecord, schoolStage, recordStageGrade } from './school.js?v=focus-grades-prospects';
-import { SCHOOL_BALANCE, AGING_BALANCE } from './balance.js?v=focus-grades-prospects';
-import { assignBirthConditions, applyBirthConditions, getBirthConditions, conditionFocusLimits, aptitudeBounds } from './birth-conditions.js?v=focus-grades-prospects';
+import { EVENTS as PERSONAL_EVENTS, eventChances } from './events.js?v=plain-perks-good-news';
+import { FAMILY_EVENTS, familyEventChances } from './family-events.js?v=plain-perks-good-news';
+import { FAME_EVENTS, fameEventChances } from './fame-events.js?v=plain-perks-good-news';
+import { hasFame, fameFocusKey, fameActivityMatches, fameStartingRating, fameNextRating, fameLossChance, fameLifestyleBonus } from './fame.js?v=plain-perks-good-news';
+import { eventStatCause } from './event-causes.js?v=plain-perks-good-news';
+import { eventDescriptionAtAge } from './life-events.js?v=plain-perks-good-news';
+import { authoredConsequence, eventCanOccur, balanceEventOdds } from './event-rates.js?v=plain-perks-good-news';
+import { mortalityRisk, rollMortality } from './mortality.js?v=plain-perks-good-news';
+import { heightReference, advanceGrowth } from './growth.js?v=plain-perks-good-news';
+import { initialParentCareer, careerForecast, advanceParentCareer } from './parent-careers.js?v=plain-perks-good-news';
+import { naturalSkillRating, skillChanges, childhoodWellbeing, wellbeingResponse, infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentStabilityChange, standardFocusPractice, schoolAppearanceChange, DEVELOPMENT_BALANCE, BIRTH_VARIATION, SKILL_VARIATION, TODDLER_FOCUS, PARENT_FAMILY_RELATIONSHIP_GAIN, PARENT_FAMILY_STABILITY_GAIN, YEARLY_DECISION_SCALE } from './development.js?v=plain-perks-good-news';
+import { PERCENTILE_REFERENCE } from './percentile-reference.js?v=plain-perks-good-news';
+import { normalPercentile } from './percentiles.js?v=plain-perks-good-news';
+import { changedRating } from './rating-changes.js?v=plain-perks-good-news';
+import { MAX_FOCUS, DEFAULT_FOCUS, focusMaxFor, focusNeutralFor, isSchoolActivityFocus, focusEffect, focusKeysForAge, focusBudget, temporaryFocusPoints, defaultFocus, legacyFocusValue } from './focus-rules.js?v=plain-perks-good-news';
+import { SCHOOL_OFFER_COUNT, schoolActivity, currentSchoolEnrollment, currentSchoolActivity, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, annualSchoolOffers, createSchoolRecord, schoolStage, recordStageGrade } from './school.js?v=plain-perks-good-news';
+import { SCHOOL_BALANCE, AGING_BALANCE } from './balance.js?v=plain-perks-good-news';
+import { assignBirthConditions, applyBirthConditions, getBirthConditions, conditionFocusLimits, aptitudeBounds } from './birth-conditions.js?v=plain-perks-good-news';
 export { DEVELOPMENT_BALANCE };
-export { heightPercentile } from './growth.js?v=focus-grades-prospects';
-export { mortalityRisk } from './mortality.js?v=focus-grades-prospects';
-import { datingPotential as datingPotentialRules, meetingChances as meetingRules, relationshipOdds as attractionRules, proposalChance as proposalRules, pregnancyChance as pregnancyRules, gestatingActor, createProspects, oneNightChance as casualRules, attractivenessAgeChange, appearanceDeclineAge } from './relationships.js?v=focus-grades-prospects';
-export { JOBS, JOB_CATEGORIES } from './jobs.js?v=focus-grades-prospects';
+export { heightPercentile } from './growth.js?v=plain-perks-good-news';
+export { mortalityRisk } from './mortality.js?v=plain-perks-good-news';
+import { datingPotential as datingPotentialRules, meetingChances as meetingRules, relationshipOdds as attractionRules, proposalChance as proposalRules, pregnancyChance as pregnancyRules, gestatingActor, createProspects, oneNightChance as casualRules, attractivenessAgeChange, appearanceDeclineAge } from './relationships.js?v=plain-perks-good-news';
+export { JOBS, JOB_CATEGORIES } from './jobs.js?v=plain-perks-good-news';
 export const EVENTS = [...PERSONAL_EVENTS, ...FAMILY_EVENTS, ...FAME_EVENTS];
 const EVENT_BY_ID = new Map(EVENTS.map(event => [event.id, event]));
 
@@ -727,8 +727,12 @@ function syncFamilyLifestyles(state) {
   for (const sibling of state.siblings) if (sibling.alive !== false) sibling.lifestyle = sibling.age < 18 ? householdLifestyle(state) : resourceLifestyle(state, 0, sibling.money);
   if (state.age >= 5) clampFocusToLimits(state);
 }
+// Record 048: a promotion or new job always raises the household's Lifestyle by
+// at least 0.1, past the job's ceiling if needed. Where the scale has no room
+// left, the household is already at the top and there is no promotion to report.
 function parentCareersForYear(state, careerRandom, growthRandom) {
   const events = [];
+  const gains = [];
   const before = householdLifestyle(state);
   for (const parent of caregivers(state)) {
     parent.career ??= initialParentCareer(parent, 1 + personHash(parent) % 5);
@@ -737,14 +741,43 @@ function parentCareersForYear(state, careerRandom, growthRandom) {
       const result = advanceParentCareer(parent, { random: careerRandom, normal: growthRandom });
       parent.career = result.career;
       if (result.event) events.push(result.event);
+      if (result.gain !== undefined) gains.push({ career: parent.career, earned: parent.career.progress, without: parent.career.progress - result.gain, event: result.event });
     } else parent.career = careerForecast(parent);
   }
   const living = caregivers(state);
-  if (living.length) {
-    const lifestyle = lifestyleRound(clamp(living.reduce((sum, parent) => sum + parent.career.progress, 0) / living.length, 0, 10));
-    for (const parent of living) parent.lifestyle = lifestyle;
+  const share = () => {
+    if (living.length) {
+      const lifestyle = lifestyleRound(clamp(living.reduce((sum, parent) => sum + parent.career.progress, 0) / living.length, 0, 10));
+      for (const parent of living) parent.lifestyle = lifestyle;
+    }
+    return householdLifestyle(state);
+  };
+  if (!gains.length) {
+    const after = share();
+    return events.map(event => ({ ...event, text: `${event.text} Household lifestyle ${before} → ${after}.` }));
   }
-  return events.map(event => ({ ...event, text: `${event.text} Household lifestyle ${before} → ${householdLifestyle(state)}.` }));
+  for (const gain of gains) gain.career.progress = gain.without;
+  const withoutGains = share();
+  // Good news counts up from last year's rating, or from what is left after a
+  // real setback (the other parent's job loss or death) in the same year.
+  const start = before - withoutGains > .1 ? withoutGains : before;
+  for (const gain of gains) gain.career.progress = gain.earned;
+  let after = share();
+  while (!lifestyleVisiblyRises(start, after) && gains.some(gain => gain.career.progress < 10)) {
+    for (const gain of gains) gain.career.progress = lifestyleRound(Math.min(10, gain.career.progress + .01));
+    after = share();
+  }
+  const visible = lifestyleVisiblyRises(start, after);
+  if (!visible) {
+    for (const gain of gains) gain.career.progress = gain.earned;
+    share();
+  }
+  return events.flatMap(event => {
+    const gain = gains.find(gain => gain.event === event);
+    if (!gain) return [{ ...event, text: `${event.text} Household lifestyle ${before} → ${withoutGains}.` }];
+    if (visible) return [{ ...event, text: `${event.text} Household lifestyle ${start} → ${after}.` }];
+    return event.title === 'Back at work' ? [event] : [];
+  });
 }
 function selectedCollegeOffer(state) {
   return state.collegeApplications?.offers.find(offer => offer.collegeId === state.education.collegeId);
@@ -894,7 +927,7 @@ function applyOutcome(state, event, outcome = event, context = {}) {
     if (outcome.relationship) person.relationship = round(clamp(person.relationship + outcome.relationship, 0, 10));
   }
   const afterPermanent = effectiveStats(state);
-  let temporaryYears = 0;
+  let temporaryYears = 0, support = null;
   const focusPoints = Number.isInteger(outcome.focusPoints) && Math.abs(outcome.focusPoints) <= 4 ? outcome.focusPoints : 0;
   const initializesHouseholdBase = outcome.householdLifestyle && state.age < 18 && !caregivers(state).length && state.householdEventBase === undefined;
   if (initializesHouseholdBase) {
@@ -929,9 +962,22 @@ function applyOutcome(state, event, outcome = event, context = {}) {
     // A saved longer restriction already provides exactly this consequence.
     // Do not rewrite its prose, log an empty refresh, or pretend to extend it.
     if (changed || initializesHouseholdBase) temporaryYears = effect.years;
+    if (temporaryYears && outcome.householdLifestyle > 0) support = old || effect;
   }
   clampFocusToLimits(state);
   syncFamilyLifestyles(state);
+  // Record 048: paid work and grants also raise Lifestyle by at least 0.1. The
+  // saved strength grows until that shows, unless the scale has no room left.
+  if (support && !lifestyleVisiblyRises(before.lifestyle, state.lifestyle)) {
+    while (support.householdLifestyle < 2 && !lifestyleVisiblyRises(before.lifestyle, state.lifestyle)) {
+      support.householdLifestyle = Math.min(2, round(support.householdLifestyle + .02));
+      syncFamilyLifestyles(state);
+    }
+    if (!lifestyleVisiblyRises(before.lifestyle, state.lifestyle)) {
+      support.householdLifestyle = outcome.householdLifestyle;
+      syncFamilyLifestyles(state);
+    }
+  }
   const label = key => SKILLS.find(skill => skill.key === key)?.label || ({ health: 'Health', stability: 'Mental stability' }[key]);
   const keys = new Set(Object.keys(permanent));
   const changes = [...keys].filter(key => before.baseStats[key] !== state.stats[key]).map(key => {

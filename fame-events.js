@@ -1,4 +1,4 @@
-import { fameOpportunityChance, hasFame } from './fame.js?v=focus-grades-prospects';
+import { fameOpportunityChance, hasFame } from './fame.js?v=plain-perks-good-news';
 
 // Fictional encounters unlocked by public recognition. Rewards describe the
 // encounter itself; routine praise, inconvenience and money never imply a

@@ -1,9 +1,9 @@
-import { assignBirthConditions } from './birth-conditions.js?v=focus-grades-prospects';
-import { legacyFocusValue } from './focus-rules.js?v=focus-grades-prospects';
-import { naturalSkillRating, BIRTH_VARIATION } from './development.js?v=focus-grades-prospects';
-import { housingMeetingMultiplier } from './housing.js?v=focus-grades-prospects';
-import { heightReference } from './growth.js?v=focus-grades-prospects';
-import { normalPercentile } from './percentiles.js?v=focus-grades-prospects';
+import { assignBirthConditions } from './birth-conditions.js?v=plain-perks-good-news';
+import { legacyFocusValue } from './focus-rules.js?v=plain-perks-good-news';
+import { naturalSkillRating, BIRTH_VARIATION } from './development.js?v=plain-perks-good-news';
+import { housingMeetingMultiplier } from './housing.js?v=plain-perks-good-news';
+import { heightReference } from './growth.js?v=plain-perks-good-news';
+import { normalPercentile } from './percentiles.js?v=plain-perks-good-news';
 // Fictional relationship balance. These are game rules, not real-world estimates.
 // Actor identity and pregnancy capability are separate so future playable genders
 // can use the same relationship system. The current default is men meeting women.

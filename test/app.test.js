@@ -4614,12 +4614,12 @@ test('new individual perk explanations and household support render without chan
   fixture.lifestyle=householdLifestyle(fixture);
   assert.equal(validateSave(fixture),true);
   let ui=await mount(fixture);
-  assert.match(ui.query('[data-condition-id="autism_individual"] .perk-description').textContent,/does not set intelligence/);
+  assert.match(ui.query('[data-condition-id="autism_individual"] .perk-description').textContent,/noisy, crowded places/);
   assert.match(ui.query('.effect-meta').textContent,/Household lifestyle support this year/);
   assert.deepEqual(ui.saved(),fixture);
   ui=await mount(ui.saved());
   assert.deepEqual(ui.saved(),fixture);
-  assert.equal(ui.query('[data-condition-id="autism_individual"] .birth-condition-name').textContent,'Autism: sensory support');
+  assert.equal(ui.query('[data-condition-id="autism_individual"] .birth-condition-name').textContent,'Autism: easily overwhelmed');
 });
 
 

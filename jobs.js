@@ -1,5 +1,5 @@
-import { lifestyleFromResources } from './lifestyle.js?v=focus-grades-prospects';
-import { CAREER_PROFILES } from './career-profiles.js?v=focus-grades-prospects';
+import { lifestyleFromResources } from './lifestyle.js?v=plain-perks-good-news';
+import { CAREER_PROFILES } from './career-profiles.js?v=plain-perks-good-news';
 // Fictional career balance for Lifelines, not real-world salary guidance.
 // Job affinities describe skill importance (+1 useful, +2 important, +3 central).
 // Character affinities are separate learning traits; perks can extend their natural -3 to +3 range.

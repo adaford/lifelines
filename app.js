@@ -6,25 +6,25 @@ import {
   offeredJobs, offeredColleges, joinCollegeSport, leaveCollegeSport, needsEducationChoice, pendingEventSubject, pendingEventChoices, focusLimits, focusMinimums, focusLimitDetails, caregivers,
   relationshipOdds, meetingChances, datingPotential, proposalChance, pregnancyChance, oneNightChance,
   respondToEncounter, proposeMarriage, endRelationship, normalizeSurname, heightPercentile, statPercentiles
-} from './engine.js?v=focus-grades-prospects';
-import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=focus-grades-prospects';
-import { legacyLifeEventCopies } from './life-event-copy-history.js?v=focus-grades-prospects';
-import { formatEventCause } from './event-causes.js?v=focus-grades-prospects';
-import { eventDescriptionAtAge } from './life-events.js?v=focus-grades-prospects';
-import { annotateNarrative } from './narrative.js?v=focus-grades-prospects';
-import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=focus-grades-prospects';
-import { avatar, genderBadge, parentLabel } from './profile-view.js?v=focus-grades-prospects';
+} from './engine.js?v=plain-perks-good-news';
+import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=plain-perks-good-news';
+import { legacyLifeEventCopies } from './life-event-copy-history.js?v=plain-perks-good-news';
+import { formatEventCause } from './event-causes.js?v=plain-perks-good-news';
+import { eventDescriptionAtAge } from './life-events.js?v=plain-perks-good-news';
+import { annotateNarrative } from './narrative.js?v=plain-perks-good-news';
+import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=plain-perks-good-news';
+import { avatar, genderBadge, parentLabel } from './profile-view.js?v=plain-perks-good-news';
 
-import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=focus-grades-prospects';
-import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=focus-grades-prospects';
-import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=focus-grades-prospects';
-import { collegeSportSuccessAfterYear } from './college-sports.js?v=focus-grades-prospects';
-import { housingDetails } from './housing.js?v=focus-grades-prospects';
-import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=focus-grades-prospects';
-import { getBirthConditions } from './birth-conditions.js?v=focus-grades-prospects';
-import { initialCareerProgress } from './career-rules.js?v=focus-grades-prospects';
-import { lifestyleDisplayValue } from './lifestyle.js?v=focus-grades-prospects';
-import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=focus-grades-prospects';
+import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=plain-perks-good-news';
+import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=plain-perks-good-news';
+import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=plain-perks-good-news';
+import { collegeSportSuccessAfterYear } from './college-sports.js?v=plain-perks-good-news';
+import { housingDetails } from './housing.js?v=plain-perks-good-news';
+import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=plain-perks-good-news';
+import { getBirthConditions } from './birth-conditions.js?v=plain-perks-good-news';
+import { initialCareerProgress } from './career-rules.js?v=plain-perks-good-news';
+import { lifestyleDisplayValue } from './lifestyle.js?v=plain-perks-good-news';
+import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=plain-perks-good-news';
 
 const SAVE_KEY = 'lifelines.save.v1';
 const app = document.querySelector('#app');

@@ -1,17 +1,17 @@
 // Read-only validation for current and legacy saves. Migration stays in the
 // engine, where it can use the same generation and progression rules.
-import { JOBS } from './jobs.js?v=focus-grades-prospects';
-import { EVENTS as PERSONAL_EVENTS } from './events.js?v=focus-grades-prospects';
-import { FAMILY_EVENTS } from './family-events.js?v=focus-grades-prospects';
-import { FAME_EVENTS } from './fame-events.js?v=focus-grades-prospects';
-import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=focus-grades-prospects';
-import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=focus-grades-prospects';
-import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment } from './school.js?v=focus-grades-prospects';
-import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=focus-grades-prospects';
-import { gestatingActor } from './relationships.js?v=focus-grades-prospects';
-import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=focus-grades-prospects';
-import { HOUSING_BALANCE } from './housing.js?v=focus-grades-prospects';
-import { MAX_RESOURCES } from './lifestyle.js?v=focus-grades-prospects';
+import { JOBS } from './jobs.js?v=plain-perks-good-news';
+import { EVENTS as PERSONAL_EVENTS } from './events.js?v=plain-perks-good-news';
+import { FAMILY_EVENTS } from './family-events.js?v=plain-perks-good-news';
+import { FAME_EVENTS } from './fame-events.js?v=plain-perks-good-news';
+import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=plain-perks-good-news';
+import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=plain-perks-good-news';
+import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment } from './school.js?v=plain-perks-good-news';
+import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=plain-perks-good-news';
+import { gestatingActor } from './relationships.js?v=plain-perks-good-news';
+import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=plain-perks-good-news';
+import { HOUSING_BALANCE } from './housing.js?v=plain-perks-good-news';
+import { MAX_RESOURCES } from './lifestyle.js?v=plain-perks-good-news';
 
 // Inject engine-owned helpers rather than importing the engine back here.
 // Keeping these references shared prevents validation rules from drifting.

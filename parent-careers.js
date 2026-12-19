@@ -1,9 +1,9 @@
 // Household career progression is a fictional game model, not measured employment
 // or income data. Continuous progress supports the visible 0–10 lifestyle score.
 // Keep random draws caller-owned so saves and annual previews stay deterministic.
-import { JOBS } from './jobs.js?v=focus-grades-prospects';
-import { careerYear, initialCareerProgress } from './career-rules.js?v=focus-grades-prospects';
-import { lifestyleChange, roundLifestyle } from './lifestyle.js?v=focus-grades-prospects';
+import { JOBS } from './jobs.js?v=plain-perks-good-news';
+import { careerYear, initialCareerProgress } from './career-rules.js?v=plain-perks-good-news';
+import { lifestyleChange, roundLifestyle } from './lifestyle.js?v=plain-perks-good-news';
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const finite = (value, fallback) => Number.isFinite(value) ? value : fallback;
 const round = roundLifestyle;
@@ -75,6 +75,14 @@ function changeProgress(career, amount) {
   career.progress = Math.min(cap, round(career.progress + lifestyleChange(career.progress, amount)));
 }
 
+// Good news reports its own gain, so the household rule (record 048) can raise it
+// to a visible amount without counting the year's ordinary growth.
+function progressGain(career, amount) {
+  const before = career.progress;
+  changeProgress(career, amount);
+  return career.progress - before;
+}
+
 // This preview excludes discrete promotion/job-loss/re-employment events.
 export function careerForecast(person) {
   const career = currentCareer(person);
@@ -101,8 +109,8 @@ export function advanceParentCareer(person, { random = () => .5, normal = () => 
     const recoveryChance = clamp(.20 + .04 * career.focus + .01 * (health - 5) + .01 * (stability - 5), .20, .50);
     if (draw() < recoveryChance) {
       career.status = 'employed';
-      changeProgress(career, .35 + .4 * draw());
-      return { career, event: { title: 'Back at work', text: `${name} found a new job.`, kind: 'career' } };
+      const gain = progressGain(career, .35 + .4 * draw());
+      return { career, gain, event: { title: 'Back at work', text: `${name} found a new job.`, kind: 'career' } };
     }
     changeProgress(career, routineGain(career, person) * (1 + noise() * .2));
     return { career, event: null };
@@ -119,8 +127,8 @@ export function advanceParentCareer(person, { random = () => .5, normal = () => 
   career.years++;
   const promotionChance = .015 + .005 * career.focus;
   if (draw() < promotionChance) {
-    changeProgress(career, .25 + .35 * draw());
-    return { career, event: { title: 'A parent moved ahead at work', text: `${name} earned a promotion.`, kind: 'career' } };
+    const gain = progressGain(career, .25 + .35 * draw());
+    return { career, gain, event: { title: 'A parent moved ahead at work', text: `${name} earned a promotion.`, kind: 'career' } };
   }
   return { career, event: null };
 }
