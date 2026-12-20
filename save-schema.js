@@ -1,17 +1,17 @@
 // Read-only validation for current and legacy saves. Migration stays in the
 // engine, where it can use the same generation and progression rules.
-import { JOBS } from './jobs.js?v=ten-school-points';
-import { EVENTS as PERSONAL_EVENTS } from './events.js?v=ten-school-points';
-import { FAMILY_EVENTS } from './family-events.js?v=ten-school-points';
-import { FAME_EVENTS } from './fame-events.js?v=ten-school-points';
-import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=ten-school-points';
-import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=ten-school-points';
-import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment } from './school.js?v=ten-school-points';
-import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=ten-school-points';
-import { gestatingActor } from './relationships.js?v=ten-school-points';
-import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=ten-school-points';
-import { HOUSING_BALANCE } from './housing.js?v=ten-school-points';
-import { MAX_RESOURCES } from './lifestyle.js?v=ten-school-points';
+import { JOBS } from './jobs.js?v=cumulative-gpa';
+import { EVENTS as PERSONAL_EVENTS } from './events.js?v=cumulative-gpa';
+import { FAMILY_EVENTS } from './family-events.js?v=cumulative-gpa';
+import { FAME_EVENTS } from './fame-events.js?v=cumulative-gpa';
+import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=cumulative-gpa';
+import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=cumulative-gpa';
+import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment } from './school.js?v=cumulative-gpa';
+import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=cumulative-gpa';
+import { gestatingActor } from './relationships.js?v=cumulative-gpa';
+import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=cumulative-gpa';
+import { HOUSING_BALANCE } from './housing.js?v=cumulative-gpa';
+import { MAX_RESOURCES } from './lifestyle.js?v=cumulative-gpa';
 
 // Inject engine-owned helpers rather than importing the engine back here.
 // Keeping these references shared prevents validation rules from drifting.

@@ -29,6 +29,7 @@
 * { box-sizing: border-box; }
 .school-grade { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 14px; border-bottom: 1px solid var(--line); }
 .school-grade small { display: block; color: var(--muted); font-size: 11px; }
+.focus-stage { display: block; color: var(--muted); font-size: 12px; }
 .school-grade > strong { font-size: 28px; color: var(--green-dark); }
 .school-enrollment { grid-column: 2 / -1; min-width: 0; padding-bottom: 8px; }
 .school-enrollment-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 12px; }

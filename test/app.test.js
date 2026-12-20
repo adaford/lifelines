@@ -3296,11 +3296,12 @@ test('School GPA displays letter grades and help without changing the report whe
   base.conditions=[]; base.effects=[]; base.focus=defaultFocus(base);
   for(const [score,letter] of [[98,'A+'],[80,'B-'],[50,'F-']]) {
     const fixture=structuredClone(base);
-    fixture.school.gpa=score;
+    fixture.school.gpa=70; // the latest yearly grade, which the main page no longer shows
+    fixture.school.stages.elementary.gpa=score;
     const ui=await mount(fixture),before=ui.saved(),writes=ui.writes();
     assert.equal(ui.query('.school-grade > strong').textContent,letter);
-    assert.equal(ui.query('.school-grade > strong').getAttribute('aria-label'),`School GPA ${letter}`);
-    assert.match(ui.query('.school-grade').textContent,/Latest report card/);
+    assert.equal(ui.query('.school-grade > strong').getAttribute('aria-label'),`Cumulative GPA ${letter}`);
+    assert.match(ui.query('.school-grade').textContent,/Cumulative GPA.*So far in elementary school/);
     ui.click('[data-topic="school-gpa"]');
     assert.match(ui.query('.help-popup').textContent,/Study effort sets your yearly grade, with Intelligence adjusting it.*same grade with less study.*updates after each school year/);
     ui.click('.help-popup [data-action="close"]');
@@ -3308,7 +3309,7 @@ test('School GPA displays letter grades and help without changing the report whe
     assert.deepEqual(ui.saved(),before);
     ui.click('.focus-row[data-focus-key="work"] [data-delta="1"]');
     assert.equal(ui.query('.school-grade > strong').textContent,letter,'changing plans does not rewrite the completed grade');
-    assert.equal(ui.saved().school.gpa,score);
+    assert.equal(ui.saved().school.stages.elementary.gpa,score);
     assert.equal(ui.saved().rng,before.rng);
     ui.click('.nav-list [data-tab="family"]');
     assert.equal(ui.all('.school-grade').length,0);
@@ -3317,11 +3318,41 @@ test('School GPA displays letter grades and help without changing the report whe
   }
   const firstYear=await mount(ageTo(createGame({seed:121}),5));
   assert.equal(firstYear.query('.school-grade > strong').textContent,'N/A');
-  assert.match(firstYear.query('.school-grade').textContent,/No report card yet/);
+  assert.match(firstYear.query('.school-grade').textContent,/No elementary school report card yet/);
   for(const age of [4,18]) {
     const ui=await mount(ageTo(createGame({seed:121}),age));
     assert.equal(ui.all('.school-grade').length,0,'only school-age Year displays GPA');
   }
+});
+
+test('the main page names the current school and shows only that school’s cumulative GPA', async () => {
+  const at=(age,stages,latest)=>{
+    const state=ageTo(createGame({seed:121}),age);
+    state.school.stages=stages; state.school.gpa=latest;
+    assert.equal(validateSave(state),true);
+    return state;
+  };
+  const elementary={gpa:95,years:6}, middle={gpa:80,years:3};
+  for(const [age,stages,latest,name,letter] of [
+    [8,{elementary:{gpa:80,years:3}},98,'Elementary school','B-'],
+    [11,{elementary},98,'Middle school','N/A'],
+    [13,{elementary,middle:{gpa:80,years:2}},98,'Middle school','B-'],
+    [14,{elementary,middle},98,'High school','N/A'],
+    [16,{elementary,middle,high:{gpa:75,years:2}},98,'High school','C'],
+  ]) {
+    const fixture=at(age,stages,latest),ui=await mount(fixture);
+    assert.equal(ui.query('.focus-panel .focus-stage').textContent,name);
+    assert.equal(ui.query('.school-grade > strong').textContent,letter,`age ${age}`);
+    assert.match(ui.query('.school-grade').textContent,new RegExp(letter==='N/A'?`No ${name.toLowerCase()} report card yet`:`So far in ${name.toLowerCase()}`));
+    assert.deepEqual(ui.saved(),fixture,'reading the GPA changes nothing');
+  }
+  // A save from before stage records shows its latest report only for the same school.
+  for(const [age,letter] of [[9,'B-'],[11,'N/A']]) {
+    const old=ageTo(createGame({seed:121}),age);
+    delete old.school.stages; old.school.gpa=80;
+    assert.equal((await mount(old)).query('.school-grade > strong').textContent,letter);
+  }
+  for(const age of [1,4,18,19]) assert.equal((await mount(ageTo(createGame({seed:121}),age))).all('.focus-stage').length,0,'only school years name a school');
 });
 
 test('expected GPA updates with study and effective Intelligence while preserving the earned report', async () => {
@@ -3641,7 +3672,7 @@ test('school starts with N/A through planning and reload, then shows only the fi
   fixture.conditions=[]; fixture.effects=[]; fixture.focus=defaultFocus(fixture);
   let ui=await mount(fixture);
   assert.equal(ui.query('.school-grade > strong').textContent,'N/A');
-  assert.equal(ui.query('.school-grade > strong').getAttribute('aria-label'),'School GPA N/A');
+  assert.equal(ui.query('.school-grade > strong').getAttribute('aria-label'),'Cumulative GPA N/A');
   assert.equal(ui.saved().school.reportedAge,null);
   assert.equal(ui.all('.school-report').length,0);
   const before=ui.saved(),writes=ui.writes();
@@ -3654,7 +3685,7 @@ test('school starts with N/A through planning and reload, then shows only the fi
   ui.click('.focus-row[data-focus-key="work"] [data-delta="1"]');
   assert.equal(ui.saved().focus.work,3);
   assert.equal(ui.query('.school-grade > strong').textContent,'N/A','a study plan is not a completed grade');
-  assert.match(ui.query('.school-grade').textContent,/No report card yet/);
+  assert.match(ui.query('.school-grade').textContent,/No elementary school report card yet/);
   const planned=ui.saved();
   ui=await mount(planned);
   assert.equal(ui.query('.school-grade > strong').textContent,'N/A');
@@ -3668,7 +3699,7 @@ test('school starts with N/A through planning and reload, then shows only the fi
   for(let reload=0;reload<2;reload++) {
     ui=await mount(completed);
     assert.equal(ui.query('.school-grade > strong').textContent,earned);
-    assert.match(ui.query('.school-grade').textContent,/Latest report card/);
+    assert.match(ui.query('.school-grade').textContent,/So far in elementary school/);
     assert.equal(ui.query('.school-report > p').textContent,`GPA ${earned}`);
     assert.doesNotMatch(ui.query('.school-report').textContent,/→|N\/A/,'the first report has no invented previous grade');
     assert.deepEqual(ui.saved(),completed);
@@ -3857,6 +3888,17 @@ test('school report cards render saved grades and activity success with their re
   }
 });
 
+test('the first report card at a new school leaves out the old school’s grade', async () => {
+  for(const [age,shown] of [[11,true],[12,false],[13,true],[15,false],[16,true]]) {
+    const fixture=ageTo(createGame({seed:121}),age);
+    Object.assign(fixture.yearSummary.school,{previousGpa:95,gpa:75}); fixture.yearSummary.dismissed=false;
+    assert.equal(validateSave(fixture),true);
+    const ui=await mount(fixture);
+    assert.equal(ui.query('.school-report > p').textContent,shown?'GPA A → C':'GPA C',`review of age ${age-1}`);
+    assert.deepEqual(ui.saved(),fixture,'the recorded previous grade stays in the save');
+  }
+});
+
 test('school menus preserve yearly Lifestyle-based offers while keeping the current activity separately', async () => {
   const fixture=ageTo(createGame({seed:121}),10);
   fixture.conditions=[]; fixture.effects=[];
@@ -4037,11 +4079,12 @@ test('sport offers explain the direction of height effects and activity help exp
 });
 
 test('previously recorded school grades retain their letter and report after the grading correction', async () => {
-  const fixture=ageTo(createGame({seed:121}),12);
+  const fixture=ageTo(createGame({seed:121}),13);
   // The previous formula recorded 75 for study 2 and Intelligence 5; the new
   // formula would award 80. A completed report must keep the recorded result.
   Object.assign(fixture.yearSummary.school,{study:2,intelligence:5,previousGpa:62,gpa:75});
   fixture.school.gpa=75;
+  fixture.school.stages.middle.gpa=75; // the cumulative grade the main page shows
   fixture.yearSummary.dismissed=false;
   assert.equal(validateSave(fixture),true,'old grade calculations remain valid historical records');
   const before=structuredClone(fixture);

@@ -1,13 +1,13 @@
 // Fictional life-sim probabilities and consequences, not real-world risk estimates.
 // Each eligible event gets an independent yearly roll. The engine caps a year at five.
 // Low/high factors are curved so extreme traits matter much more than small changes.
-import { legacyFocusValue, focusMaxFor } from './focus-rules.js?v=ten-school-points';
-import { APTITUDE_EVENTS } from './cross-aptitude-events.js?v=ten-school-points';
-import { schoolActivity, activityEligible, gradeScore } from './school.js?v=ten-school-points';
-import { boostStatRates, statEventFactor } from './event-rates.js?v=ten-school-points';
-import { LIFE_PERSONAL_EVENTS } from './life-events.js?v=ten-school-points';
-import { aptitudeBounds } from './birth-conditions.js?v=ten-school-points';
-import { SCHOOL_BALANCE } from './balance.js?v=ten-school-points';
+import { legacyFocusValue, focusMaxFor } from './focus-rules.js?v=cumulative-gpa';
+import { APTITUDE_EVENTS } from './cross-aptitude-events.js?v=cumulative-gpa';
+import { schoolActivity, activityEligible, gradeScore } from './school.js?v=cumulative-gpa';
+import { boostStatRates, statEventFactor } from './event-rates.js?v=cumulative-gpa';
+import { LIFE_PERSONAL_EVENTS } from './life-events.js?v=cumulative-gpa';
+import { aptitudeBounds } from './birth-conditions.js?v=cumulative-gpa';
+import { SCHOOL_BALANCE } from './balance.js?v=cumulative-gpa';
 
 const low = key => [key, 'low'];
 const high = key => [key, 'high'];

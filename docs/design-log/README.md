@@ -1,6 +1,6 @@
 # Design log
 
-Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 050 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
+Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 051 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
 
 Rules that predate the log are in [`docs/original-spec/`](../original-spec/): [agent-rules.md](../original-spec/agent-rules.md), [game-rules.md](../original-spec/game-rules.md) and [handoff.md](../original-spec/handoff.md).
 
@@ -50,7 +50,7 @@ Code: `focus-rules.js`, `choice-impacts.js`, `development.js`.
 
 Code: `school.js`.
 
-- Records: 050 (both activities fit beside the neutral focuses), 047 (harder grade curve; Performance-only activity cards; career prospect 1–10), 042 (stage GPAs, end-of-stage rewards, first-year offers, training from success stats), 028 (expected activity success), 021 (random invitation sizes), 019 (Lifestyle-based invitations), 014 (expected GPA, inactivity effects), 013 (letter grades for activities), 010 (sport variety), 009 (participation units, height advantages, unrated first year), 007 (grades and enrollment).
+- Records: 051 (main page shows the current school and its cumulative GPA), 050 (both activities fit beside the neutral focuses), 047 (harder grade curve; Performance-only activity cards; career prospect 1–10), 042 (stage GPAs, end-of-stage rewards, first-year offers, training from success stats), 028 (expected activity success), 021 (random invitation sizes), 019 (Lifestyle-based invitations), 014 (expected GPA, inactivity effects), 013 (letter grades for activities), 010 (sport variety), 009 (participation units, height advantages, unrated first year), 007 (grades and enrollment).
 - Offer counts changed three times: five per category in 007, three in 010, Lifestyle-based in 019, and a random size around a Lifestyle median in 021. 009 replaces the activity training scale and starting success of 007.
 - School-linked events: 033, 015.
 
@@ -116,7 +116,7 @@ Code: `growth.js`, `mortality.js`, `percentiles.js`, `percentile-reference.js`, 
 
 Code: `app.js`, `styles.css`, `display.js`, `profile-view.js`, `narrative.js`, `choice-impacts.js`.
 
-- Records: 047 (career prospect on activity cards and its help), 045 (How to play focus budgets follow `focusBudget`), 044 (crying preview lines and help; parent Health in the year review), 042 (parent Health, aligned parent bars, Career-tab GPA), 041, 039, 038 (dating potential and profiles), 036 (college and housing screens), 035 (career cards), 031, 030 (fame panel), 028, 027, 024, 023, 022, 016, 014, 013, 011 (perk rows).
+- Records: 051 (school name and cumulative GPA in the Focus panel), 047 (career prospect on activity cards and its help), 045 (How to play focus budgets follow `focusBudget`), 044 (crying preview lines and help; parent Health in the year review), 042 (parent Health, aligned parent bars, Career-tab GPA), 041, 039, 038 (dating potential and profiles), 036 (college and housing screens), 035 (career cards), 031, 030 (fame panel), 028, 027, 024, 023, 022, 016, 014, 013, 011 (perk rows).
 - Original spec: "Preserve the game's intent" in agent-rules.md is the main layout specification; see also "Designed for phones" in game-rules.md and "Interface and validation" in handoff.md.
 
 ### Code structure
@@ -129,6 +129,7 @@ Newest first.
 
 | No. | Date | Record | Areas |
 | --- | --- | --- | --- |
+| 051 | 20 December 2026 | [Cumulative GPA on the main page](051-cumulative-gpa-on-the-main-page.md) | School, interface |
 | 050 | 20 December 2026 | [Ten school focus points](050-ten-school-points.md) | Focus, school, saves |
 | 049 | 20 December 2026 | [Every perk reviewed](049-every-perk-reviewed.md) | Perks, interface |
 | 048 | 19 December 2026 | [Plain perk wording and good work news](048-plain-perks-and-good-work-news.md) | Perks, careers, Lifestyle, events |

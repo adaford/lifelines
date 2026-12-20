@@ -1,5 +1,5 @@
-import { lifestyleFromResources } from './lifestyle.js?v=ten-school-points';
-import { studentLivingLifestyle } from './college.js?v=ten-school-points';
+import { lifestyleFromResources } from './lifestyle.js?v=cumulative-gpa';
+import { studentLivingLifestyle } from './college.js?v=cumulative-gpa';
 
 // Fictional annual household budgets. Keep housing consequences explicit and
 // separate from ability, employability, and a person's worth as a partner.

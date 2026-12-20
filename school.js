@@ -1,7 +1,7 @@
-import { heightReference } from './growth.js?v=ten-school-points';
-import { fameActivityMatches } from './fame.js?v=ten-school-points';
-import { SCHOOL_BALANCE } from './balance.js?v=ten-school-points';
-import { activityProspect } from './activity-prospects.js?v=ten-school-points';
+import { heightReference } from './growth.js?v=cumulative-gpa';
+import { fameActivityMatches } from './fame.js?v=cumulative-gpa';
+import { SCHOOL_BALANCE } from './balance.js?v=cumulative-gpa';
+import { activityProspect } from './activity-prospects.js?v=cumulative-gpa';
 
 // Fictional school activities and success rules, independent of save mutation
 // and the gameplay RNG. The engine supplies effective ratings and any draw.

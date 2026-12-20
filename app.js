@@ -6,25 +6,25 @@ import {
   offeredJobs, offeredColleges, joinCollegeSport, leaveCollegeSport, needsEducationChoice, pendingEventSubject, pendingEventChoices, focusLimits, focusMinimums, focusLimitDetails, caregivers,
   relationshipOdds, meetingChances, datingPotential, proposalChance, pregnancyChance, oneNightChance,
   respondToEncounter, proposeMarriage, endRelationship, normalizeSurname, heightPercentile, statPercentiles
-} from './engine.js?v=ten-school-points';
-import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=ten-school-points';
-import { legacyLifeEventCopies } from './life-event-copy-history.js?v=ten-school-points';
-import { formatEventCause } from './event-causes.js?v=ten-school-points';
-import { eventDescriptionAtAge } from './life-events.js?v=ten-school-points';
-import { annotateNarrative } from './narrative.js?v=ten-school-points';
-import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=ten-school-points';
-import { avatar, genderBadge, parentLabel } from './profile-view.js?v=ten-school-points';
+} from './engine.js?v=cumulative-gpa';
+import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=cumulative-gpa';
+import { legacyLifeEventCopies } from './life-event-copy-history.js?v=cumulative-gpa';
+import { formatEventCause } from './event-causes.js?v=cumulative-gpa';
+import { eventDescriptionAtAge } from './life-events.js?v=cumulative-gpa';
+import { annotateNarrative } from './narrative.js?v=cumulative-gpa';
+import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=cumulative-gpa';
+import { avatar, genderBadge, parentLabel } from './profile-view.js?v=cumulative-gpa';
 
-import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=ten-school-points';
-import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=ten-school-points';
-import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=ten-school-points';
-import { collegeSportSuccessAfterYear } from './college-sports.js?v=ten-school-points';
-import { housingDetails } from './housing.js?v=ten-school-points';
-import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=ten-school-points';
-import { getBirthConditions } from './birth-conditions.js?v=ten-school-points';
-import { initialCareerProgress } from './career-rules.js?v=ten-school-points';
-import { lifestyleDisplayValue } from './lifestyle.js?v=ten-school-points';
-import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=ten-school-points';
+import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=cumulative-gpa';
+import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=cumulative-gpa';
+import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=cumulative-gpa';
+import { collegeSportSuccessAfterYear } from './college-sports.js?v=cumulative-gpa';
+import { housingDetails } from './housing.js?v=cumulative-gpa';
+import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=cumulative-gpa';
+import { getBirthConditions } from './birth-conditions.js?v=cumulative-gpa';
+import { initialCareerProgress } from './career-rules.js?v=cumulative-gpa';
+import { lifestyleDisplayValue } from './lifestyle.js?v=cumulative-gpa';
+import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=cumulative-gpa';
 
 const SAVE_KEY = 'lifelines.save.v1';
 const app = document.querySelector('#app');
@@ -347,9 +347,12 @@ function yearView() {
   const baby = state.age < 2;
   const toddler = !baby && state.age < 5;
   const disabled = state.ended || state.needsSuccession || state.pendingEvents.length>0;
-  const schoolGrade = state.school && (state.school.reportedAge===null?'N/A':gradeLetter(state.school.gpa));
-  return `${state.education.status==='college'?collegeProgressView():''}${housingView()}<section class="panel focus-panel"><div class="panel-heading"><h3>${labelWithHelp(baby?'Cry level':toddler?'Toddler activities':'Focus',baby?'cry':toddler?'toddler-focus':'focus')}</h3><span class="tag">${baby ? 'AGES 0–1' : `${focusUsed()} / ${focusBudget(state)} POINTS`}</span></div>
-    ${state.age>=5 && state.age<18 && state.school?`<div class="school-grade"><span>${labelWithHelp('School GPA','school-gpa')}<small>${state.school.reportedAge===null?'No report card yet':'Latest report card'}</small></span><strong aria-label="School GPA ${esc(schoolGrade)}">${esc(schoolGrade)}</strong></div>`:''}
+  // The cumulative GPA of the current school only; a new school starts at N/A.
+  const attending = state.school ? schoolStage(state.age) : null;
+  const cumulative = attending && stageGpa(state.school, attending.id);
+  const schoolGrade = cumulative===null?'N/A':gradeLetter(cumulative);
+  return `${state.education.status==='college'?collegeProgressView():''}${housingView()}<section class="panel focus-panel"><div class="panel-heading"><div><h3>${labelWithHelp(baby?'Cry level':toddler?'Toddler activities':'Focus',baby?'cry':toddler?'toddler-focus':'focus')}</h3>${attending?`<small class="focus-stage">${esc(attending.name)}</small>`:''}</div><span class="tag">${baby ? 'AGES 0–1' : `${focusUsed()} / ${focusBudget(state)} POINTS`}</span></div>
+    ${attending?`<div class="school-grade"><span>${labelWithHelp('Cumulative GPA','school-gpa')}<small>${cumulative===null?`No ${esc(attending.name.toLowerCase())} report card yet`:`So far in ${esc(attending.name.toLowerCase())}`}</small></span><strong aria-label="Cumulative GPA ${esc(schoolGrade)}">${esc(schoolGrade)}</strong></div>`:''}
     ${baby ? `<div class="cry-control" role="group" aria-label="Cry level"><div class="cry-levels">${[1,2,3,4,5].map(level=>`<button class="cry-level ${state.cryLevel===level?'selected':''}" data-action="baby" data-level="${level}" aria-label="Cry level ${level} of 5" aria-pressed="${state.cryLevel===level}" ${disabled?'disabled':''}>${level}</button>`).join('')}</div><div class="cry-scale-labels"><span>Low</span><span>High</span></div></div>` : focusView(disabled)}
     ${!baby&&(state.age<18||state.education.status==='college')?'':choiceImpactSummary()}
     </section>
@@ -472,9 +475,11 @@ function eventOutcomeText(text, age) {
 
 const activitySuccessLabel = activityGradeLetter;
 
-function schoolReportView(report) {
+function schoolReportView(report, age) {
   if (!report) return '';
-  return `<section class="school-report" aria-label="School report card"><h3>Report card</h3><p>GPA <strong>${report.previousGpa==null?'':`${esc(gradeLetter(report.previousGpa))} → `}${esc(gradeLetter(report.gpa))}</strong></p>${report.stage&&Number.isFinite(report.stageGpa)?`<p>${esc(schoolStageName(report.stage))} GPA <strong>${esc(gradeLetter(report.stageGpa))}</strong></p>`:''}${(report.activities || []).map(activity=>`<p>${esc(activity.name)} success <strong>${activitySuccessLabel(activity.before)} → ${activitySuccessLabel(activity.after)}</strong></p>`).join('')}</section>`;
+  // The first report at a new school does not compare with the old school's grade.
+  const previous = schoolStage(age)?.from===age ? null : report.previousGpa;
+  return `<section class="school-report" aria-label="School report card"><h3>Report card</h3><p>GPA <strong>${previous==null?'':`${esc(gradeLetter(previous))} → `}${esc(gradeLetter(report.gpa))}</strong></p>${report.stage&&Number.isFinite(report.stageGpa)?`<p>${esc(schoolStageName(report.stage))} GPA <strong>${esc(gradeLetter(report.stageGpa))}</strong></p>`:''}${(report.activities || []).map(activity=>`<p>${esc(activity.name)} success <strong>${activitySuccessLabel(activity.before)} → ${activitySuccessLabel(activity.after)}</strong></p>`).join('')}</section>`;
 }
 
 function fameReviewView(report) {
@@ -491,7 +496,7 @@ function fameReviewView(report) {
 function yearSummaryModal() {
   const summary=state.yearSummary;
   if (!summary || summary.dismissed) return;
-  openModal(`Age ${summary.fromAge} → ${summary.toAge}`, `${schoolReportView(summary.school)}${fameReviewView(summary.fame)}${yearDecisionsView(summary.decisions)}${changesView(summary.stats,summary.lifestyle,summary.height,summary.fromAge,summary.toAge)}${summary.parents?.length?`<details class="forecast-parents" open><summary>Parents & guardians</summary>${summary.parents.map(parent=>`<p><strong>${narrativeText(parent.name)}</strong><span>${parent.health?`Health${statEmoji('health')} ${coloredBeforeAfter(parent.health)}<br>`:''}Mental stability${statEmoji('stability')} ${coloredBeforeAfter(parent.stability)}<br>Relationship${statEmoji('relationship')} ${coloredBeforeAfter(parent.relationship)}${parent.lifestyle?`<span class="parent-review-lifestyle">Lifestyle${statEmoji('lifestyle')} ${coloredBeforeAfter(parent.lifestyle,lifestyleNumber)}</span>`:''}</span></p>`).join('')}</details>`:''}${yearEventsView(summary)}${state.pendingEvents.length?'<p class="form-note">Decisions waiting.</p>':''}`, '<button class="button primary" data-action="close">Continue '+icon('arrow')+'</button>');
+  openModal(`Age ${summary.fromAge} → ${summary.toAge}`, `${schoolReportView(summary.school,summary.fromAge)}${fameReviewView(summary.fame)}${yearDecisionsView(summary.decisions)}${changesView(summary.stats,summary.lifestyle,summary.height,summary.fromAge,summary.toAge)}${summary.parents?.length?`<details class="forecast-parents" open><summary>Parents & guardians</summary>${summary.parents.map(parent=>`<p><strong>${narrativeText(parent.name)}</strong><span>${parent.health?`Health${statEmoji('health')} ${coloredBeforeAfter(parent.health)}<br>`:''}Mental stability${statEmoji('stability')} ${coloredBeforeAfter(parent.stability)}<br>Relationship${statEmoji('relationship')} ${coloredBeforeAfter(parent.relationship)}${parent.lifestyle?`<span class="parent-review-lifestyle">Lifestyle${statEmoji('lifestyle')} ${coloredBeforeAfter(parent.lifestyle,lifestyleNumber)}</span>`:''}</span></p>`).join('')}</details>`:''}${yearEventsView(summary)}${state.pendingEvents.length?'<p class="form-note">Decisions waiting.</p>':''}`, '<button class="button primary" data-action="close">Continue '+icon('arrow')+'</button>');
   showingYearSummary=true;
   modalRoot.querySelector('.modal').classList.add('year-review-modal');
   modalRoot.querySelector('.modal-backdrop').classList.add('year-review-backdrop');
