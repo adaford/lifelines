@@ -140,7 +140,7 @@ test('all twelve new personal events can roll with directional outcomes, intact 
 
 test('an admission reserves recovery time and limits commitments for a complete playable year', () => {
   const original = fixture(15, 1);
-  original.focus = { work: 4, social: 3, family: 1, self: 1, sports: 0, extracurricular: 0 }; // the nine-point school budget
+  original.focus = { work: 4, social: 3, family: 1, self: 1, sports: 0, extracurricular: 0 }; // nine of the ten school points
   let admitted;
   for (let attempt = 1; attempt <= 1000; attempt++) {
     const state = copy(original);

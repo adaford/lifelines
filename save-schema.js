@@ -1,17 +1,17 @@
 // Read-only validation for current and legacy saves. Migration stays in the
 // engine, where it can use the same generation and progression rules.
-import { JOBS } from './jobs.js?v=every-perk-reviewed';
-import { EVENTS as PERSONAL_EVENTS } from './events.js?v=every-perk-reviewed';
-import { FAMILY_EVENTS } from './family-events.js?v=every-perk-reviewed';
-import { FAME_EVENTS } from './fame-events.js?v=every-perk-reviewed';
-import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=every-perk-reviewed';
-import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=every-perk-reviewed';
-import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment } from './school.js?v=every-perk-reviewed';
-import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=every-perk-reviewed';
-import { gestatingActor } from './relationships.js?v=every-perk-reviewed';
-import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=every-perk-reviewed';
-import { HOUSING_BALANCE } from './housing.js?v=every-perk-reviewed';
-import { MAX_RESOURCES } from './lifestyle.js?v=every-perk-reviewed';
+import { JOBS } from './jobs.js?v=ten-school-points';
+import { EVENTS as PERSONAL_EVENTS } from './events.js?v=ten-school-points';
+import { FAMILY_EVENTS } from './family-events.js?v=ten-school-points';
+import { FAME_EVENTS } from './fame-events.js?v=ten-school-points';
+import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=ten-school-points';
+import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=ten-school-points';
+import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment } from './school.js?v=ten-school-points';
+import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=ten-school-points';
+import { gestatingActor } from './relationships.js?v=ten-school-points';
+import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=ten-school-points';
+import { HOUSING_BALANCE } from './housing.js?v=ten-school-points';
+import { MAX_RESOURCES } from './lifestyle.js?v=ten-school-points';
 
 // Inject engine-owned helpers rather than importing the engine back here.
 // Keeping these references shared prevents validation rules from drifting.
@@ -73,7 +73,7 @@ export function createSaveValidator({
       if (!finite(raw.height, heightBound(40), heightBound(version >= 9 ? 240 : 210)) || !validAdultHeight(raw)) return false;
       const validFocus = (focus, keys, maximum = version >= 17 ? MAX_FOCUS : 5, budget = version >= 17 ? DEFAULT_FOCUS * keys.length : 12) => focus && Object.keys(focus).length === keys.length && keys.every(key => Number.isInteger(focus[key]) && finite(focus[key], 0, typeof maximum === 'object' ? maximum[key] : maximum)) && keys.reduce((sum, key) => sum + focus[key], 0) <= budget;
       const currentFocusKeys = version >= 20 ? focusKeys(raw) : version >= 18 ? focusKeys(raw.age) : version >= 17 || version >= 11 && raw.age >= 2 && raw.age < 5 && Object.hasOwn(raw.focus || {}, 'creative') ? legacyFocusKeys(raw.age) : FOCUS_KEYS;
-      const currentBudget = version >= 19 ? focusBudget(raw, FOCUS_BALANCE.legacySchoolBudget) : version >= 17 ? Math.max(0, DEFAULT_FOCUS * currentFocusKeys.length + conditionFocusPoints(raw)) : 12;
+      const currentBudget = version >= 19 ? focusBudget(raw) : version >= 17 ? Math.max(0, DEFAULT_FOCUS * currentFocusKeys.length + conditionFocusPoints(raw)) : 12;
       const currentMaximum = version >= 19 ? Object.fromEntries(currentFocusKeys.map(key => [key, focusMaxFor(raw, key)])) : version >= 17 ? MAX_FOCUS : 5;
       if (!validFocus(raw.focus, currentFocusKeys, currentMaximum, currentBudget)) return false;
       if (version >= 19) {
@@ -141,7 +141,7 @@ export function createSaveValidator({
             const maximumPointModifier = 4 * (2 ** 32 - 1);
             if (hasPointModifier && (version < 20 || !currentRules || !Number.isInteger(decisions.focusPointModifier) || !finite(decisions.focusPointModifier, -maximumPointModifier, maximumPointModifier) || decisions.focusPointModifier === 0)) return false;
             const recordedBudget = schoolBase => Math.max(0, (mixedSchool ? schoolBase : adultActivities.length ? 8 : DEFAULT_FOCUS * keys.length) + conditionFocusPoints(raw) + (hasPointModifier ? decisions.focusPointModifier : 0));
-            if (currentRules && (version < 17 || decisions.focusMax !== MAX_FOCUS || ![FOCUS_BALANCE.schoolBudget, FOCUS_BALANCE.legacySchoolBudget].some(base => decisions.focusBudget === recordedBudget(base)))) return false;
+            if (currentRules && (version < 17 || decisions.focusMax !== MAX_FOCUS || ![FOCUS_BALANCE.schoolBudget, ...FOCUS_BALANCE.earlierSchoolBudgets].some(base => decisions.focusBudget === recordedBudget(base)))) return false;
             const recordedMaximum = mixedSchool ? Object.fromEntries(keys.map(key => [key, decisions.focusCaps[key] ?? MAX_FOCUS])) : adultActivities.length ? Object.fromEntries(keys.map(key => [key, key === fameActivity && (key !== 'sports' || !hasCollegeSport || decisions.fame.activityId === decisions.collegeSport) ? 3 : key === 'sports' && hasCollegeSport ? 2 : MAX_FOCUS])) : currentRules ? MAX_FOCUS : 5;
             if (summary.fromAge < (version >= 10 ? 2 : 3) || Object.keys(decisions).length !== (currentRules ? mixedSchool ? 5 : 4 : 2) + Number(hasPointModifier) + Number(hasRecordedFame) + Number(hasCollegeSport) || !(version >= 10 ? ['Play', 'School', 'College', 'Career'] : ['School', 'College', 'Career']).includes(decisions.workLabel) || !validFocus(focus, keys, recordedMaximum, currentRules ? decisions.focusBudget : 12)) return false;
           }

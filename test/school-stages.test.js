@@ -21,7 +21,7 @@ function pupil(age = 5, stages) {
   state.focus = defaultFocus(state);
   return state;
 }
-// School focus within the nine points; Family pays for a fourth School point and changes no player rating.
+// School focus within the ten points; Family pays for a fourth School point and changes no player rating.
 const study = (state, work) => Object.assign(state.focus, { work, family: work === 4 ? 1 : 2 });
 // One calm year; any milestone choice resolves with its first option.
 function year(state, work) {

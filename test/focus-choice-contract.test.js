@@ -29,7 +29,7 @@ test('the shared focus scale gives every stage its default allocation and endpoi
   for (const age of [2, 4, 5, 17, 18, 30, 70]) {
     const focus = defaultFocus(age);
     assert.ok(Object.entries(focus).every(([key, points]) => points === (age >= 5 && age < 18 && ['sports', 'extracurricular'].includes(key) ? 0 : 2)));
-    assert.equal(focusBudget(age), age < 5 ? 10 : age < 18 ? 9 : 8, 'school shares 9 points');
+    assert.equal(focusBudget(age), age < 5 ? 10 : age < 18 ? 10 : 8, 'school shares 10 points');
     assert.equal(Object.values(focus).reduce((total, points) => total + points, 0), age >= 5 && age < 18 ? 8 : focusBudget(age));
   }
 });

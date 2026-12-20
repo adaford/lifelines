@@ -1,6 +1,6 @@
-import { heightReference } from './growth.js?v=every-perk-reviewed';
-import { aptitudeBounds } from './birth-conditions.js?v=every-perk-reviewed';
-import { BIRTH_BALANCE } from './balance.js?v=every-perk-reviewed';
+import { heightReference } from './growth.js?v=ten-school-points';
+import { aptitudeBounds } from './birth-conditions.js?v=ten-school-points';
+import { BIRTH_BALANCE } from './balance.js?v=ten-school-points';
 
 // Fictional inheritance settings for the game, not claims about human genetics.
 // One shared scalar controls the spread around the parents' mean. Zero removes

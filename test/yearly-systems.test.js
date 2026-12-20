@@ -195,7 +195,7 @@ test('year reviews retain the completed year decisions across age and education 
   student.effects = [];
   const schoolFocus = clone(student.focus);
   advanceYear(student, survives);
-  assert.deepEqual(student.yearSummary.decisions, { focus: schoolFocus, workLabel: 'School', focusMax: 4, focusBudget: 9, focusCaps: { sports: 2, extracurricular: 2 } });
+  assert.deepEqual(student.yearSummary.decisions, { focus: schoolFocus, workLabel: 'School', focusMax: 4, focusBudget: 10, focusCaps: { sports: 2, extracurricular: 2 } });
   finishChoices(student);
   assert.equal(chooseEducation(student, 'college').ok, true);
   while (student.age < 22) { advanceYear(student, survives); finishChoices(student); }
@@ -231,8 +231,8 @@ test('v6 saves gain cry level and parent bonds without rerolling progress or que
   legacy.effects = legacy.effects.filter(effect => effect.householdLifestyle === undefined && effect.focusCapacity === undefined && effect.focusMinimums === undefined && effect.focusPoints === undefined);
   legacy.effects.forEach(effect => { delete effect.focusLimits; });
   legacy.adultHeight ??= 170;
-  // Version 6 saves never filled a ninth school point; record 047 now places it, so leave one unspent as a real v6 save would.
-  legacy.focus.work--;
+  // Version 6 saves never had more than eight school points; newer rules place ten, so leave two unspent as a real v6 save would.
+  legacy.focus.work--; legacy.focus.family--;
   for (const person of [legacy, ...legacy.parents, ...legacy.children, ...legacy.siblings, legacy.partner, ...legacy.encounters, legacy.pregnancy?.otherParent].filter(Boolean)) person.appearancePeakAge = 30;
   legacy.babyChoice = 'cry';
   delete legacy.cryLevel; delete legacy.alive; delete legacy.death; delete legacy.yearSummary;

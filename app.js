@@ -6,25 +6,25 @@ import {
   offeredJobs, offeredColleges, joinCollegeSport, leaveCollegeSport, needsEducationChoice, pendingEventSubject, pendingEventChoices, focusLimits, focusMinimums, focusLimitDetails, caregivers,
   relationshipOdds, meetingChances, datingPotential, proposalChance, pregnancyChance, oneNightChance,
   respondToEncounter, proposeMarriage, endRelationship, normalizeSurname, heightPercentile, statPercentiles
-} from './engine.js?v=every-perk-reviewed';
-import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=every-perk-reviewed';
-import { legacyLifeEventCopies } from './life-event-copy-history.js?v=every-perk-reviewed';
-import { formatEventCause } from './event-causes.js?v=every-perk-reviewed';
-import { eventDescriptionAtAge } from './life-events.js?v=every-perk-reviewed';
-import { annotateNarrative } from './narrative.js?v=every-perk-reviewed';
-import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=every-perk-reviewed';
-import { avatar, genderBadge, parentLabel } from './profile-view.js?v=every-perk-reviewed';
+} from './engine.js?v=ten-school-points';
+import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=ten-school-points';
+import { legacyLifeEventCopies } from './life-event-copy-history.js?v=ten-school-points';
+import { formatEventCause } from './event-causes.js?v=ten-school-points';
+import { eventDescriptionAtAge } from './life-events.js?v=ten-school-points';
+import { annotateNarrative } from './narrative.js?v=ten-school-points';
+import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=ten-school-points';
+import { avatar, genderBadge, parentLabel } from './profile-view.js?v=ten-school-points';
 
-import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=every-perk-reviewed';
-import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=every-perk-reviewed';
-import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=every-perk-reviewed';
-import { collegeSportSuccessAfterYear } from './college-sports.js?v=every-perk-reviewed';
-import { housingDetails } from './housing.js?v=every-perk-reviewed';
-import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=every-perk-reviewed';
-import { getBirthConditions } from './birth-conditions.js?v=every-perk-reviewed';
-import { initialCareerProgress } from './career-rules.js?v=every-perk-reviewed';
-import { lifestyleDisplayValue } from './lifestyle.js?v=every-perk-reviewed';
-import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=every-perk-reviewed';
+import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=ten-school-points';
+import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=ten-school-points';
+import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=ten-school-points';
+import { collegeSportSuccessAfterYear } from './college-sports.js?v=ten-school-points';
+import { housingDetails } from './housing.js?v=ten-school-points';
+import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=ten-school-points';
+import { getBirthConditions } from './birth-conditions.js?v=ten-school-points';
+import { initialCareerProgress } from './career-rules.js?v=ten-school-points';
+import { lifestyleDisplayValue } from './lifestyle.js?v=ten-school-points';
+import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=ten-school-points';
 
 const SAVE_KEY = 'lifelines.save.v1';
 const app = document.querySelector('#app');

@@ -58,8 +58,8 @@ export const BIRTH_BALANCE = {
 
 // Focus points and what focus areas change.
 export const FOCUS_BALANCE = {
-  schoolBudget: 9, // shared points during ages 5-17
-  legacySchoolBudget: 10, // earlier releases; saves from them may still hold 10
+  schoolBudget: 10, // shared points during ages 5-17
+  earlierSchoolBudgets: [9], // records 042-049; saved year reviews may still record it
   // Raw per-unit inputs, before CHOICE_STAT_MULTIPLIER and the yearly scale.
   friendsSocial: .06, // Friends raises Social only
   familyParentHealth: .08, // Family and Family time: each caregiver's Health

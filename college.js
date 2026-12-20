@@ -1,7 +1,7 @@
-import { gradeScore } from './school.js?v=every-perk-reviewed';
-import { incomeForLifestyle, lifestyleFromResources } from './lifestyle.js?v=every-perk-reviewed';
-import { careerFit } from './career-rules.js?v=every-perk-reviewed';
-import { JOBS } from './jobs.js?v=every-perk-reviewed';
+import { gradeScore } from './school.js?v=ten-school-points';
+import { incomeForLifestyle, lifestyleFromResources } from './lifestyle.js?v=ten-school-points';
+import { careerFit } from './career-rules.js?v=ten-school-points';
+import { JOBS } from './jobs.js?v=ten-school-points';
 
 // Fictional four-year routes, not rankings of actual institutions. College
 // changes the distribution of opportunities, never a career's absolute cap.

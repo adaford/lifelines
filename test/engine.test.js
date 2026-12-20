@@ -657,7 +657,7 @@ test('lifestyle is supported by earnings or reserves and remains on the 1–10 s
 });
 
 test('young heirs keep their parent household lifestyle and preserve their own reserves', () => {
-  const wealthy = adult(123);
+  const wealthy = adult(124);
   while (wealthy.age < 60) advanceYear(wealthy);
   haveChild(wealthy);
   while (wealthy.age < 65) advanceYear(wealthy);

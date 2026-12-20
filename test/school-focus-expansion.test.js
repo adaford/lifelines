@@ -48,20 +48,18 @@ function quietMean(state) {
   assert.fail('No event-free mean routine found');
 }
 
-test('school has nine points and two locked activities until enrollment from ages five through seventeen', () => {
+test('school has ten points and two locked activities until enrollment from ages five through seventeen', () => {
   for (const age of [2, 4, 5, 17, 18, 19, 65]) {
     const state = student(age);
     const expectedKeys = age < 5 ? [...adultKeys, 'creative'] : age < 18 ? schoolKeys : adultKeys;
     assert.deepEqual(Object.keys(state.focus), expectedKeys);
     assert.ok(Object.entries(state.focus).every(([key, value]) => value === (age >= 5 && age < 18 && ['sports', 'extracurricular'].includes(key) ? 0 : 2)));
-    assert.equal(focusBudget(state), age < 5 ? 10 : age < 18 ? 9 : 8);
+    assert.equal(focusBudget(state), age < 5 ? 10 : age < 18 ? 10 : 8);
     if (age >= 5 && age < 18) {
       assert.equal(setFocus(state, 'sports', 1).ok, false, 'unenrolled activities stay locked at zero');
       enroll(state, 'sports', 'basketball');
-      assert.equal(setFocus(state, 'sports', 2).ok, false, 'one neutral enrollment uses the spare point');
-      assert.equal(setFocus(state, 'family', 1).ok, true);
       enroll(state, 'extracurricular', 'chess');
-      assert.equal(setFocus(state, 'sports', 2).ok, false);
+      assert.equal(setFocus(state, 'sports', 2).ok, false, 'two neutral enrollments use the spare points');
       assert.equal(setFocus(state, 'self', 1).ok, true);
       assert.equal(setFocus(state, 'sports', 2).ok, true);
       assert.equal(setFocus(state, 'sports', 3).ok, false);
@@ -136,7 +134,7 @@ test('Yourself, Sports, and Extracurricular activities have distinct effects in 
     const advanced = quietMean(selected);
     assert.deepEqual(advanced.yearSummary.stats, forecast.stats, `${area} mean routine matches its forecast at age ${age}`);
     assert.equal(advanced.yearSummary.decisions.focus[area], selected.focus[area]);
-    assert.equal(advanced.yearSummary.decisions.focusBudget, 9);
+    assert.equal(advanced.yearSummary.decisions.focusBudget, 10);
   }
 });
 
@@ -196,9 +194,9 @@ test('school entry opens unjoined activities and adulthood drops only school foc
   toddler.focus = { work: 0, social: 2, family: 2, self: 2, creative: 4 };
   const school = quietMean(toddler);
   assert.equal(school.age, 5);
-  // Record 047: School is raised to neutral, then Family gets the last spare point; activities stay unjoined.
+  // Record 047: School is raised to neutral, then Family and School get the last spare points; activities stay unjoined.
   assert.deepEqual(school.focus, expectedSpareFocus(school, { work: 0, social: 2, family: 2, self: 2, sports: 0, extracurricular: 0 }));
-  assert.deepEqual(school.focus, { work: 2, social: 2, family: 3, self: 2, sports: 0, extracurricular: 0 });
+  assert.deepEqual(school.focus, { work: 3, social: 2, family: 3, self: 2, sports: 0, extracurricular: 0 });
   assert.deepEqual(school.yearSummary.decisions, { focus: toddler.focus, workLabel: 'Play', focusMax: 4, focusBudget: 10 });
   assert.equal(validateSave(school), true);
   const teen = student(17);
@@ -211,7 +209,7 @@ test('school entry opens unjoined activities and adulthood drops only school foc
   // Record 047: freed school points are placed, raising the empty focuses to neutral.
   assert.deepEqual(adult.focus, expectedSpareFocus(adult, { work: 0, social: 0, family: 2, self: 2 }), 'freed school points are placed');
   assert.deepEqual(adult.focus, { work: 2, social: 2, family: 2, self: 2 });
-  assert.deepEqual(adult.yearSummary.decisions, { focus: teen.focus, workLabel: 'School', focusMax: 4, focusBudget: 9, focusCaps: { sports: 2, extracurricular: 2 } });
+  assert.deepEqual(adult.yearSummary.decisions, { focus: teen.focus, workLabel: 'School', focusMax: 4, focusBudget: 10, focusCaps: { sports: 2, extracurricular: 2 } });
   assert.equal(validateSave(adult), true);
 });
 

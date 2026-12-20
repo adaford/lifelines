@@ -1,4 +1,4 @@
-import { incomeForLifestyle } from './lifestyle.js?v=every-perk-reviewed';
+import { incomeForLifestyle } from './lifestyle.js?v=ten-school-points';
 
 // All career balance knobs live here. Potential describes the scope of the
 // career ladder; individual skill, focused work and experience determine use.

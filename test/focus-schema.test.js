@@ -90,9 +90,9 @@ test('current toddlers require all five focus keys and current reviews record th
   const before = copy(state.focus);
   assert.equal(advanceYear(state, calmYear).ok, true);
   assert.deepEqual(state.yearSummary.decisions, { focus: before, workLabel: 'Play', focusMax: 4, focusBudget: 10 });
-  // Record 047: the ninth school point is placed in Family; optional activities stay unjoined.
+  // Records 047 and 050: the two spare school points go to Family, then School; optional activities stay unjoined.
   assert.deepEqual(state.focus, expectedSpareFocus(state, defaultFocus(5)));
-  assert.deepEqual(state.focus, { ...defaultFocus(5), family: defaultFocus(5).family + 1 }, 'birthday five places the spare point in Family and leaves activities unjoined');
+  assert.deepEqual(state.focus, { ...defaultFocus(5), work: 3, family: 3 }, 'birthday five places the spare points in Family and School and leaves activities unjoined');
   assert.equal(validateSave(state), true);
   const malformed = copy(state);
   delete malformed.yearSummary.decisions.focus.creative;
@@ -106,10 +106,38 @@ test('direct over-budget allocations cannot advance and forecast reads do not mu
   state.school = createSchoolRecord(state);
   const before = copy(state);
   assert.equal(validateSave(state), false);
-  assert.match(advanceYear(state).reason, /9 focus points/);
+  assert.match(advanceYear(state).reason, /10 focus points/);
   assert.deepEqual(state, before);
   state.focus.family = 1;
   const legal = copy(state);
   annualForecast(state);
   assert.deepEqual(state, legal);
+});
+
+test('lives from the nine-point releases load unchanged and gain the tenth point only as they play on', () => {
+  const state = createGame({ seed: 3318 });
+  state.age = 9;
+  state.conditions = []; state.effects = [];
+  state.school = createSchoolRecord(state);
+  state.focus = { work: 2, social: 2, family: 3, self: 2, sports: 0, extracurricular: 0 };
+  assert.equal(advanceYear(state, calmYear).ok, true);
+  state.pendingEvents = []; state.effects = []; // only the completed review and allocation matter here
+  // What a 9-point release saved: nine points in the review and nine allocated.
+  state.yearSummary.decisions.focusBudget = 9;
+  state.focus = { work: 2, social: 2, family: 3, self: 2, sports: 0, extracurricular: 0 };
+  const before = copy(state);
+  assert.equal(validateSave(state), true);
+  assert.deepEqual(migrateSave(copy(state)), before, 'loading neither places the tenth point nor rewrites the review');
+  for (const bad of [8, 11]) {
+    const forged = copy(state);
+    forged.yearSummary.decisions.focusBudget = bad;
+    assert.equal(validateSave(forged), false, `${bad} was never a school budget`);
+  }
+  const overspent = copy(state);
+  overspent.yearSummary.decisions.focus = { ...overspent.yearSummary.decisions.focus, work: 3 };
+  assert.equal(validateSave(overspent), false, 'a nine-point review cannot record ten spent points');
+  const next = copy(state);
+  assert.equal(advanceYear(next, calmYear).ok, true);
+  assert.equal(next.yearSummary.decisions.focusBudget, 10);
+  assert.deepEqual(next.focus, expectedSpareFocus(next, before.focus), 'the next year places the new point');
 });

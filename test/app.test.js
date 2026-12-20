@@ -837,7 +837,7 @@ test('new-year review shows actual changes, survives reload, and dismisses persi
   assert.equal(advanceYear(child,{mortalityRandom:()=>1,growthRandom:()=>0}).ok,true);
   child.focus={...defaultFocus(child.age),work:2,social:1,family:2,self:2};
   ui=await mount(child);
-  assert.match(ui.query('.year-decisions').textContent,/School4\/4Friends1\/4Family1\/4Yourself1\/4Sports0\/2Extracurriculars0\/2Unused2 points/);
+  assert.match(ui.query('.year-decisions').textContent,/School4\/4Friends1\/4Family1\/4Yourself1\/4Sports0\/2Extracurriculars0\/2Unused3 points/);
   assert.doesNotMatch(ui.query('.year-decisions').textContent,/Cry level/);
   assert.deepEqual(ui.saved(),child,'reading past decisions must preserve current controls');
   const historicalCry=ageTo(createGame({seed:123}),3);
@@ -1188,7 +1188,7 @@ test('study headaches show a reduced budget for one full turn and preserve recor
   initial.age=8; initial.conditions=[]; initial.effects=[]; // both years stay before the end-of-elementary honors choice
   clampFixtureAffinitiesToBase(initial);
   initial.school=createSchoolRecord(initial);
-  initial.focus={work:4,social:1,family:2,self:2,sports:0,extracurricular:0};
+  initial.focus={work:4,social:2,family:2,self:2,sports:0,extracurricular:0};
   const steady={mortalityRandom:()=>1,growthRandom:()=>0,parentCareerRandom:()=>1};
   let affected;
   for(let rng=1;rng<=500;rng++) {
@@ -1201,12 +1201,12 @@ test('study headaches show a reduced budget for one full turn and preserve recor
   }
   assert.ok(affected,'a seeded completed study year produces the real headache event');
   assert.equal(affected.effects[0].focusPoints,-1);
-  assert.equal(affected.yearSummary.decisions.focusBudget,9,'the event does not rewrite the budget of the year just completed');
+  assert.equal(affected.yearSummary.decisions.focusBudget,10,'the event does not rewrite the budget of the year just completed');
   assert.equal(validateSave(affected),true);
   let ui=await mount(affected);
   const before=ui.saved(),writes=ui.writes();
   assert.match(ui.query('.effect-card.negative').textContent,/Headaches interrupt your studies.*-1 focus point this year/);
-  assert.equal(ui.query('.focus-panel .panel-heading .tag').textContent,'8 / 8 POINTS');
+  assert.equal(ui.query('.focus-panel .panel-heading .tag').textContent,'9 / 9 POINTS');
   assert.ok(ui.all('.focus-row [data-delta="1"]').every(button=>button.disabled));
   assert.match(ui.query('.journal-list').textContent,/-1 focus point this year/);
   assert.match(ui.query('.year-review-events').textContent,/Headaches interrupt your studies.*-1 focus point this year/);
@@ -1224,7 +1224,7 @@ test('study headaches show a reduced budget for one full turn and preserve recor
   ui.click('.help-popup [data-action="close"]');
   ui=await mount(planned);
   assert.deepEqual(ui.saved(),planned);
-  assert.equal(ui.query('.focus-panel .panel-heading .tag').textContent,'8 / 8 POINTS');
+  assert.equal(ui.query('.focus-panel .panel-heading .tag').textContent,'9 / 9 POINTS');
   let expiryInput,expired;
   for(let rng=1;rng<=500;rng++) {
     const input={...structuredClone(planned),rng:Math.imul(rng,2654435761)>>>0},candidate=structuredClone(input);
@@ -1232,18 +1232,18 @@ test('study headaches show a reduced budget for one full turn and preserve recor
     if(!candidate.lastYearEvents.length && !candidate.effects.length) { expiryInput=input; expired=candidate; break; }
   }
   assert.ok(expired,'an event-free next routine isolates the recovery');
-  assert.equal(expired.yearSummary.decisions.focusBudget,8);
+  assert.equal(expired.yearSummary.decisions.focusBudget,9);
   assert.equal(expired.yearSummary.decisions.focusPointModifier,-1);
   // Record 047: the returned point is placed for the new year.
   assert.deepEqual(expired.focus,expectedSpareFocus(expired,expiryInput.focus),'the returned point is placed by the spare-point rule');
-  assert.equal(focusBudget(expired),9);
+  assert.equal(focusBudget(expired),10);
   ui=await mount(expired);
-  assert.equal(ui.query('.focus-panel .panel-heading .tag').textContent,'9 / 9 POINTS');
+  assert.equal(ui.query('.focus-panel .panel-heading .tag').textContent,'10 / 10 POINTS');
   assert.equal(ui.all('.active-effects').length,0);
   assert.match(ui.query('.journal-list').textContent,/-1 focus point this year/,'the recorded past outcome remains visible after expiry');
   assert.deepEqual(ui.saved(),expired,'reading the expired effect history never restores old allocations or edits recorded budgets');
   ui.click('.focus-row[data-focus-key="self"] [data-delta="-1"]');
-  assert.equal(ui.query('.focus-panel .panel-heading .tag').textContent,'8 / 9 POINTS','a placed point can still be lowered to rest');
+  assert.equal(ui.query('.focus-panel .panel-heading .tag').textContent,'9 / 10 POINTS','a placed point can still be lowered to rest');
 });
 
 test('every displayed option applies its own lasting consequences without advancing time', async () => {
@@ -2388,7 +2388,7 @@ describe('Lifelines DOM integration', { concurrency: false }, () => {
     ui.click('.menu-list [data-action="help"]');
     assert.equal(ui.all('[role="dialog"]').length, 1);
     assert.deepEqual(ui.all('.help-item h4').map(heading=>heading.textContent), ['Babies','Each year','School','Stats','Events','Work','Family']);
-    assert.match(ui.query('.help-grid').textContent,/Share 10 points as a toddler, 9 as a school student and 8 as an adult\..*both use 0–2 points, starting at 1/);
+    assert.match(ui.query('.help-grid').textContent,/Share 10 points as a toddler, 10 as a school student and 8 as an adult\..*both use 0–2 points, starting at 1/);
     assert.equal(ui.document.body.style.overflow, 'hidden');
     ui.click('.modal [data-action="close"]');
     assert.equal(ui.all('[role="dialog"]').length, 0);
@@ -3332,7 +3332,7 @@ test('expected GPA updates with study and effective Intelligence while preservin
     [17,8,0,['F','C-','B-','A-','A+']],
   ]) {
     const fixture=ageTo(createGame({seed:121}),age);
-    fixture.conditions=[]; fixture.effects=[]; fixture.focus={...defaultFocus(fixture),work:0,social:fixture.age<18?1:2}; // room for four study points in the 9-point school budget
+    fixture.conditions=[]; fixture.effects=[]; fixture.focus={...defaultFocus(fixture),work:0}; // room for four study points
     fixture.stats.intelligence=intelligence;
     if(bonus) fixture.effects=[{id:'saved-learning',name:'Saved learning boost',description:'Saved effect',years:1,modifiers:{intelligence:bonus},kind:'positive'}];
     assert.equal(validateSave(fixture),true);
@@ -3677,7 +3677,7 @@ test('school starts with N/A through planning and reload, then shows only the fi
 
 test('annual enrollment offers unlock zero-to-two controls, apply lifestyle gates, and persist selections', async () => {
   const fixture=ageTo(createGame({seed:121}),10);
-  fixture.conditions=[]; fixture.effects=[]; fixture.focus={...defaultFocus(fixture),family:1}; fixture.lifestyle=6; // room for two sport points in the 9-point budget
+  fixture.conditions=[]; fixture.effects=[]; fixture.focus=defaultFocus(fixture); fixture.lifestyle=6; // two sport points fit the 10-point budget
   fixture.school.offers.sports=['basketball','soccer','lacrosse'];
   fixture.school.offers.extracurricular=['chess','piano','modeling'];
   let ui=await mount(fixture);
@@ -3842,7 +3842,7 @@ test('school report cards render saved grades and activity success with their re
   fixture.conditions=[]; fixture.effects=[];
   fixture.school.sports={id:'basketball',success:6.25};
   fixture.school.extracurricular={id:'chess',success:4.2};
-  fixture.focus={...defaultFocus(fixture),family:1}; // two enrolled activities fit the 9-point budget
+  fixture.focus=defaultFocus(fixture); // two enrolled activities fit the 10-point budget
   assert.equal(advanceYear(fixture,{mortalityRandom:()=>1,growthRandom:()=>0,parentCareerRandom:()=>1}).ok,true);
   const report=structuredClone(fixture.yearSummary.school);
   fixture.focus.work=0;
@@ -3862,7 +3862,7 @@ test('school menus preserve yearly Lifestyle-based offers while keeping the curr
   fixture.conditions=[]; fixture.effects=[];
   fixture.school.sports={id:'basketball',success:6.25};
   fixture.school.extracurricular={id:'chess',success:4.2};
-  fixture.focus={...defaultFocus(fixture),family:1}; // two enrolled activities fit the 9-point budget
+  fixture.focus=defaultFocus(fixture); // two enrolled activities fit the 10-point budget
   let ui=await mount(fixture);
   for(let year=0;year<2;year++) {
     const previous=ui.saved();
@@ -4421,30 +4421,30 @@ test('lifelong condition caps and extra focus points are enforced together and s
   fixture.school=createSchoolRecord(fixture);
   fixture.school.sports={id:'basketball',success:5};
   fixture.school.extracurricular={id:'chess',success:5};
-  fixture.focus={...defaultFocus(fixture),work:2,social:1,family:1,self:2};
+  fixture.focus={...defaultFocus(fixture),work:2,social:1,family:2,self:2};
   fixture.effects=[];
   assert.equal(validateSave(fixture),true);
   let ui=await mount(fixture);
   const social='.focus-row[data-focus-key="social"]';
-  assert.match(ui.query('.focus-panel .tag').textContent,/8 \/ 10 POINTS/);
+  assert.match(ui.query('.focus-panel .tag').textContent,/9 \/ 11 POINTS/);
   assert.match(ui.query(`${social} .focus-limit`).textContent,/Max 1.*Autism.*lifelong/);
   assert.doesNotMatch(ui.query(`${social} .focus-limit`).textContent,/null|years left/);
   assert.equal(ui.query(`${social} [data-delta="1"]`).disabled,true);
   assert.equal(ui.query(`${social} .stepper`).getAttribute('aria-describedby'),'focus-limit-social');
   assert.equal(ui.all(`${social} .focus-scale .limited`).length,3);
   ui.click('[data-topic="focus"]');
-  assert.match(ui.query('.help-popup').textContent,/Share 10 points.*Sports and Extracurriculars.*0?2/);
+  assert.match(ui.query('.help-popup').textContent,/Share 11 points.*Sports and Extracurriculars.*0?2/);
   ui.click('.help-popup [data-action="close"]');
   ui.click('.focus-row[data-focus-key="work"] [data-delta="1"]');
   ui.click('.focus-row[data-focus-key="work"] [data-delta="1"]');
   assert.equal(ui.saved().focus.work,4);
-  assert.match(ui.query('.focus-panel .tag').textContent,/10 \/ 10 POINTS/);
+  assert.match(ui.query('.focus-panel .tag').textContent,/11 \/ 11 POINTS/);
   assert.ok(ui.all('.focus-row [data-delta="1"]').every(button=>button.disabled));
   const saved=ui.saved();
   ui=await mount(saved);
   assert.deepEqual(ui.saved(),saved);
   assert.match(ui.query(`${social} .focus-limit`).textContent,/lifelong/);
-  assert.match(ui.query('.focus-panel .tag').textContent,/10 \/ 10 POINTS/);
+  assert.match(ui.query('.focus-panel .tag').textContent,/11 \/ 11 POINTS/);
 
   const toddler=createGame({seed:89102});
   toddler.age=3;toddler.conditions=['high_energy'];toddler.focus=defaultFocus(3);toddler.effects=[];

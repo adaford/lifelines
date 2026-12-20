@@ -61,7 +61,6 @@ test('school inactivity uses category losses while positive points retain each e
     const state = pupil();
     if (id) join(state, kind, id);
     state.focus[kind] = points;
-    if (points === 2) state.focus.family = 1; // Family changes no player rating; it frees a point of the nine
     const expected = points === 0 ? losses[kind] : schoolActivity(kind, id).training;
     const units = points === 0 ? -1 : points;
     const before = copy(state), raw = standardFocusPractice(state), without = standardFocusPractice(state, null, kind);
@@ -149,9 +148,9 @@ test('new school records contain a saved Lifestyle-dependent offer roll for each
   assert.deepEqual(migrateSave(copy(infant)), infant, 'records without school need no shortlist migration');
 });
 
-test('joining requires an offered affordable activity and unlocks one of two focus points within the nine-point budget', () => {
+test('joining requires an offered affordable activity and unlocks one of two focus points within the ten-point budget', () => {
   const state = pupil();
-  assert.equal(focusBudget(state), 9);
+  assert.equal(focusBudget(state), 10);
   assert.equal(state.focus.sports, 0);
   assert.equal(state.focus.extracurricular, 0);
   assert.equal(focusLimits(state).sports, 0);
@@ -170,15 +169,16 @@ test('joining requires an offered affordable activity and unlocks one of two foc
   assert.equal(state.focus.sports, 1);
   assert.equal(focusLimits(state).sports, 2);
   offered(state, 'extracurricular', 'chess');
+  assert.equal(setFocus(state, 'sports', 2).ok, true, 'ten points cover the defaults and a fully played sport');
   const full = copy(state);
-  // Record 047: with all nine points in use, joining takes a point from the largest other focus (ties: Yourself first).
+  // Record 047: with all ten points in use, joining takes a point from the largest other focus (ties: Yourself first).
   assert.equal(enrollSchoolActivity(state, 'extracurricular', 'chess').ok, true, 'a full budget no longer blocks joining');
   assert.deepEqual(state.focus, { ...full.focus, self: full.focus.self - 1, extracurricular: 1 });
   assert.equal(state.rng, full.rng);
-  assert.equal(Object.values(state.focus).reduce((sum, value) => sum + value, 0), 9);
-  assert.equal(setFocus(state, 'sports', 2).ok, false, 'raising an activity still uses the shared budget');
+  assert.equal(Object.values(state.focus).reduce((sum, value) => sum + value, 0), 10);
+  assert.equal(setFocus(state, 'extracurricular', 2).ok, false, 'raising an activity still uses the shared budget');
   assert.equal(setFocus(state, 'family', 1).ok, true);
-  assert.equal(setFocus(state, 'sports', 2).ok, true);
+  assert.equal(setFocus(state, 'extracurricular', 2).ok, true);
   assert.equal(setFocus(state, 'sports', 3).ok, false);
   assert.equal(validateSave(state), true);
 });
@@ -573,7 +573,7 @@ test('version eighteen migration preserves existing progress, history and pendin
   large.focus = { work: 4, social: 4, family: 4, self: 0, sports: 0, extracurricular: 0 };
   const normalized = migrateSave(large);
   assert.ok(normalized);
-  assert.equal(Object.values(normalized.focus).reduce((sum, value) => sum + value, 0), 9, 'migration fits the current nine-point school budget');
+  assert.equal(Object.values(normalized.focus).reduce((sum, value) => sum + value, 0), 10, 'migration fits the current ten-point school budget');
   assert.deepEqual(normalized.stats, large.stats);
   assert.equal(normalized.rng, large.rng);
 });

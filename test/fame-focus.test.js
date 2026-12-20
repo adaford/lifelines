@@ -28,7 +28,7 @@ test('only the matching famous activity gains a third point and follows its owne
   assert.equal(focusMaxFor(state, 'extracurricular'), 3);
   assert.equal(focusMaxFor(state, 'sports'), 2);
   assert.equal(focusMaxFor(state, 'self'), 4);
-  assert.equal(focusBudget(state), 9);
+  assert.equal(focusBudget(state), 10);
   assert.deepEqual(focusKeysForAge(state), [...coreKeys, 'sports', 'extracurricular']);
   state.age = 18;
   assert.deepEqual(focusKeysForAge(state), [...coreKeys, 'extracurricular']);

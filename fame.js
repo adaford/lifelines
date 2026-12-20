@@ -1,6 +1,6 @@
 // Fictional fame progression. These pure rules never roll randomness or mutate a life.
 // Keep this module independent of enrollment, development and focus catalogs.
-import { activityProspect, prospectChanceFactor, prospectPayFactor } from './activity-prospects.js?v=every-perk-reviewed';
+import { activityProspect, prospectChanceFactor, prospectPayFactor } from './activity-prospects.js?v=ten-school-points';
 
 const KINDS = ['sports', 'extracurricular', 'personal'];
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));

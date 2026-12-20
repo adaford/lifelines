@@ -42,7 +42,7 @@ function quietMean(state) {
   assert.fail('Could not isolate a mean school year without random events');
 }
 
-test('unjoined activities incur their fixed penalties and the nine-point budget fits one activity beside the defaults', () => {
+test('unjoined activities incur their fixed penalties and the ten-point budget fits both activities beside the defaults', () => {
   const state = student();
   assert.deepEqual(state.focus, { work: 2, social: 2, family: 2, self: 2, sports: 0, extracurricular: 0 });
   for (const area of ['sports', 'extracurricular']) {
@@ -59,21 +59,19 @@ test('unjoined activities incur their fixed penalties and the nine-point budget 
   }
   join(state, 'sports', 'basketball');
   assert.deepEqual(state.focus, { work: 2, social: 2, family: 2, self: 2, sports: 1, extracurricular: 0 });
-  assert.equal(focusBudget(state), 9);
+  assert.equal(focusBudget(state), 10);
   state.school.offers.extracurricular = ['chess', ...state.school.offers.extracurricular.filter(id => id !== 'chess')].slice(0, 3);
-  // Record 047: a second activity no longer needs a point freed first; it takes one from the largest other focus.
-  const automatic = structuredClone(state);
-  assert.equal(enrollSchoolActivity(automatic, 'extracurricular', 'chess').ok, true, 'a second activity joins without freeing a point');
-  assert.deepEqual(automatic.focus, { work: 2, social: 2, family: 2, self: 1, sports: 1, extracurricular: 1 });
-  assert.equal(automatic.rng, state.rng);
-  // Freeing a point yourself still decides where it comes from.
-  assert.equal(setFocus(state, 'social', 1).ok, true);
+  // Record 050: both activities fit beside the neutral defaults, so joining the second takes nothing.
+  const rng = state.rng;
   join(state, 'extracurricular', 'chess');
-  assert.deepEqual(state.focus, { work: 2, social: 1, family: 2, self: 2, sports: 1, extracurricular: 1 });
-  assert.equal(Object.values(state.focus).reduce((sum, value) => sum + value), 9);
-  assert.deepEqual(affected(focusChoiceEffects(state)), ['intelligence', 'social', 'strength']);
-  for (const area of ['work', 'family', 'self']) assert.deepEqual(schoolChoiceImpacts(state, area), []);
-  assert.deepEqual(schoolChoiceImpacts(state, 'social').map(entry => [entry.stat, Math.sign(entry.change)]), [['social', -1]], 'Friends changes only Social');
+  assert.deepEqual(state.focus, { work: 2, social: 2, family: 2, self: 2, sports: 1, extracurricular: 1 });
+  assert.equal(state.rng, rng);
+  assert.equal(Object.values(state.focus).reduce((sum, value) => sum + value), 10);
+  assert.deepEqual(affected(focusChoiceEffects(state)), ['intelligence', 'strength']);
+  for (const area of ['work', 'social', 'family', 'self']) assert.deepEqual(schoolChoiceImpacts(state, area), []);
+  const distant = structuredClone(state);
+  assert.equal(setFocus(distant, 'social', 1).ok, true);
+  assert.deepEqual(schoolChoiceImpacts(distant, 'social').map(entry => [entry.stat, Math.sign(entry.change)]), [['social', -1]], 'Friends changes only Social');
   for (const area of ['sports', 'extracurricular']) assert.ok(schoolChoiceImpacts(state, area).every(entry => entry.level === 1 && entry.change > 0));
   assert.equal(setFocus(state, 'sports', 2).ok, false, 'the full default schedule needs a point freed first');
   assert.equal(setFocus(state, 'work', 1).ok, true);
@@ -247,7 +245,6 @@ test('enrolled training forecasts match completed mean years and preserve activi
   for (const [kind, id] of [['sports', 'basketball'], ['extracurricular', 'chess'], ['extracurricular', 'violin'], ['extracurricular', 'modeling']]) for (const points of [0, 1, 2]) {
     const state = join(student(), kind, id);
     state.focus[kind] = points;
-    if (points === 2) state.focus.family = 1; // the 9-point budget needs a point freed
     const before = copy(state);
     const forecast = annualForecast(state);
     assert.deepEqual(state, before, 'forecast preserves enrollment, success, offers, and RNG');
