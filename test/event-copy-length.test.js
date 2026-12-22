@@ -6,6 +6,7 @@ import { copyMetrics, narrativeEntries, withoutNarrative, auditEventCopy, loadCa
 import { legacyLifeEventCopies } from '../life-event-copy-history.js';
 import { pendingEventChoices } from '../engine.js';
 import { SCHOOL_BALANCE } from '../balance.js';
+import { HONORS_REWARDS, honorsReward } from '../school.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const events = await loadCatalog(root);
@@ -14,7 +15,7 @@ const hasBaseline = existsSync(new URL('events.js', baselineUrl));
 
 test('every event, choice and age-specific narrative uses at most two concise sentences', t => {
   const before = structuredClone(events), report = auditEventCopy(events);
-  assert.equal(report.counts.definitions, 1170);
+  assert.equal(report.counts.definitions, 1244, 'including the 57 personal and 17 family big moments of record 052');
   assert.equal(new Set(events.map(event => event.id)).size, events.length);
   assert.equal(report.counts.decisions, 81);
   assert.ok(report.counts.stageVariants > 3000, 'the limit applies to all authored age variants, not just the default description');
@@ -26,6 +27,15 @@ test('every event, choice and age-specific narrative uses at most two concise se
   for (const event of scheduled) for (const options of [stats.slice(0, 3), stats.slice(2)]) for (const choice of pendingEventChoices(event, { options })) {
     const metrics = copyMetrics(choice.description);
     assert.ok(choice.label && metrics.sentences >= 1 && metrics.sentences <= 2 && metrics.words <= 50, `${event.id}/${choice.id}: concrete honors copy`);
+  }
+  // Record 052: every honors reward tells one short concrete treat.
+  const rewards = HONORS_REWARDS.map(reward => ({ id: reward.id, amount: .8 }));
+  for (const event of scheduled) for (let start = 0; start < rewards.length; start += 3) {
+    const options = rewards.slice(start, start + 3);
+    for (const [index, choice] of pendingEventChoices(event, { options }).entries()) {
+      const metrics = copyMetrics(choice.description);
+      assert.ok(choice.label === honorsReward(options[index].id).label && metrics.sentences === 1 && metrics.words <= 25, `${event.id}/${options[index].id}: ${choice.description}`);
+    }
   }
   t.diagnostic(JSON.stringify(report.counts));
 });

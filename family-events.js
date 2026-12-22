@@ -1,8 +1,8 @@
-import { legacyFocusValue } from './focus-rules.js?v=cumulative-gpa';
-import { gradeScore } from './school.js?v=cumulative-gpa';
-import { boostStatRates, statEventFactor } from './event-rates.js?v=cumulative-gpa';
-import { EVENT_BALANCE } from './balance.js?v=cumulative-gpa';
-import { LIFE_FAMILY_EVENTS } from './life-events.js?v=cumulative-gpa';
+import { legacyFocusValue } from './focus-rules.js?v=big-moments';
+import { gradeScore } from './school.js?v=big-moments';
+import { boostStatRates, statEventFactor } from './event-rates.js?v=big-moments';
+import { EVENT_BALANCE } from './balance.js?v=big-moments';
+import { LIFE_FAMILY_EVENTS } from './life-events.js?v=big-moments';
 // Fictional household events. Subject changes affect the named person; player
 // changes affect you. Relationship changes affect your bond with that person.
 // Individual rolls join the ordinary event pool and share its five-event cap.
@@ -237,6 +237,34 @@ export const FAMILY_EVENTS = [
     { id: 'household_sibling_room_fights', name: 'Fights over a shared room', description: 'You and {name} fight constantly over your shared room, and you sleep badly.', maxAge: 17, maxPlayerAge: 17, kind: 'negative', relationshipFactor: 'low', playerChanges: { health: -.1 } },
     { id: 'household_sibling_concert', name: 'Concert tickets', description: 'Your family buys you and {name} tickets to a big concert.', minAge: 8, minPlayerAge: 8, maxPlayerAge: 17, statFactors: [high('lifestyle')], relationship: .15 },
     { id: 'household_sibling_cramped_room', name: 'A cramped shared room', description: 'With money tight, you and {name} share a cramped room.', maxAge: 17, maxPlayerAge: 17, kind: 'negative', statFactors: [low('lifestyle')], relationship: -.15 },
+  ]),
+  // Record 052: less common big moments with the people closest to you.
+  // Moderate events move a relationship or rating by about 0.5-0.9; major ones
+  // by 1 or more, and they keep their own odds instead of filling a pool.
+  ...group('parent', { category: 'Big family moments', minAge: 18, maxAge: 120, maxPlayerAge: 17, baseChance: .004, severity: 'moderate', fixedOdds: true }, [
+    { id: 'household_parent_blowup', name: 'A screaming fight', description: 'You and {name} scream at each other over your curfew, then barely speak for weeks.', minPlayerAge: 12, kind: 'negative', severity: 'major', statFactors: [low('stability')], relationship: -1.5 },
+    { id: 'household_parent_road_trip', name: 'A road trip, just you two', description: '{name} takes you on a two-week road trip, just the two of you.', minPlayerAge: 8, kind: 'positive', severity: 'major', statFactors: [high('lifestyle')], relationship: 1.25 },
+    { id: 'household_parent_read_diary', name: 'A read diary', description: '{name} reads your diary and confronts you about what’s in it.', minPlayerAge: 10, kind: 'negative', severity: 'major', relationship: -1 },
+    { id: 'household_parent_intensive_care', name: 'A parent in intensive care', description: '{name} collapses and spends a week in intensive care, and you fear the worst.', minPlayerAge: 6, kind: 'negative', statFactors: [low('health')], playerChanges: { stability: -.75 } },
+    { id: 'household_parent_teaches_trade', name: 'A summer learning their trade', description: '{name} spends the summer teaching you their trade, side by side every day.', minPlayerAge: 12, kind: 'positive', statFactors: [high('intelligence')], playerChanges: { intelligence: .6 }, relationship: .5 },
+    { id: 'household_parent_surprise_party', name: 'A surprise party', description: '{name} throws you a surprise party and invites your whole class.', minPlayerAge: 6, kind: 'positive', relationship: .8 },
+    { id: 'household_parent_coaches_team', name: 'A parent coaches your team', description: '{name} volunteers to coach your team and drives you to every game.', minPlayerAge: 7, maxPlayerAge: 15, kind: 'positive', statFactors: [high('strength')], playerChanges: { strength: .5 }, relationship: .5 },
+  ]),
+  ...group('partner', { category: 'Big family moments', minAge: 18, maxAge: 84, minPlayerAge: 18, baseChance: .004, severity: 'major', fixedOdds: true }, [
+    { id: 'household_partner_blowup', name: 'A fight about the future', description: 'You and {name} fight about where to live, and it nearly ends things.', kind: 'negative', statFactors: [low('stability')], relationship: -1.5 },
+    { id: 'household_partner_surprise_trip', name: 'A surprise trip', description: '{name} surprises you with a week in Paris for your anniversary.', kind: 'positive', conditions: ['togetherYear'], statFactors: [high('lifestyle')], relationship: 1.25 },
+    { id: 'household_partner_old_messages', name: 'Old messages', description: '{name} finds old messages from your ex and doesn’t believe they mean nothing.', kind: 'negative', relationship: -1 },
+    { id: 'household_partner_nursed', name: 'Nursed through an illness', description: 'When you’re bedridden for weeks, {name} takes care of everything.', kind: 'positive', statFactors: [high('stability')], relationship: 1 },
+  ]),
+  ...group('child', { category: 'Big family moments', minAge: 0, maxAge: 84, minPlayerAge: 18, baseChance: .004, severity: 'moderate', fixedOdds: true }, [
+    { id: 'household_child_door_slam', name: 'A screaming match', description: '{name} screams that they hate you and slams their door, then won’t speak to you for a week.', minAge: 12, maxAge: 19, kind: 'negative', severity: 'major', statFactors: [low('stability')], relationship: -1.25 },
+    { id: 'household_child_graduation_speech', name: 'Thanked in a speech', description: '{name} thanks you by name in their graduation speech, and the hall applauds.', minAge: 17, maxAge: 23, kind: 'positive', severity: 'major', statFactors: [high('intelligence')], relationship: 1 },
+    { id: 'household_child_shoplifting', name: 'A call from the police', description: '{name} is caught shoplifting, and you have to collect them from the police station.', minAge: 13, maxAge: 19, kind: 'negative', statFactors: [low('stability')], relationship: -.8 },
+    { id: 'household_child_first_paycheck', name: 'A first paycheck gift', description: '{name} spends their first paycheck on a gift for you.', minAge: 16, maxAge: 25, kind: 'positive', relationship: .8 },
+  ]),
+  ...group('sibling', { category: 'Big family moments', minAge: 16, maxAge: 120, minPlayerAge: 16, baseChance: .004, severity: 'major', fixedOdds: true }, [
+    { id: 'household_sibling_feud', name: 'A bitter falling-out', description: 'You and {name} fall out over a borrowed car and stop speaking for months.', kind: 'negative', statFactors: [low('stability')], relationship: -1.25 },
+    { id: 'household_sibling_night_drive', name: 'A drive through the night', description: 'When you’re stranded far from home, {name} drives all night to get you.', minAge: 18, kind: 'positive', statFactors: [high('stability')], relationship: 1 },
   ]),
 ];
 

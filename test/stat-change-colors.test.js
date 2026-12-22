@@ -30,11 +30,11 @@ test('parent yearly changes use red, green and neutral text based on displayed e
   const ui = await mount(fixture);
   const parent = ui.query('.forecast-parents p');
   assert.match(parent.textContent, /Health.*Mental stability.*Relationship/, 'the review shows each parent’s Health first');
+  assert.doesNotMatch(parent.textContent, /Lifestyle/, 'the saved Lifestyle recap is not shown; the player’s own Lifestyle covers it (record 052)');
   assert.deepEqual([...parent.querySelectorAll('.stat-change')].map(node => [node.className, node.textContent]), [
     ['stat-change unchanged', '6.0 → 6.0'],
     ['stat-change gain', '5.0 → 5.3'],
     ['stat-change loss', '7.0 → 6.8'],
-    ['stat-change unchanged', '6.2 → 6.2'],
   ]);
   assert.deepEqual(ui.saved(), fixture);
 });

@@ -86,8 +86,15 @@ export const SCHOOL_BALANCE = {
     { id: 'high', name: 'High school', from: 14, to: 17 }, // the only GPA colleges see
   ],
   // End of elementary and middle school.
-  honorsGpa: 87, // B+ or better: pick one of honorsOptions random stats
-  honorsReward: .75,
+  honorsGpa: 87, // B+ or better: pick one of honorsOptions rewards
+  honorsReward: .75, // the fixed size of honors offered before record 052; those saved offers keep it
+  // Record 052: the reward grows with the stage GPA, from honorsRewardAtThreshold
+  // at B+ (87) by honorsRewardPerPoint per GPA point: A- .65, A .8, A+ 1.0,
+  // 100 1.15. Each offered reward varies by up to honorsRewardSpread either way.
+  // A reward that raises two ratings gives each half.
+  honorsRewardAtThreshold: .5,
+  honorsRewardPerPoint: .05,
+  honorsRewardSpread: .1,
   honorsOptions: 3,
   honorsStats: ['strength', 'attractiveness', 'social', 'creativity', 'health'],
   warningGpa: 73, // below a C: parents yell and one random stat falls

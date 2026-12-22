@@ -1,7 +1,7 @@
-import { heightReference } from './growth.js?v=cumulative-gpa';
-import { fameActivityMatches } from './fame.js?v=cumulative-gpa';
-import { SCHOOL_BALANCE } from './balance.js?v=cumulative-gpa';
-import { activityProspect } from './activity-prospects.js?v=cumulative-gpa';
+import { heightReference } from './growth.js?v=big-moments';
+import { fameActivityMatches } from './fame.js?v=big-moments';
+import { SCHOOL_BALANCE } from './balance.js?v=big-moments';
+import { activityProspect } from './activity-prospects.js?v=big-moments';
 
 // Fictional school activities and success rules, independent of save mutation
 // and the gameplay RNG. The engine supplies effective ratings and any draw.
@@ -220,18 +220,90 @@ export function stageGpa(school, stageId) {
   if (school.stages?.[stageId]) return school.stages[stageId].gpa;
   return school.reportedAge !== null && !school.stages && schoolStage(school.reportedAge - 1)?.id === stageId ? school.gpa : null;
 }
+// Pure read: the yearly grades recorded for a stage, keyed by the age each
+// school year started at (record 052). Years graded before the yearly record
+// existed are absent; a save from before stage records shows its latest report
+// when it belongs to that stage.
+export function stageGrades(school, stageId) {
+  if (!school) return {};
+  if (school.stages) return { ...school.stages[stageId]?.grades };
+  const age = school.reportedAge === null ? null : school.reportedAge - 1;
+  return age !== null && schoolStage(age)?.id === stageId ? { [age]: school.gpa } : {};
+}
+// The US grade a school year is named after: the year that starts at 5 is
+// kindergarten, at 6 first grade, and at 17 twelfth grade.
+export function schoolYearName(age) {
+  const grade = age - 5;
+  if (grade === 0) return 'Kindergarten';
+  const suffix = grade % 10 === 1 && grade !== 11 ? 'st' : grade % 10 === 2 && grade !== 12 ? 'nd' : grade % 10 === 3 && grade !== 13 ? 'rd' : 'th';
+  return `${grade}${suffix} grade`;
+}
 // Add one completed year's grade to its stage. Old saves seed the stage with
-// their latest report when it belongs to the same stage.
+// their latest report when it belongs to the same stage. Each year's own grade
+// is kept under the age it was earned at (record 052).
 export function recordStageGrade(school, age, gpa) {
   const stage = schoolStage(age);
   if (!stage) return null;
   const legacy = !school.stages && school.reportedAge !== null && schoolStage(school.reportedAge - 1)?.id === stage.id;
   school.stages ??= {};
-  const entry = school.stages[stage.id] ??= legacy ? { gpa: school.gpa, years: 1 } : { gpa, years: 0 };
+  const entry = school.stages[stage.id] ??= legacy ? { gpa: school.gpa, years: 1, grades: { [school.reportedAge - 1]: school.gpa } } : { gpa, years: 0 };
   entry.gpa = round((entry.gpa * entry.years + gpa) / (entry.years + 1), 2);
   entry.years += 1;
+  (entry.grades ??= {})[age] = gpa;
   return { stage: stage.id, stageGpa: entry.gpa };
 }
+
+// Record 052: rewards for finishing elementary or middle school with honors.
+// Each of the five reward ratings has five rewards of its own, and five more
+// rewards raise two ratings at half the amount each. IDs are saved in pending
+// choices, so they are permanent.
+const reward = (id, stats, label, description) => Object.freeze({ id, stats: Object.freeze(stats), label, description });
+export const HONORS_REWARDS = Object.freeze([
+  reward('sports_camp', ['strength'], 'Summer sports camp', 'A sports camp leaves you stronger.'),
+  reward('climbing_pass', ['strength'], 'A climbing gym pass', 'A year of climbing builds your grip and arms.'),
+  reward('new_bike', ['strength'], 'A new bike', 'You ride it everywhere, all summer long.'),
+  reward('martial_arts', ['strength'], 'Martial arts lessons', 'Weekly classes make you stronger and quicker.'),
+  reward('rowing_course', ['strength'], 'A rowing course', 'Early mornings on the river build your back and shoulders.'),
+  reward('new_wardrobe', ['attractiveness'], 'A new wardrobe', 'New clothes and a haircut suit you.'),
+  reward('salon_makeover', ['attractiveness'], 'A salon makeover', 'A stylist finds the cut that suits you best.'),
+  reward('skincare_kit', ['attractiveness'], 'A skincare kit', 'A simple daily routine leaves your skin clearer.'),
+  reward('photo_shoot', ['attractiveness'], 'A portrait photo shoot', 'A photographer shows you how to stand and smile.'),
+  reward('personal_shopper', ['attractiveness'], 'A day with a personal shopper', 'A personal shopper helps you find your own style.'),
+  reward('big_party', ['social'], 'A big party', 'A celebration with friends brings you closer.'),
+  reward('sleepover', ['social'], 'A sleepover weekend', 'Your friends stay over, and you talk until dawn.'),
+  reward('theme_park', ['social'], 'A theme park day', 'You take three friends to a theme park for the day.'),
+  reward('first_phone', ['social'], 'Your first phone', 'Group chats keep you in on every plan.'),
+  reward('sleepaway_camp', ['social'], 'Sleepaway camp', 'A month at camp brings friends from all over.'),
+  reward('art_music_kit', ['creativity'], 'An art and music kit', 'Hours of making things follow.'),
+  reward('guitar', ['creativity'], 'A secondhand guitar', 'You teach yourself songs from online videos.'),
+  reward('camera', ['creativity'], 'A camera', 'You spend the summer photographing your town.'),
+  reward('pottery_class', ['creativity'], 'A pottery class', 'You learn to throw bowls on the wheel.'),
+  reward('writing_workshop', ['creativity'], 'A writing workshop', 'A real author helps you finish your first story.'),
+  reward('hiking_trip', ['health'], 'A family hiking trip', 'Long hikes leave you fitter.'),
+  reward('cooking_class', ['health'], 'A cooking class', 'You learn to cook healthy meals for the family.'),
+  reward('puppy', ['health'], 'A puppy', 'Daily walks with your new dog keep you active.'),
+  reward('vegetable_garden', ['health'], 'A vegetable garden', 'You grow and eat your own vegetables.'),
+  reward('trampoline', ['health'], 'A trampoline', 'You bounce in the yard every day after school.'),
+  reward('ski_trip', ['strength', 'health'], 'A ski trip', 'A week on the slopes leaves you fitter and stronger.'),
+  reward('team_camp', ['strength', 'social'], 'A team sports camp', 'You train hard all week and make new teammates.'),
+  reward('theater_camp', ['social', 'creativity'], 'Theater camp', 'You put on a summer show with new friends.'),
+  reward('fashion_course', ['creativity', 'attractiveness'], 'A fashion design course', 'You learn to design and sew your own outfits.'),
+  reward('yoga_classes', ['attractiveness', 'health'], 'Yoga classes', 'Yoga improves your posture and keeps you healthy.'),
+]);
+export const honorsReward = id => HONORS_REWARDS.find(entry => entry.id === id) || null;
+// The reward a stage GPA earns before its small random variation.
+export function honorsRewardSize(gpa) {
+  const { honorsGpa, honorsRewardAtThreshold, honorsRewardPerPoint } = SCHOOL_BALANCE;
+  return round(honorsRewardAtThreshold + honorsRewardPerPoint * Math.max(0, clamp(finite(gpa), 0, 100) - honorsGpa), 2);
+}
+// Every saved reward amount lies within these bounds.
+export const HONORS_REWARD_RANGE = Object.freeze({
+  min: round(SCHOOL_BALANCE.honorsRewardAtThreshold - SCHOOL_BALANCE.honorsRewardSpread, 2),
+  max: round(honorsRewardSize(100) + SCHOOL_BALANCE.honorsRewardSpread, 2),
+});
+// A reward's rating changes: the whole amount to one rating, or half to each of two.
+export const honorsRewardChanges = (entry, amount) =>
+  Object.fromEntries(entry.stats.map(stat => [stat, round(amount / entry.stats.length, 2)]));
 
 export function createSchoolRecord(person) {
   return {

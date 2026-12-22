@@ -1,7 +1,7 @@
-import { conditionFocusPoints } from './birth-conditions.js?v=cumulative-gpa';
-import { fameFocusKey, fameActivityMatches } from './fame.js?v=cumulative-gpa';
-import { currentSchoolEnrollment } from './school.js?v=cumulative-gpa';
-import { FOCUS_BALANCE } from './balance.js?v=cumulative-gpa';
+import { conditionFocusPoints } from './birth-conditions.js?v=big-moments';
+import { fameFocusKey, fameActivityMatches } from './fame.js?v=big-moments';
+import { currentSchoolEnrollment } from './school.js?v=big-moments';
+import { FOCUS_BALANCE } from './balance.js?v=big-moments';
 
 // One shared allocation scale for all playable focus stages.
 export const MAX_FOCUS = 4;

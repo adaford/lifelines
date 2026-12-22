@@ -1,6 +1,6 @@
 // Event odds shared by every catalog. Game odds, not real-world estimates; the
 // knobs live in EVENT_BALANCE (balance.js). All functions are pure.
-import { EVENT_BALANCE as B } from './balance.js?v=cumulative-gpa';
+import { EVENT_BALANCE as B } from './balance.js?v=big-moments';
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const hazard = chance => -Math.log1p(-chance);
@@ -90,12 +90,18 @@ function requiredScale(indices, hazards, target, capacity) {
   return ordered.at(-1)?.limit ?? 1;
 }
 
+// Major events, and the big moments of record 052 (fixedOdds), keep their own
+// odds: they count toward a pool but are never scaled up to fill it, so they
+// stay less common than everyday events.
+export const keepsOwnOdds = event => event?.severity === 'major' || Boolean(event?.fixedOdds);
+
 // Catalog and rates are aligned. Every rating far enough from neutral gets a
-// pool of the live, non-rare, non-major events it causes (low ratings: their
-// low factors, high ratings: their high factors). A thin pool is scaled up so
-// at least one of them happens with statPoolTarget's chance, each member capped
-// at poolEventCap so one event cannot take the whole pool. A shared event takes
-// the strongest required boost, never multiplied boosts. Returns copies.
+// pool of the live, non-rare events it causes (low ratings: their low factors,
+// high ratings: their high factors). A thin pool is scaled up so at least one
+// of them happens with statPoolTarget's chance, each member capped at
+// poolEventCap so one event cannot take the whole pool; only events that do not
+// keep their own odds are scaled. A shared event takes the strongest required
+// boost, never multiplied boosts. Returns copies.
 export function boostStatRates(catalog, rates, values, targetScale = 1) {
   const result = rates.map(rate => ({ ...rate }));
   const hazards = rates.map(rate => Number.isFinite(rate.chance) && rate.chance > 0 && rate.chance < 1 ? hazard(rate.chance) : 0);
@@ -115,9 +121,9 @@ export function boostStatRates(catalog, rates, values, targetScale = 1) {
     const [key, direction] = group.split(':');
     const target = hazard(targetScale * statPoolTarget(values[key], direction));
     if (indices.reduce((sum, index) => sum + hazards[index], 0) >= target) continue;
-    const adjustable = indices.filter(index => catalog[index].severity !== 'major');
+    const adjustable = indices.filter(index => !keepsOwnOdds(catalog[index]));
     if (!adjustable.length) continue;
-    const fixed = indices.filter(index => catalog[index].severity === 'major').reduce((sum, index) => sum + hazards[index], 0);
+    const fixed = indices.filter(index => keepsOwnOdds(catalog[index])).reduce((sum, index) => sum + hazards[index], 0);
     const scale = requiredScale(adjustable, hazards, target - fixed, capacity);
     for (const index of adjustable) scales[index] = Math.max(scales[index], scale);
   }

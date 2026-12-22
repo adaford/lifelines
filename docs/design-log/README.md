@@ -1,6 +1,6 @@
 # Design log
 
-Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 051 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
+Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 052 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
 
 Rules that predate the log are in [`docs/original-spec/`](../original-spec/): [agent-rules.md](../original-spec/agent-rules.md), [game-rules.md](../original-spec/game-rules.md) and [handoff.md](../original-spec/handoff.md).
 
@@ -23,7 +23,7 @@ Each list is newest first. Code paths are the usual places to look, not a comple
 
 Code: `save-schema.js`, `validateSave` and `migrateSave` in `engine.js`.
 
-- Records: 050 (earlier school budgets stay valid in saved year reviews), 042 (old-save compatibility no longer required during development; optional school stage records), 040, 038, 037 (resource ceiling, modifier records), 036 (optional college, sport and housing fields), 035 (optional career fields), 030 (optional fame fields), 022 (optional cause text), 016 and 015 (effect fields), 011 (schema 20: one-time perk affinity conversion), 007 (schema 19: school record), 002 and 001 (schema 17).
+- Records: 052 (optional yearly grades in stage records; honors offers saved as a reward and an amount), 050 (earlier school budgets stay valid in saved year reviews), 042 (old-save compatibility no longer required during development; optional school stage records), 040, 038, 037 (resource ceiling, modifier records), 036 (optional college, sport and housing fields), 035 (optional career fields), 030 (optional fame fields), 022 (optional cause text), 016 and 015 (effect fields), 011 (schema 20: one-time perk affinity conversion), 007 (schema 19: school record), 002 and 001 (schema 17).
 - Almost every record ends with a paragraph on what a loaded save must keep. Read that paragraph in any record you rely on.
 - Original spec: "Code structure and save contract" in handoff.md; the long migration paragraph near the end of "Deliberately simple rules" in game-rules.md.
 
@@ -50,7 +50,8 @@ Code: `focus-rules.js`, `choice-impacts.js`, `development.js`.
 
 Code: `school.js`.
 
-- Records: 051 (main page shows the current school and its cumulative GPA), 050 (both activities fit beside the neutral focuses), 047 (harder grade curve; Performance-only activity cards; career prospect 1–10), 042 (stage GPAs, end-of-stage rewards, first-year offers, training from success stats), 028 (expected activity success), 021 (random invitation sizes), 019 (Lifestyle-based invitations), 014 (expected GPA, inactivity effects), 013 (letter grades for activities), 010 (sport variety), 009 (participation units, height advantages, unrated first year), 007 (grades and enrollment).
+- Records: 052 (honors rewards follow the GPA, vary a little and can raise two ratings; yearly grades kept; report card and Career-tab grade lists), 051 (main page shows the current school and its cumulative GPA), 050 (both activities fit beside the neutral focuses), 047 (harder grade curve; Performance-only activity cards; career prospect 1–10), 042 (stage GPAs, end-of-stage rewards, first-year offers, training from success stats), 028 (expected activity success), 021 (random invitation sizes), 019 (Lifestyle-based invitations), 014 (expected GPA, inactivity effects), 013 (letter grades for activities), 010 (sport variety), 009 (participation units, height advantages, unrated first year), 007 (grades and enrollment).
+- 052 replaces the fixed +0.75 honors reward of 042 and the report-card arrow of 051.
 - Offer counts changed three times: five per category in 007, three in 010, Lifestyle-based in 019, and a random size around a Lifestyle median in 021. 009 replaces the activity training scale and starting success of 007.
 - School-linked events: 033, 015.
 
@@ -71,7 +72,8 @@ Code: `jobs.js`, `career-profiles.js`, `career-rules.js`, `parent-careers.js`, `
 
 Code: `events.js`, `family-events.js`, `life-events.js`, `life-event-bridges.js`, `cross-aptitude-events.js`, `event-rates.js`.
 
-- Records: 046 (retired generated and contrived events; 93 concise everyday events refill the stat pools; live stories at most 25 words), 042 (stat-driven odds curve, two-way pools, random-event split and ratio, repeat suppression, household events, choice trade-offs), 041 (stories of at most two sentences), 039 (only events with a real consequence), 034 (life-stage coverage), 033 (deadline event costs a focus point), 032 (an event never changes its own causal stat), 029 (selective mental-stability effects), 025 (realistic causes), 018 (frequent events at very low stats), 017 (mental-stability event tiers), 016 and 015 (focus-related events), 012, 006 (events are concrete incidents), 003 (permanent changes, rare cross-stat affinity events).
+- Records: 052 (74 rarer big moments that change a rating or relationship by 0.5 to 1.5 and keep their own odds), 046 (retired generated and contrived events; 93 concise everyday events refill the stat pools; live stories at most 25 words), 042 (stat-driven odds curve, two-way pools, random-event split and ratio, repeat suppression, household events, choice trade-offs), 041 (stories of at most two sentences), 039 (only events with a real consequence), 034 (life-stage coverage), 033 (deadline event costs a focus point), 032 (an event never changes its own causal stat), 029 (selective mental-stability effects), 025 (realistic causes), 018 (frequent events at very low stats), 017 (mental-stability event tiers), 016 and 015 (focus-related events), 012, 006 (events are concrete incidents), 003 (permanent changes, rare cross-stat affinity events).
+- 052 exempts big moments from the pool floors of 018 and 042, as major crises already were.
 - 029 replaces the incidental mental-stability amounts of earlier event rules. 033 gives the deadline event a focus-point cost, replacing the earlier instruction to leave it without an effect. 039 withdraws earlier frequency promises that relied on empty events. 046 retires the generated life-stage matrix of 034 and seventeen contrived cross-aptitude events of 003; their definitions remain only for saved lives.
 - Original spec: "Events and decisions" and "Abandonment and care by relatives" in handoff.md; the event bullets of "Preserve the game's intent" in agent-rules.md.
 
@@ -116,7 +118,7 @@ Code: `growth.js`, `mortality.js`, `percentiles.js`, `percentile-reference.js`, 
 
 Code: `app.js`, `styles.css`, `display.js`, `profile-view.js`, `narrative.js`, `choice-impacts.js`.
 
-- Records: 051 (school name and cumulative GPA in the Focus panel), 047 (career prospect on activity cards and its help), 045 (How to play focus budgets follow `focusBudget`), 044 (crying preview lines and help; parent Health in the year review), 042 (parent Health, aligned parent bars, Career-tab GPA), 041, 039, 038 (dating potential and profiles), 036 (college and housing screens), 035 (career cards), 031, 030 (fame panel), 028, 027, 024, 023, 022, 016, 014, 013, 011 (perk rows).
+- Records: 052 (report card shows this year's and the cumulative GPA; honors show the GPA; Career-tab yearly grades; no "YEARS OLD"; no parent Lifestyle in the year review), 051 (school name and cumulative GPA in the Focus panel), 047 (career prospect on activity cards and its help), 045 (How to play focus budgets follow `focusBudget`), 044 (crying preview lines and help; parent Health in the year review), 042 (parent Health, aligned parent bars, Career-tab GPA), 041, 039, 038 (dating potential and profiles), 036 (college and housing screens), 035 (career cards), 031, 030 (fame panel), 028, 027, 024, 023, 022, 016, 014, 013, 011 (perk rows).
 - Original spec: "Preserve the game's intent" in agent-rules.md is the main layout specification; see also "Designed for phones" in game-rules.md and "Interface and validation" in handoff.md.
 
 ### Code structure
@@ -129,6 +131,7 @@ Newest first.
 
 | No. | Date | Record | Areas |
 | --- | --- | --- | --- |
+| 052 | 22 December 2026 | [Big moments and graded rewards](052-big-moments-and-graded-rewards.md) | Events, school, saves, interface |
 | 051 | 20 December 2026 | [Cumulative GPA on the main page](051-cumulative-gpa-on-the-main-page.md) | School, interface |
 | 050 | 20 December 2026 | [Ten school focus points](050-ten-school-points.md) | Focus, school, saves |
 | 049 | 20 December 2026 | [Every perk reviewed](049-every-perk-reviewed.md) | Perks, interface |

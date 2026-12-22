@@ -6,25 +6,25 @@ import {
   offeredJobs, offeredColleges, joinCollegeSport, leaveCollegeSport, needsEducationChoice, pendingEventSubject, pendingEventChoices, focusLimits, focusMinimums, focusLimitDetails, caregivers,
   relationshipOdds, meetingChances, datingPotential, proposalChance, pregnancyChance, oneNightChance,
   respondToEncounter, proposeMarriage, endRelationship, normalizeSurname, heightPercentile, statPercentiles
-} from './engine.js?v=cumulative-gpa';
-import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=cumulative-gpa';
-import { legacyLifeEventCopies } from './life-event-copy-history.js?v=cumulative-gpa';
-import { formatEventCause } from './event-causes.js?v=cumulative-gpa';
-import { eventDescriptionAtAge } from './life-events.js?v=cumulative-gpa';
-import { annotateNarrative } from './narrative.js?v=cumulative-gpa';
-import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=cumulative-gpa';
-import { avatar, genderBadge, parentLabel } from './profile-view.js?v=cumulative-gpa';
+} from './engine.js?v=big-moments';
+import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=big-moments';
+import { legacyLifeEventCopies } from './life-event-copy-history.js?v=big-moments';
+import { formatEventCause } from './event-causes.js?v=big-moments';
+import { eventDescriptionAtAge } from './life-events.js?v=big-moments';
+import { annotateNarrative } from './narrative.js?v=big-moments';
+import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=big-moments';
+import { avatar, genderBadge, parentLabel } from './profile-view.js?v=big-moments';
 
-import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=cumulative-gpa';
-import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa } from './school.js?v=cumulative-gpa';
-import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=cumulative-gpa';
-import { collegeSportSuccessAfterYear } from './college-sports.js?v=cumulative-gpa';
-import { housingDetails } from './housing.js?v=cumulative-gpa';
-import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=cumulative-gpa';
-import { getBirthConditions } from './birth-conditions.js?v=cumulative-gpa';
-import { initialCareerProgress } from './career-rules.js?v=cumulative-gpa';
-import { lifestyleDisplayValue } from './lifestyle.js?v=cumulative-gpa';
-import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=cumulative-gpa';
+import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=big-moments';
+import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa, stageGrades, schoolYearName } from './school.js?v=big-moments';
+import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=big-moments';
+import { collegeSportSuccessAfterYear } from './college-sports.js?v=big-moments';
+import { housingDetails } from './housing.js?v=big-moments';
+import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=big-moments';
+import { getBirthConditions } from './birth-conditions.js?v=big-moments';
+import { initialCareerProgress } from './career-rules.js?v=big-moments';
+import { lifestyleDisplayValue } from './lifestyle.js?v=big-moments';
+import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=big-moments';
 
 const SAVE_KEY = 'lifelines.save.v1';
 const app = document.querySelector('#app');
@@ -247,7 +247,7 @@ function render() {
       <div class="top-actions"><span class="save-status">${icon(saveAvailable ? 'check' : 'download')}${saveAvailable ? 'Saved' : 'Session only'}</span><button class="icon-button" data-action="menu" aria-label="More options" aria-haspopup="dialog">${icon('menu')}</button></div>
     </header>
     ${isYear ? `
-    <section class="profile-bar" aria-label="Your life"><div class="portrait">${avatar(state)}</div><div class="profile-copy"><p class="eyebrow">GENERATION ${state.generation}</p><div class="profile-name-row"><h1 class="person-name">${esc(state.name)}</h1></div><div class="profile-identity">${genderBadge(state)}<button class="profile-height" data-stat="height" data-action="topic-help" data-topic="height" data-id="${esc(state.id)}" aria-haspopup="dialog" aria-label="Height ${heightDescription(state.height,state.age)}. Open help."><strong class="status-value">${formatHeight(state.height,state.age)}</strong>${percentiles?percentileTag(percentiles,'height'):state.age>=18?'<span class="height-percentile">Adult height</span>':''}</button></div>${profileLifestyleView()}</div><div class="profile-age"><strong>${state.age}</strong>${state.age<2?'':`<p class="profile-stage">${state.age<5?'Toddler':state.age<18?'Student':state.education.status==='college'?'College student':career()?.name || 'Finding a path'}</p>`}<span>YEARS OLD</span></div>${birthConditionsView(state)}</section>
+    <section class="profile-bar" aria-label="Your life"><div class="portrait">${avatar(state)}</div><div class="profile-copy"><p class="eyebrow">GENERATION ${state.generation}</p><div class="profile-name-row"><h1 class="person-name">${esc(state.name)}</h1></div><div class="profile-identity">${genderBadge(state)}<button class="profile-height" data-stat="height" data-action="topic-help" data-topic="height" data-id="${esc(state.id)}" aria-haspopup="dialog" aria-label="Height ${heightDescription(state.height,state.age)}. Open help."><strong class="status-value">${formatHeight(state.height,state.age)}</strong>${percentiles?percentileTag(percentiles,'height'):state.age>=18?'<span class="height-percentile">Adult height</span>':''}</button></div>${profileLifestyleView()}</div><div class="profile-age"><strong><span class="sr-only">Age </span>${state.age}</strong>${state.age<2?'':`<p class="profile-stage">${state.age<5?'Toddler':state.age<18?'Student':state.education.status==='college'?'College student':career()?.name || 'Finding a path'}</p>`}</div>${birthConditionsView(state)}</section>
     <div class="status-strip" aria-label="At a glance">${DISPLAY_STATS.map(skill=>[skill.key,skill.label,stats[skill.key]]).map(([key,label,value])=>`<button class="status-pill" data-stat="${key}" data-action="topic-help" data-topic="${key}" data-id="${esc(state.id)}" aria-haspopup="dialog" aria-label="${label} ${number(value)} out of 10.${Number.isInteger(state.aptitudes[key]) && state.aptitudes[key]!==0?` Natural aptitude ${aptitude(state.aptitudes[key])}.`: ''} ${esc(statEffectDescription(key))} Open help."><span class="status-label">${label}${statEmoji(key)}</span><span class="status-reading"><strong class="status-value">${number(value)}<small>/10</small></strong>${aptitudeBadge(state.aptitudes[key])}${statEffectBadge(key)}</span>${ratingBar(label,value,key)}</button>`).join('')}</div>
     ` : ''}
       <main class="main-column" id="main-content">${activeTab==='career'||isYear&&!stageNames[lifeStage]?'':`<div class="chapter-heading"><h2>${isYear ? stageNames[lifeStage] : ({family:'A life, connected'}[activeTab])}<span style="color:var(--orange)">.</span></h2></div>`}
@@ -320,13 +320,22 @@ function eventCauseView(entry, age = state.age) {
   return cause ? `<p class="event-cause form-note">${narrativeText(cause,age)}</p>` : '';
 }
 
+// Record 052: school honors show the finished school's GPA above the rewards.
+function honorsGradeView(event) {
+  const stage = event.scheduled ? SCHOOL_STAGES.find(entry => event.id===`school_${entry.id}_honors`) : null;
+  const gpa = stage ? stageGpa(state.school, stage.id) : null;
+  if (!Number.isFinite(gpa)) return '';
+  const letter = gradeLetter(gpa);
+  return `<div class="honors-grade"><span>${esc(stage.name)} GPA<small>Better grades bring bigger rewards</small></span><strong aria-label="${esc(stage.name)} GPA ${esc(letter)}">${esc(letter)}</strong></div>`;
+}
+
 function eventDecisionView() {
   const pending = state.pendingEvents[0];
   if (!pending) return '';
   const event = EVENTS.find(event => event.id===pending.eventId);
   const subject = pendingEventSubject(state,pending);
   const story = text => String(text).replaceAll('{name}',subject?.name || 'your loved one');
-  return `<section class="panel event-decision" aria-labelledby="event-title" data-event-id="${esc(event.id)}" data-subject-id="${esc(pending.subjectId || '')}"><div class="panel-heading"><span class="eyebrow">${pending.subjectId?'A FAMILY MOMENT':'A TURN IN YOUR STORY'}</span><span class="tag">${state.pendingEvents.length} CHOICE${state.pendingEvents.length===1?'':'S'} LEFT</span></div><h3 id="event-title" tabindex="-1">${journalText(event.name)}</h3><p class="event-context">${pending.subjectId?`${narrativeText(subject?.name)} · Age ${subject?.age} · Your age ${pending.age}`:`Age ${pending.age}`} · Year in review</p><p class="section-description">${journalText(story(eventDescriptionAtAge(event,(subject?.age ?? pending.age)-1)))}</p>${eventCauseView(pending,pending.age)}<div class="event-choices">${pendingEventChoices(event,pending).map(choice=>`<button class="event-option" data-action="event-choice" data-event="${esc(event.id)}" data-subject="${esc(pending.subjectId || '')}" data-choice="${esc(choice.id)}"><strong>${journalText(choice.label)} ${icon('arrow')}</strong><span>${journalText(story(choice.description))}</span><span class="event-consequences">${outcomeLines(choice,subject,pending).map(line=>colorStatChanges(narrativeText(line))).join('<br>')}</span></button>`).join('')}</div><p class="decision-required">Choose before moving on.</p></section>`;
+  return `<section class="panel event-decision" aria-labelledby="event-title" data-event-id="${esc(event.id)}" data-subject-id="${esc(pending.subjectId || '')}"><div class="panel-heading"><span class="eyebrow">${pending.subjectId?'A FAMILY MOMENT':'A TURN IN YOUR STORY'}</span><span class="tag">${state.pendingEvents.length} CHOICE${state.pendingEvents.length===1?'':'S'} LEFT</span></div><h3 id="event-title" tabindex="-1">${journalText(event.name)}</h3>${honorsGradeView(event)}<p class="event-context">${pending.subjectId?`${narrativeText(subject?.name)} · Age ${subject?.age} · Your age ${pending.age}`:`Age ${pending.age}`} · Year in review</p><p class="section-description">${journalText(story(eventDescriptionAtAge(event,(subject?.age ?? pending.age)-1)))}</p>${eventCauseView(pending,pending.age)}<div class="event-choices">${pendingEventChoices(event,pending).map(choice=>`<button class="event-option" data-action="event-choice" data-event="${esc(event.id)}" data-subject="${esc(pending.subjectId || '')}" data-choice="${esc(choice.id)}"><strong>${journalText(choice.label)} ${icon('arrow')}</strong><span>${journalText(story(choice.description))}</span><span class="event-consequences">${outcomeLines(choice,subject,pending).map(line=>colorStatChanges(narrativeText(line))).join('<br>')}</span></button>`).join('')}</div><p class="decision-required">Choose before moving on.</p></section>`;
 }
 
 function focusEventDecision() {
@@ -475,11 +484,12 @@ function eventOutcomeText(text, age) {
 
 const activitySuccessLabel = activityGradeLetter;
 
-function schoolReportView(report, age) {
+// Record 052: this year's grade, then the cumulative GPA of the school it
+// belongs to. Reports saved before stage records show only the yearly grade.
+function schoolReportView(report) {
   if (!report) return '';
-  // The first report at a new school does not compare with the old school's grade.
-  const previous = schoolStage(age)?.from===age ? null : report.previousGpa;
-  return `<section class="school-report" aria-label="School report card"><h3>Report card</h3><p>GPA <strong>${previous==null?'':`${esc(gradeLetter(previous))} → `}${esc(gradeLetter(report.gpa))}</strong></p>${report.stage&&Number.isFinite(report.stageGpa)?`<p>${esc(schoolStageName(report.stage))} GPA <strong>${esc(gradeLetter(report.stageGpa))}</strong></p>`:''}${(report.activities || []).map(activity=>`<p>${esc(activity.name)} success <strong>${activitySuccessLabel(activity.before)} → ${activitySuccessLabel(activity.after)}</strong></p>`).join('')}</section>`;
+  const school = report.stage&&Number.isFinite(report.stageGpa) ? schoolStageName(report.stage).toLowerCase() : null;
+  return `<section class="school-report" aria-label="School report card"><h3>Report card</h3><p>This year’s GPA <strong>${esc(gradeLetter(report.gpa))}</strong></p>${school?`<p>Cumulative GPA (${esc(school)}) <strong>${esc(gradeLetter(report.stageGpa))}</strong></p>`:''}${(report.activities || []).map(activity=>`<p>${esc(activity.name)} success <strong>${activitySuccessLabel(activity.before)} → ${activitySuccessLabel(activity.after)}</strong></p>`).join('')}</section>`;
 }
 
 function fameReviewView(report) {
@@ -496,7 +506,9 @@ function fameReviewView(report) {
 function yearSummaryModal() {
   const summary=state.yearSummary;
   if (!summary || summary.dismissed) return;
-  openModal(`Age ${summary.fromAge} → ${summary.toAge}`, `${schoolReportView(summary.school,summary.fromAge)}${fameReviewView(summary.fame)}${yearDecisionsView(summary.decisions)}${changesView(summary.stats,summary.lifestyle,summary.height,summary.fromAge,summary.toAge)}${summary.parents?.length?`<details class="forecast-parents" open><summary>Parents & guardians</summary>${summary.parents.map(parent=>`<p><strong>${narrativeText(parent.name)}</strong><span>${parent.health?`Health${statEmoji('health')} ${coloredBeforeAfter(parent.health)}<br>`:''}Mental stability${statEmoji('stability')} ${coloredBeforeAfter(parent.stability)}<br>Relationship${statEmoji('relationship')} ${coloredBeforeAfter(parent.relationship)}${parent.lifestyle?`<span class="parent-review-lifestyle">Lifestyle${statEmoji('lifestyle')} ${coloredBeforeAfter(parent.lifestyle,lifestyleNumber)}</span>`:''}</span></p>`).join('')}</details>`:''}${yearEventsView(summary)}${state.pendingEvents.length?'<p class="form-note">Decisions waiting.</p>':''}`, '<button class="button primary" data-action="close">Continue '+icon('arrow')+'</button>');
+  // Record 052: the parents' list leaves out Lifestyle, because the household
+  // Lifestyle already appears with your own changes. Saved reviews keep it.
+  openModal(`Age ${summary.fromAge} → ${summary.toAge}`, `${schoolReportView(summary.school)}${fameReviewView(summary.fame)}${yearDecisionsView(summary.decisions)}${changesView(summary.stats,summary.lifestyle,summary.height,summary.fromAge,summary.toAge)}${summary.parents?.length?`<details class="forecast-parents" open><summary>Parents & guardians</summary>${summary.parents.map(parent=>`<p><strong>${narrativeText(parent.name)}</strong><span>${parent.health?`Health${statEmoji('health')} ${coloredBeforeAfter(parent.health)}<br>`:''}Mental stability${statEmoji('stability')} ${coloredBeforeAfter(parent.stability)}<br>Relationship${statEmoji('relationship')} ${coloredBeforeAfter(parent.relationship)}</span></p>`).join('')}</details>`:''}${yearEventsView(summary)}${state.pendingEvents.length?'<p class="form-note">Decisions waiting.</p>':''}`, '<button class="button primary" data-action="close">Continue '+icon('arrow')+'</button>');
   showingYearSummary=true;
   modalRoot.querySelector('.modal').classList.add('year-review-modal');
   modalRoot.querySelector('.modal-backdrop').classList.add('year-review-backdrop');
@@ -743,15 +755,18 @@ function careerProgressView(job) {
 }
 
 const schoolStageName = id => SCHOOL_STAGES.find(stage => stage.id===id)?.name || 'School';
-// Each school stage keeps its own cumulative GPA; only high school counts for college.
+// Each school stage keeps its own cumulative GPA; only high school counts for
+// college. Record 052: each recorded year's grade is listed above its school's
+// cumulative GPA. Years graded before yearly grades were kept are not listed.
 function schoolRecordView() {
   if (!state.school || state.age<5 || state.age>=18) return '';
   const current = schoolStage(state.age);
-  const rows = SCHOOL_STAGES.filter(stage => stage.from<=state.age).map(stage => {
+  const stages = SCHOOL_STAGES.filter(stage => stage.from<=state.age).map(stage => {
     const gpa = stageGpa(state.school, stage.id);
-    return `<div class="job-metrics school-stage-gpa" data-stage="${stage.id}"><span>${esc(stage.name)}${stage===current?' <small>(current)</small>':''}</span><strong>${gpa===null?'N/A':esc(gradeLetter(gpa))}</strong></div>`;
+    const years = Object.entries(stageGrades(state.school, stage.id)).map(([age,grade]) => `<div class="job-metrics school-year-gpa" data-age="${esc(age)}"><span>${esc(schoolYearName(Number(age)))}</span><strong>${esc(gradeLetter(grade))}</strong></div>`).join('');
+    return `<section class="school-stage-record" data-stage="${stage.id}" aria-label="${esc(stage.name)}"><h4>${esc(stage.name)}${stage===current?' <small>(current)</small>':''}</h4>${years}<div class="job-metrics school-stage-gpa" data-stage="${stage.id}"><span>Cumulative GPA</span><strong>${gpa===null?'N/A':esc(gradeLetter(gpa))}</strong></div></section>`;
   }).join('');
-  return `<section class="panel school-record"><div class="panel-heading"><h3>${labelWithHelp('Cumulative GPA','school-gpa')}</h3><span class="tag">${esc((current?.name || 'School').toUpperCase())}</span></div>${rows}</section>`;
+  return `<section class="panel school-record"><div class="panel-heading"><h3>${labelWithHelp('School grades','school-gpa')}</h3><span class="tag">${esc((current?.name || 'School').toUpperCase())}</span></div>${stages}</section>`;
 }
 
 function careerView() {
@@ -930,7 +945,7 @@ function topicHelpModal(topic, id) {
     'focus-social': ['Friends focus', ['Raises Social and creates chances to meet people. It changes nothing else.']],
     'focus-family': ['Family focus', ['Supports your parents’ Health and mental stability and your relationships with family, and helps children develop. It does not change your own ratings.']],
     'focus-self': ['Yourself focus', [state.age<18 ? 'Personal care supports Attractiveness, Health and your mental stability.' : 'Exercise, learning and self-care support strength, creativity, health and your mental stability.']],
-    'school-gpa': ['School GPA', ['Study effort sets your yearly grade, with Intelligence adjusting it. Higher Intelligence can achieve the same grade with less study. The grade updates after each school year.', 'Elementary (ages 5–10), middle (11–13) and high school (14–17) each keep a cumulative GPA that starts fresh with the stage. Only the high school GPA counts for college. Finishing elementary or middle school with B+ or better lets you pick a reward; below C brings trouble at home. Expected GPA previews your next report.']],
+    'school-gpa': ['School GPA', ['Study effort sets your yearly grade, with Intelligence adjusting it. Higher Intelligence can achieve the same grade with less study. The grade updates after each school year.', 'Elementary (ages 5–10), middle (11–13) and high school (14–17) each keep a cumulative GPA that starts fresh with the stage. Only the high school GPA counts for college. Finishing elementary or middle school with B+ or better lets you pick a reward, and better grades bring bigger rewards; below C brings trouble at home. Expected GPA previews your next report.']],
     'focus-sports': ['Sports focus', ['Higher Lifestyle brings more frequent offers and more options. Sports and extracurriculars can both be offered in a year. Keep or leave your current activity even when no new ones are offered. Sign up to unlock 0–2 points, starting at 1; joining takes a point from your largest other focus when none is free. Each sport trains the stats it is graded on, shared between them, so a sport graded on three stats trains each a third as much. Active training gives + at 1 point and ++ at 2. No sport, paused participation, or 0 points gives - Strength and - Social only. Success is N/A until your first year of participation, then graded F- through A+ based on abilities, focus and chance. Expected success estimates your next grade from current abilities, focus and success; chance can change the result. Performance varies by sport: endurance sports reward Health, archery rewards Mental stability, orienteering rewards Intelligence, and figure skating rewards Creativity. Wrestling rewards shorter height; swimming and basketball reward taller height for your age. Switching returns success to N/A.']],
     'focus-extracurricular': ['Extracurriculars focus', ['Higher Lifestyle brings more frequent offers and more options. Sports and extracurriculars can both be offered in a year. Keep or leave your current activity even when no new ones are offered. Sign up to unlock 0–2 points, starting at 1; joining takes a point from your largest other focus when none is free. Each activity trains the stats it is graded on, shared between them, with + at 1 point and ++ at 2. No extracurricular or 0 points gives - Creativity and - Intelligence only. Success is N/A until your first year of participation, then graded F- through A+ based on abilities, focus and chance. Expected success estimates your next grade from current abilities, focus and success; chance can change the result. Keep your activity or switch and return success to N/A.']],
     parents: ['Parents & guardians', ['Their wellbeing and careers affect your childhood. Gains need care, activity or an event. Low ratings amplify existing gains; they do not recover by themselves. Zero Family time contributes a loss. Low mental stability can disrupt care; 2 or less unlocks major crises with larger effects on you. High stability can bring lasting support, and help can support recovery.', 'Low mental stability and a weak relationship raise the rare chance of abandonment. The other parent takes over; if neither can care for you, an adult relative adopts you. Departures cause severe setbacks.']],

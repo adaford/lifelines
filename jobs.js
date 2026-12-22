@@ -1,5 +1,5 @@
-import { lifestyleFromResources } from './lifestyle.js?v=cumulative-gpa';
-import { CAREER_PROFILES } from './career-profiles.js?v=cumulative-gpa';
+import { lifestyleFromResources } from './lifestyle.js?v=big-moments';
+import { CAREER_PROFILES } from './career-profiles.js?v=big-moments';
 // Fictional career balance for Lifelines, not real-world salary guidance.
 // Job affinities describe skill importance (+1 useful, +2 important, +3 central).
 // Character affinities are separate learning traits; perks can extend their natural -3 to +3 range.

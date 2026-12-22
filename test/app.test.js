@@ -7,7 +7,7 @@ import { parseHTML } from 'linkedom';
 import { toLegacyCentimeters, stripWellbeingAptitudes, legacyRatingFloor } from './helpers/legacy-height.js';
 import { expectedSpareFocus } from './helpers/spare-focus.js';
 import { MAX_FOCUS, focusBudget, defaultFocus } from '../focus-rules.js';
-import { createSchoolRecord, gradeLetter, activityGradeLetter, SPORTS, EXTRACURRICULARS } from '../school.js';
+import { createSchoolRecord, gradeLetter, activityGradeLetter, honorsReward, stageGpa, SPORTS, EXTRACURRICULARS } from '../school.js';
 import { createCollegeOffers, collegeById, collegeGradeScore } from '../college.js';
 import { collegeSportSuccessAfterYear } from '../college-sports.js';
 import { changedRating } from '../rating-changes.js';
@@ -149,7 +149,7 @@ test('opening help while a decision is pending preserves the choice and accurate
   assert.equal(ui.all('[data-action="advance"]').length,0);
 });
 
-test('parent lifestyle recaps show before and after while older summaries remain readable', async () => {
+test('saved parent lifestyle recaps stay in the save while the review shows only the player’s Lifestyle (record 052)', async () => {
   const fixture=ageTo(createGame({seed:121}),1);
   fixture.yearSummary.dismissed=false;
   fixture.lifestyle=6.21;
@@ -157,15 +157,14 @@ test('parent lifestyle recaps show before and after while older summaries remain
   fixture.yearSummary.parents[0].lifestyle={before:6.24,after:6.31,change:.07};
   delete fixture.yearSummary.parents[1].lifestyle;
   const ui=await mount(fixture);
-  assert.equal(ui.all('.parent-review-lifestyle').length,1);
-  assert.equal(ui.query('.parent-review-lifestyle').textContent,'Lifestyle 6.2 → 6.3');
+  assert.equal(ui.all('.parent-review-lifestyle').length,0,'parents no longer repeat the household Lifestyle');
   const lifestyle=ui.query('.year-review-modal [data-stat="lifestyle"] strong');
   assert.equal(lifestyle.textContent,'6.2 → 6.2');
   assert.equal(lifestyle.className,'unchanged');
   assert.equal(ui.saved().lifestyle,6.21,'display rounding preserves stored hundredths');
-  assert.match(ui.query('.forecast-parents').textContent,/Mental stability.*Relationship.*Lifestyle/);
-  assert.doesNotMatch(ui.query('.forecast-parents').textContent,/undefined|NaN|[+−-]\d/);
-  assert.deepEqual(ui.saved().yearSummary,fixture.yearSummary);
+  assert.match(ui.query('.forecast-parents').textContent,/Mental stability.*Relationship/);
+  assert.doesNotMatch(ui.query('.forecast-parents').textContent,/Lifestyle|undefined|NaN|[+−-]\d/);
+  assert.deepEqual(ui.saved().yearSummary,fixture.yearSummary,'the saved recap is kept as it was');
 });
 
 test('legacy journal and review text hides signed changes and tutorial suffixes without rewriting history', async () => {
@@ -3355,6 +3354,78 @@ test('the main page names the current school and shows only that school’s cumu
   for(const age of [1,4,18,19]) assert.equal((await mount(ageTo(createGame({seed:121}),age))).all('.focus-stage').length,0,'only school years name a school');
 });
 
+test('the Career tab lists each school year’s GPA and each school’s cumulative GPA (record 052)', async () => {
+  const fixture=ageTo(createGame({seed:121}),13);
+  fixture.school.stages={elementary:{gpa:90.5,years:6,grades:{5:98,6:91,7:88,8:85,9:90,10:91}},middle:{gpa:82,years:2,grades:{11:80,12:84}}};
+  assert.equal(validateSave(fixture),true);
+  let ui=await mount(fixture);
+  const before=ui.saved();
+  ui.click('.nav-list [data-tab="career"]');
+  const panel=ui.query('.school-record');
+  assert.match(panel.querySelector('.panel-heading').textContent,/School grades.*MIDDLE SCHOOL/);
+  const rows=stage=>[...panel.querySelectorAll(`.school-stage-record[data-stage="${stage}"] .school-year-gpa`)].map(row=>[row.querySelector('span').textContent,row.querySelector('strong').textContent]);
+  assert.deepEqual(rows('elementary'),[['Kindergarten',gradeLetter(98)],['1st grade',gradeLetter(91)],['2nd grade',gradeLetter(88)],['3rd grade',gradeLetter(85)],['4th grade',gradeLetter(90)],['5th grade',gradeLetter(91)]]);
+  assert.deepEqual(rows('middle'),[['6th grade',gradeLetter(80)],['7th grade',gradeLetter(84)]]);
+  assert.equal(panel.querySelector('.school-stage-gpa[data-stage="elementary"]').textContent,`Cumulative GPA${gradeLetter(90.5)}`);
+  assert.equal(panel.querySelector('.school-stage-gpa[data-stage="middle"]').textContent,`Cumulative GPA${gradeLetter(82)}`);
+  assert.match(panel.querySelector('.school-stage-record[data-stage="middle"] h4').textContent,/Middle school.*current/);
+  assert.doesNotMatch(panel.querySelector('.school-stage-record[data-stage="elementary"] h4').textContent,/current/);
+  assert.equal(panel.querySelectorAll('.school-stage-record[data-stage="high"]').length,0,'a school not yet started is left out');
+  assert.deepEqual(ui.saved(),before,'reading grades changes nothing');
+  // Stage records saved before record 052 have no yearly grades, only the cumulative GPA.
+  const staged=ageTo(createGame({seed:121}),12);
+  staged.school.stages={elementary:{gpa:90.5,years:6},middle:{gpa:80,years:1}};
+  assert.equal(validateSave(staged),true);
+  ui=await mount(staged); ui.click('.nav-list [data-tab="career"]');
+  assert.equal(ui.all('.school-year-gpa').length,0);
+  assert.deepEqual(ui.all('.school-stage-gpa strong').map(node=>node.textContent),[gradeLetter(90.5),gradeLetter(80)]);
+  assert.deepEqual(ui.saved(),staged);
+  // Saves from before stage records show their latest report under its school year.
+  const old=ageTo(createGame({seed:121}),12);
+  delete old.school.stages; old.school.gpa=84; old.school.reportedAge=12;
+  assert.equal(validateSave(old),true);
+  ui=await mount(old); ui.click('.nav-list [data-tab="career"]');
+  assert.deepEqual(ui.all('.school-year-gpa').map(row=>row.textContent),[`6th grade${gradeLetter(84)}`]);
+  assert.deepEqual(ui.all('.school-stage-gpa strong').map(node=>node.textContent),['N/A',gradeLetter(84)]);
+  assert.deepEqual(ui.saved(),old);
+});
+
+test('the honors choice shows the school GPA above its rewards, for new and older saved offers (record 052)', async () => {
+  const fixture=ageTo(createGame({seed:121}),10);
+  fixture.conditions=[]; fixture.effects=[]; fixture.focus=defaultFocus(fixture);
+  fixture.school.stages.elementary.gpa=99;
+  assert.equal(advanceYear(fixture,{eventRandom:()=>1,mortalityRandom:()=>1,growthRandom:()=>0,parentCareerRandom:()=>1}).ok,true);
+  const pending=fixture.pendingEvents.find(entry=>entry.eventId==='school_elementary_honors');
+  assert.ok(pending,'fixture: honors are offered');
+  fixture.pendingEvents=[pending];
+  const letter=gradeLetter(stageGpa(fixture.school,'elementary'));
+  for(const options of [pending.options,['health','social','creativity']]) {
+    const offer=structuredClone(fixture); offer.pendingEvents[0].options=options;
+    assert.equal(validateSave(offer),true);
+    const ui=await mount(offer),decision=ui.query('.event-decision')||ui.query('.honors-grade').parentElement;
+    const grade=ui.query('.honors-grade');
+    assert.ok(grade,'the grade is shown');
+    assert.equal(grade.querySelector('strong').textContent,letter);
+    assert.equal(grade.querySelector('strong').getAttribute('aria-label'),`Elementary school GPA ${letter}`);
+    assert.match(grade.textContent,/Elementary school GPA.*Better grades bring bigger rewards/);
+    const labels=options.map(option=>typeof option==='string'?{health:'A family hiking trip',social:'A big party',creativity:'An art and music kit'}[option]:honorsReward(option.id).label);
+    const text=decision.innerHTML;
+    for(const label of labels) {
+      assert.ok(text.includes(label),label);
+      assert.ok(text.indexOf('honors-grade')<text.indexOf(label),'the grade sits above the rewards');
+    }
+    assert.deepEqual(ui.saved(),offer,'showing the offer changes nothing');
+  }
+});
+
+test('the profile shows the age without a “years old” label', async () => {
+  const ui=await mount(ageTo(createGame({seed:121}),29));
+  const age=ui.query('.profile-age');
+  assert.match(age.textContent,/29/);
+  assert.doesNotMatch(age.textContent,/years old/i);
+  assert.equal(age.querySelector('.sr-only').textContent.trim(),'Age','screen readers still hear what the number is');
+});
+
 test('expected GPA updates with study and effective Intelligence while preserving the earned report', async () => {
   for(const [age,intelligence,bonus,letters] of [
     // Record 047 study baselines 50/64/76/84/94.
@@ -3700,7 +3771,7 @@ test('school starts with N/A through planning and reload, then shows only the fi
     ui=await mount(completed);
     assert.equal(ui.query('.school-grade > strong').textContent,earned);
     assert.match(ui.query('.school-grade').textContent,/So far in elementary school/);
-    assert.equal(ui.query('.school-report > p').textContent,`GPA ${earned}`);
+    assert.deepEqual(ui.all('.school-report > p').map(line=>line.textContent),[`This year’s GPA ${earned}`,`Cumulative GPA (elementary school) ${earned}`],'the first year is the whole cumulative GPA');
     assert.doesNotMatch(ui.query('.school-report').textContent,/→|N\/A/,'the first report has no invented previous grade');
     assert.deepEqual(ui.saved(),completed);
   }
@@ -3880,7 +3951,8 @@ test('school report cards render saved grades and activity success with their re
   for(let reload=0;reload<2;reload++) {
     const ui=await mount(fixture);
     const card=ui.query('.school-report[aria-label="School report card"]');
-    assert.match(card.textContent,new RegExp(`GPA ${gradeLetter(report.previousGpa).replace(/[+]/g,'\\+')} → ${gradeLetter(report.gpa).replace(/[+]/g,'\\+')}`));
+    const lines=[...card.querySelectorAll('p')].map(line=>line.textContent);
+    assert.deepEqual(lines.slice(0,2),[`This year’s GPA ${gradeLetter(report.gpa)}`,`Cumulative GPA (middle school) ${gradeLetter(report.stageGpa)}`],'record 052: this year, then the current school');
     for(const activity of report.activities) assert.ok(card.textContent.includes(`${activity.name} success ${activityGradeLetter(activity.before)} → ${activityGradeLetter(activity.after)}`));
     assert.doesNotMatch(card.textContent,/\/10|\d\.\d/,'activity report results use the same letter-grade presentation as GPA');
     assert.match(ui.query('.year-decisions').textContent,/School2\/4.*Sports1\/2Extracurriculars1\/2/);
@@ -3888,15 +3960,22 @@ test('school report cards render saved grades and activity success with their re
   }
 });
 
-test('the first report card at a new school leaves out the old school’s grade', async () => {
-  for(const [age,shown] of [[11,true],[12,false],[13,true],[15,false],[16,true]]) {
+test('report cards show this year’s GPA and the cumulative GPA of the school it was earned at, never last year’s grade', async () => {
+  for(const [age,school] of [[11,'elementary school'],[12,'middle school'],[13,'middle school'],[15,'high school'],[16,'high school']]) {
     const fixture=ageTo(createGame({seed:121}),age);
-    Object.assign(fixture.yearSummary.school,{previousGpa:95,gpa:75}); fixture.yearSummary.dismissed=false;
+    Object.assign(fixture.yearSummary.school,{previousGpa:95,gpa:75,stageGpa:88}); fixture.yearSummary.dismissed=false;
     assert.equal(validateSave(fixture),true);
     const ui=await mount(fixture);
-    assert.equal(ui.query('.school-report > p').textContent,shown?'GPA A → C':'GPA C',`review of age ${age-1}`);
+    assert.deepEqual(ui.all('.school-report > p').slice(0,2).map(line=>line.textContent),['This year’s GPA C',`Cumulative GPA (${school}) B+`],`review of age ${age-1}`);
+    assert.doesNotMatch(ui.query('.school-report').textContent,/GPA A\b|A →/,'last year’s grade is not repeated');
     assert.deepEqual(ui.saved(),fixture,'the recorded previous grade stays in the save');
   }
+  const legacy=ageTo(createGame({seed:121}),12);
+  delete legacy.yearSummary.school.stage; delete legacy.yearSummary.school.stageGpa; legacy.yearSummary.dismissed=false;
+  assert.equal(validateSave(legacy),true);
+  const ui=await mount(legacy);
+  assert.deepEqual(ui.all('.school-report > p').map(line=>line.textContent).filter(line=>/GPA/.test(line)),[`This year’s GPA ${gradeLetter(legacy.yearSummary.school.gpa)}`],'a report saved before stage records shows only its own grade');
+  assert.deepEqual(ui.saved(),legacy);
 });
 
 test('school menus preserve yearly Lifestyle-based offers while keeping the current activity separately', async () => {
@@ -4091,7 +4170,7 @@ test('previously recorded school grades retain their letter and report after the
   for(let reload=0;reload<2;reload++) {
     const ui=await mount(fixture);
     assert.equal(ui.query('.school-grade > strong').textContent,'C');
-    assert.match(ui.query('.school-report').textContent,/GPA D- → C/);
+    assert.equal(ui.query('.school-report > p').textContent,'This year’s GPA C','the recorded 75 is not recomputed');
     assert.deepEqual(ui.saved(),before,'reading an old report does not recompute GPA, stats, history, or RNG');
   }
 });

@@ -1,17 +1,17 @@
 // Read-only validation for current and legacy saves. Migration stays in the
 // engine, where it can use the same generation and progression rules.
-import { JOBS } from './jobs.js?v=cumulative-gpa';
-import { EVENTS as PERSONAL_EVENTS } from './events.js?v=cumulative-gpa';
-import { FAMILY_EVENTS } from './family-events.js?v=cumulative-gpa';
-import { FAME_EVENTS } from './fame-events.js?v=cumulative-gpa';
-import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=cumulative-gpa';
-import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=cumulative-gpa';
-import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment } from './school.js?v=cumulative-gpa';
-import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=cumulative-gpa';
-import { gestatingActor } from './relationships.js?v=cumulative-gpa';
-import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=cumulative-gpa';
-import { HOUSING_BALANCE } from './housing.js?v=cumulative-gpa';
-import { MAX_RESOURCES } from './lifestyle.js?v=cumulative-gpa';
+import { JOBS } from './jobs.js?v=big-moments';
+import { EVENTS as PERSONAL_EVENTS } from './events.js?v=big-moments';
+import { FAMILY_EVENTS } from './family-events.js?v=big-moments';
+import { FAME_EVENTS } from './fame-events.js?v=big-moments';
+import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=big-moments';
+import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=big-moments';
+import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment, honorsReward, HONORS_REWARD_RANGE } from './school.js?v=big-moments';
+import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=big-moments';
+import { gestatingActor } from './relationships.js?v=big-moments';
+import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=big-moments';
+import { HOUSING_BALANCE } from './housing.js?v=big-moments';
+import { MAX_RESOURCES } from './lifestyle.js?v=big-moments';
 
 // Inject engine-owned helpers rather than importing the engine back here.
 // Keeping these references shared prevents validation rules from drifting.
@@ -81,11 +81,19 @@ export function createSaveValidator({
         const validEnrollment = (entry, kind) => entry === null || entry && Object.keys(entry).length === 2 && Boolean(schoolActivity(kind, entry.id)) && (entry.success === null || finite(entry.success, 0, 10));
         const validOffers = (ids, kind) => Array.isArray(ids) && (schoolOfferCount === null ? ids.length <= MAX_SCHOOL_OFFERS : ids.length === schoolOfferCount) && new Set(ids).size === ids.length && ids.every(id => Boolean(schoolActivity(kind, id)));
         // Optional since record 042: each stage's running GPA, { gpa, years }.
+        // Since record 052 a stage can also keep its yearly grades, keyed by
+        // the age each year started at. Years graded earlier are absent.
+        const validGrades = (grades, stage, years) => grades && typeof grades === 'object' && !Array.isArray(grades)
+          && Object.keys(grades).length >= 1 && Object.keys(grades).length <= years
+          && Object.entries(grades).every(([age, gpa]) => /^[1-9]\d?$/.test(age) && Number(age) >= stage.from && Number(age) <= stage.to
+            && Number(age) < raw.age && finite(gpa, 50, 100));
         const validStages = stages => stages === undefined || version >= 20 && stages && typeof stages === 'object' && !Array.isArray(stages)
           && Object.entries(stages).every(([id, entry]) => {
             const stage = SCHOOL_BALANCE.stages.find(candidate => candidate.id === id);
-            return stage && raw.age > stage.from && entry && Object.keys(entry).length === 2 && finite(entry.gpa, 50, 100)
-              && Number.isInteger(entry.years) && finite(entry.years, 1, stage.to - stage.from + 1);
+            const graded = Boolean(entry) && Object.hasOwn(entry, 'grades');
+            return stage && raw.age > stage.from && entry && Object.keys(entry).length === (graded ? 3 : 2) && finite(entry.gpa, 50, 100)
+              && Number.isInteger(entry.years) && finite(entry.years, 1, stage.to - stage.from + 1)
+              && (!graded || validGrades(entry.grades, stage, entry.years));
           });
         if (school === null) { if (raw.age >= 5 && raw.age < 18) return false; }
         else if (raw.age < 5 || !school || Object.keys(school).length !== (school.stages === undefined ? 6 : 7) || !validStages(school.stages) || !finite(school.gpa, 50, 100)
@@ -293,11 +301,15 @@ export function createSaveValidator({
         if (!Array.isArray(raw.pendingEvents) || raw.pendingEvents.length > 6 || new Set(raw.pendingEvents.map(pending => pending && eventKey(pending))).size !== raw.pendingEvents.length) return false;
         if (!raw.pendingEvents.every(pending => {
           const event = EVENTS.find(event => event.id === pending.eventId);
-          // School milestones are scheduled, not rolled, and save their offered stats.
+          // School milestones are scheduled, not rolled, and save their offered
+          // rewards: one rating each before record 052, { id, amount } since.
           const options = pending?.options;
           if (!pending || !validCause(pending) || pending.age !== raw.age || !(event?.scheduled || raw.lastYearEvents.includes(eventKey(pending)))) return false;
           if (!event?.choices?.length) return false;
-          if (event.scheduled ? version < 20 || !Array.isArray(options) || !options.length || options.length > event.choices.length || new Set(options).size !== options.length || !options.every(key => SCHOOL_BALANCE.honorsStats.includes(key)) : options !== undefined) return false;
+          const ratingOptions = () => options.every(key => SCHOOL_BALANCE.honorsStats.includes(key)) && new Set(options).size === options.length;
+          const rewardOptions = () => options.every(option => shape(option, ['id', 'amount']) && Boolean(honorsReward(option.id))
+            && finite(option.amount, HONORS_REWARD_RANGE.min, HONORS_REWARD_RANGE.max)) && new Set(options.map(option => option.id)).size === options.length;
+          if (event.scheduled ? version < 20 || !Array.isArray(options) || !options.length || options.length > event.choices.length || !(ratingOptions() || rewardOptions()) : options !== undefined) return false;
           const invitationKind = ['sports', 'extracurricular'].includes(event.fameKind) ? event.fameKind : null;
           const collegeInvitation = invitationKind === 'sports' && raw.age - 1 >= 18 && raw.age - 1 <= 84
             && ['college', 'graduate'].includes(raw.education?.status) && raw.education.sport?.seasons > 0

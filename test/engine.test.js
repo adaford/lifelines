@@ -68,6 +68,7 @@ function oldTraits(state, version = 3) {
   for (const person of [previous, ...previous.parents, ...previous.children, ...previous.siblings, ...previous.lineage]) {
     person.adultHeight ??= 170; // Older schemas always stored a predetermined endpoint.
     person.stats.discipline = 5; person.stats.relaxation = 6; person.aptitudes.discipline = 0;
+    delete person.fame; // Public profiles did not exist before schema 20.
   }
   return previous;
 }
@@ -496,7 +497,7 @@ test('v2 upgrades preserve school, current careers, and adults without consuming
     for (const old of [v2Save(state), legacySave(state)]) {
       const snapshot = copy(old);
       const upgraded = migrateSave(old);
-      assert.equal(validateSave(upgraded), true);
+      assert.equal(validateSave(upgraded), true, `${status} at ${state.age}, version ${old.version}`);
       assert.equal(upgraded.version, 20);
       assert.equal(upgraded.education.status, status);
       assert.equal(upgraded.education.years, status === 'graduate' ? 4 : 0);
@@ -661,6 +662,8 @@ test('young heirs keep their parent household lifestyle and preserve their own r
   while (wealthy.age < 60) advanceYear(wealthy);
   haveChild(wealthy);
   while (wealthy.age < 65) advanceYear(wealthy);
+  // Temporary household support never passes to an heir (tested elsewhere); start without any.
+  wealthy.effects = [];
   const modest = copy(wealthy);
   wealthy.money = 500000; wealthy.lifestyle = lifestyleFromResources(0, wealthy.money);
   modest.money = 0; modest.lifestyle = 1;

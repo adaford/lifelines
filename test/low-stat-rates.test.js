@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { boostLowStatRates, lowStatEventTarget, LOW_STAT_EVENT_CAP } from '../event-rates.js';
 import { FAMILY_EVENTS, familyEventChances, abandonmentChance } from '../family-events.js';
+import { EVENTS } from '../events.js';
 import { EVENT_BALANCE } from '../balance.js';
 
 const close = (actual, expected, message) => assert.ok(Math.abs(actual - expected) < 1e-12, `${message || ''}: ${actual} versus ${expected}`);
@@ -40,6 +41,19 @@ test('sparse ordinary event pools can reach the target while major crises and ra
   assert.equal(boosted[3].chance, 0);
   close(boostLowStatRates([catalog[0]], [rates[0]], { health: -2 })[0].chance, LOW_STAT_EVENT_CAP);
   assert.deepEqual(boostLowStatRates([catalog[1]], [rates[1]], { health: 0 }), [rates[1]], 'a sparse pool of major crises alone is not inflated');
+});
+
+test('big moments of any size keep their own odds while counting toward their pool (record 052)', () => {
+  const catalog = [event('small'), event('moment', ['health'], { severity: 'moderate', fixedOdds: true })];
+  const rates = [rate('small', .02), rate('moment', .03)];
+  const boosted = boostLowStatRates(catalog, rates, { health: 2 });
+  assert.equal(boosted[1].chance, .03, 'a big moment is never scaled up');
+  close(union(boosted), lowStatEventTarget(2), 'the everyday event fills the rest of the pool');
+  assert.ok(boosted[0].chance > rates[0].chance);
+  assert.deepEqual(boostLowStatRates([catalog[1]], [rates[1]], { health: 0 }), [rates[1]], 'a pool of big moments alone is not inflated');
+  const live = [...EVENTS, ...FAMILY_EVENTS].filter(entry => ['Big moments', 'Big family moments'].includes(entry.category));
+  assert.equal(live.length, 74, '57 personal and 17 family big moments');
+  assert.ok(live.every(entry => entry.fixedOdds === true && ['moderate', 'major'].includes(entry.severity)));
 });
 
 test('retired events without consequences neither join a pool nor receive its boost, while supplemental coverage shares it', () => {

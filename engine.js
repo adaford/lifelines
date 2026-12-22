@@ -1,39 +1,39 @@
 // Lifelines: deterministic, browser-independent simulation rules.
 // All public actions mutate their state and return { ok, reason? }.
-import { createSaveValidator } from './save-schema.js?v=cumulative-gpa';
-import { JOBS } from './jobs.js?v=cumulative-gpa';
-import { careerFit, careerYear } from './career-rules.js?v=cumulative-gpa';
-import { collegeById, createCollegeOffers, collegeGradeScore, graduateJobOffers } from './college.js?v=cumulative-gpa';
-import { collegeSportSuccessAfterYear, collegeSportFameChance, professionalSportChance } from './college-sports.js?v=cumulative-gpa';
-import { activityProspect, prospectPayFactor } from './activity-prospects.js?v=cumulative-gpa';
-import { HOUSING_BALANCE, nextHousing, housingLifestyle, housingChanges } from './housing.js?v=cumulative-gpa';
-import { MAX_RESOURCES, lifestyleFromResources, changedLifestyle, lifestyleVisiblyRises } from './lifestyle.js?v=cumulative-gpa';
-import { GENETICS_BALANCE, inheritRatings, inheritAffinities, inheritedGrowthFactor } from './genetics.js?v=cumulative-gpa';
+import { createSaveValidator } from './save-schema.js?v=big-moments';
+import { JOBS } from './jobs.js?v=big-moments';
+import { careerFit, careerYear } from './career-rules.js?v=big-moments';
+import { collegeById, createCollegeOffers, collegeGradeScore, graduateJobOffers } from './college.js?v=big-moments';
+import { collegeSportSuccessAfterYear, collegeSportFameChance, professionalSportChance } from './college-sports.js?v=big-moments';
+import { activityProspect, prospectPayFactor } from './activity-prospects.js?v=big-moments';
+import { HOUSING_BALANCE, nextHousing, housingLifestyle, housingChanges } from './housing.js?v=big-moments';
+import { MAX_RESOURCES, lifestyleFromResources, changedLifestyle, lifestyleVisiblyRises } from './lifestyle.js?v=big-moments';
+import { GENETICS_BALANCE, inheritRatings, inheritAffinities, inheritedGrowthFactor } from './genetics.js?v=big-moments';
 export { GENETICS_BALANCE };
 export { lifestyleFromResources };
-import { EVENTS as PERSONAL_EVENTS, eventChances } from './events.js?v=cumulative-gpa';
-import { FAMILY_EVENTS, familyEventChances } from './family-events.js?v=cumulative-gpa';
-import { FAME_EVENTS, fameEventChances } from './fame-events.js?v=cumulative-gpa';
-import { hasFame, fameFocusKey, fameActivityMatches, fameStartingRating, fameNextRating, fameLossChance, fameLifestyleBonus } from './fame.js?v=cumulative-gpa';
-import { eventStatCause } from './event-causes.js?v=cumulative-gpa';
-import { eventDescriptionAtAge } from './life-events.js?v=cumulative-gpa';
-import { authoredConsequence, eventCanOccur, balanceEventOdds } from './event-rates.js?v=cumulative-gpa';
-import { mortalityRisk, rollMortality } from './mortality.js?v=cumulative-gpa';
-import { heightReference, advanceGrowth } from './growth.js?v=cumulative-gpa';
-import { initialParentCareer, careerForecast, advanceParentCareer } from './parent-careers.js?v=cumulative-gpa';
-import { naturalSkillRating, skillChanges, childhoodWellbeing, wellbeingResponse, infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentStabilityChange, standardFocusPractice, schoolAppearanceChange, DEVELOPMENT_BALANCE, BIRTH_VARIATION, SKILL_VARIATION, TODDLER_FOCUS, PARENT_FAMILY_RELATIONSHIP_GAIN, PARENT_FAMILY_STABILITY_GAIN, YEARLY_DECISION_SCALE } from './development.js?v=cumulative-gpa';
-import { PERCENTILE_REFERENCE } from './percentile-reference.js?v=cumulative-gpa';
-import { normalPercentile } from './percentiles.js?v=cumulative-gpa';
-import { changedRating } from './rating-changes.js?v=cumulative-gpa';
-import { MAX_FOCUS, DEFAULT_FOCUS, focusMaxFor, focusNeutralFor, isSchoolActivityFocus, focusEffect, focusKeysForAge, focusBudget, temporaryFocusPoints, defaultFocus, legacyFocusValue } from './focus-rules.js?v=cumulative-gpa';
-import { SCHOOL_OFFER_COUNT, schoolActivity, currentSchoolEnrollment, currentSchoolActivity, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, annualSchoolOffers, createSchoolRecord, schoolStage, recordStageGrade } from './school.js?v=cumulative-gpa';
-import { SCHOOL_BALANCE, AGING_BALANCE } from './balance.js?v=cumulative-gpa';
-import { assignBirthConditions, applyBirthConditions, getBirthConditions, conditionFocusLimits, aptitudeBounds } from './birth-conditions.js?v=cumulative-gpa';
+import { EVENTS as PERSONAL_EVENTS, eventChances } from './events.js?v=big-moments';
+import { FAMILY_EVENTS, familyEventChances } from './family-events.js?v=big-moments';
+import { FAME_EVENTS, fameEventChances } from './fame-events.js?v=big-moments';
+import { hasFame, fameFocusKey, fameActivityMatches, fameStartingRating, fameNextRating, fameLossChance, fameLifestyleBonus } from './fame.js?v=big-moments';
+import { eventStatCause } from './event-causes.js?v=big-moments';
+import { eventDescriptionAtAge } from './life-events.js?v=big-moments';
+import { authoredConsequence, eventCanOccur, balanceEventOdds } from './event-rates.js?v=big-moments';
+import { mortalityRisk, rollMortality } from './mortality.js?v=big-moments';
+import { heightReference, advanceGrowth } from './growth.js?v=big-moments';
+import { initialParentCareer, careerForecast, advanceParentCareer } from './parent-careers.js?v=big-moments';
+import { naturalSkillRating, skillChanges, childhoodWellbeing, wellbeingResponse, infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentStabilityChange, standardFocusPractice, schoolAppearanceChange, DEVELOPMENT_BALANCE, BIRTH_VARIATION, SKILL_VARIATION, TODDLER_FOCUS, PARENT_FAMILY_RELATIONSHIP_GAIN, PARENT_FAMILY_STABILITY_GAIN, YEARLY_DECISION_SCALE } from './development.js?v=big-moments';
+import { PERCENTILE_REFERENCE } from './percentile-reference.js?v=big-moments';
+import { normalPercentile } from './percentiles.js?v=big-moments';
+import { changedRating } from './rating-changes.js?v=big-moments';
+import { MAX_FOCUS, DEFAULT_FOCUS, focusMaxFor, focusNeutralFor, isSchoolActivityFocus, focusEffect, focusKeysForAge, focusBudget, temporaryFocusPoints, defaultFocus, legacyFocusValue } from './focus-rules.js?v=big-moments';
+import { SCHOOL_OFFER_COUNT, schoolActivity, currentSchoolEnrollment, currentSchoolActivity, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, annualSchoolOffers, createSchoolRecord, schoolStage, recordStageGrade, HONORS_REWARDS, honorsReward, honorsRewardSize, honorsRewardChanges } from './school.js?v=big-moments';
+import { SCHOOL_BALANCE, AGING_BALANCE } from './balance.js?v=big-moments';
+import { assignBirthConditions, applyBirthConditions, getBirthConditions, conditionFocusLimits, aptitudeBounds } from './birth-conditions.js?v=big-moments';
 export { DEVELOPMENT_BALANCE };
-export { heightPercentile } from './growth.js?v=cumulative-gpa';
-export { mortalityRisk } from './mortality.js?v=cumulative-gpa';
-import { datingPotential as datingPotentialRules, meetingChances as meetingRules, relationshipOdds as attractionRules, proposalChance as proposalRules, pregnancyChance as pregnancyRules, gestatingActor, createProspects, oneNightChance as casualRules, attractivenessAgeChange, appearanceDeclineAge } from './relationships.js?v=cumulative-gpa';
-export { JOBS, JOB_CATEGORIES } from './jobs.js?v=cumulative-gpa';
+export { heightPercentile } from './growth.js?v=big-moments';
+export { mortalityRisk } from './mortality.js?v=big-moments';
+import { datingPotential as datingPotentialRules, meetingChances as meetingRules, relationshipOdds as attractionRules, proposalChance as proposalRules, pregnancyChance as pregnancyRules, gestatingActor, createProspects, oneNightChance as casualRules, attractivenessAgeChange, appearanceDeclineAge } from './relationships.js?v=big-moments';
+export { JOBS, JOB_CATEGORIES } from './jobs.js?v=big-moments';
 export const EVENTS = [...PERSONAL_EVENTS, ...FAMILY_EVENTS, ...FAME_EVENTS];
 const EVENT_BY_ID = new Map(EVENTS.map(event => [event.id, event]));
 
@@ -1122,26 +1122,50 @@ function schoolYear(state, growthRandom) {
   state.school.reportedAge = state.age + 1;
   return report;
 }
-// A local seeded order of stats for a school milestone. It never reads or
-// advances the gameplay RNG, so the options are fixed once the year is played.
-function milestoneStats(state, stage, kind, stats) {
+// A local seeded stream for a school milestone. It never reads or advances the
+// gameplay RNG, so the options are fixed once the year is played.
+function milestoneDraws(state, stage, kind) {
   let seed = 2166136261;
   for (const letter of `${state.seed}:${state.id}:${state.generation}:${stage}:${kind}`) seed = Math.imul(seed ^ letter.charCodeAt(0), 16777619) >>> 0;
-  const draw = () => { seed = (seed + 0x6D2B79F5) >>> 0; let value = Math.imul(seed ^ seed >>> 15, seed | 1); value ^= value + Math.imul(value ^ value >>> 7, value | 61); return ((value ^ value >>> 14) >>> 0) / 4294967296; };
-  const result = [...stats];
+  return () => { seed = (seed + 0x6D2B79F5) >>> 0; let value = Math.imul(seed ^ seed >>> 15, seed | 1); value ^= value + Math.imul(value ^ value >>> 7, value | 61); return ((value ^ value >>> 14) >>> 0) / 4294967296; };
+}
+function shuffled(list, draw) {
+  const result = [...list];
   for (let index = result.length - 1; index > 0; index--) { const other = Math.floor(draw() * (index + 1)); [result[index], result[other]] = [result[other], result[index]]; }
   return result;
 }
+const milestoneStats = (state, stage, kind, stats) => shuffled(stats, milestoneDraws(state, stage, kind));
+// Record 052: one reward for each of three different ratings that can still
+// rise. Each picks one of the rewards that raise its rating, and each amount is
+// the GPA's reward size give or take a little. Saved as { id, amount }.
+function honorsOffers(state, stage, gpa) {
+  const open = SCHOOL_BALANCE.honorsStats.filter(key => state.stats[key] < 10);
+  const draw = milestoneDraws(state, stage, 'honors');
+  const offers = [];
+  for (const stat of shuffled(open, draw).slice(0, SCHOOL_BALANCE.honorsOptions)) {
+    const candidates = HONORS_REWARDS.filter(entry => entry.stats.includes(stat) && entry.stats.every(key => open.includes(key)) && !offers.some(offer => offer.id === entry.id));
+    const entry = candidates[Math.floor(draw() * candidates.length)];
+    offers.push({ id: entry.id, amount: round(honorsRewardSize(gpa) + (2 * draw() - 1) * SCHOOL_BALANCE.honorsRewardSpread) });
+  }
+  return offers;
+}
+// Honors offered before record 052 saved only a rating; they keep this copy and
+// the old fixed amount.
 const MILESTONE_COPY = {
   strength: ['Summer sports camp', 'A sports camp leaves you stronger.'], attractiveness: ['A new wardrobe', 'New clothes and a haircut suit you.'],
   social: ['A big party', 'A celebration with friends brings you closer.'], creativity: ['An art and music kit', 'Hours of making things follow.'],
   health: ['A family hiking trip', 'Long hikes leave you fitter.'],
 };
 // The concrete options of a pending choice. School honors resolve their saved
-// stats; every other event uses its catalog choices.
+// rewards; every other event uses its catalog choices.
 export function pendingEventChoices(event, pending) {
   if (!event?.scheduled || !Array.isArray(pending?.options)) return event?.choices || [];
-  return pending.options.map((stat, index) => ({ id: event.choices[index].id, label: MILESTONE_COPY[stat][0], description: MILESTONE_COPY[stat][1], statChanges: { [stat]: SCHOOL_BALANCE.honorsReward } }));
+  return pending.options.map((option, index) => {
+    const id = event.choices[index].id;
+    if (typeof option === 'string') return { id, label: MILESTONE_COPY[option][0], description: MILESTONE_COPY[option][1], statChanges: { [option]: SCHOOL_BALANCE.honorsReward } };
+    const reward = honorsReward(option.id);
+    return { id, label: reward.label, description: reward.description, statChanges: honorsRewardChanges(reward, option.amount) };
+  });
 }
 // End of elementary and middle school: honors offer a choice of rewards; poor
 // grades bring a row at home. Deterministic, outside the five-event limit.
@@ -1150,7 +1174,7 @@ function schoolMilestone(state) {
   const gpa = state.school?.stages?.[stage?.id]?.gpa;
   if (!state.alive || !stage || stage.to !== age || stage === SCHOOL_BALANCE.stages.at(-1) || !Number.isFinite(gpa)) return;
   if (gpa >= SCHOOL_BALANCE.honorsGpa) {
-    const options = milestoneStats(state, stage.id, 'honors', SCHOOL_BALANCE.honorsStats.filter(key => state.stats[key] < 10)).slice(0, SCHOOL_BALANCE.honorsOptions);
+    const options = honorsOffers(state, stage.id, gpa);
     const event = EVENT_BY_ID.get(`school_${stage.id}_honors`);
     if (!options.length) return;
     state.pendingEvents.push({ eventId: event.id, age: state.age, options });
