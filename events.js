@@ -1,13 +1,13 @@
 // Fictional life-sim probabilities and consequences, not real-world risk estimates.
 // Each eligible event gets an independent yearly roll. The engine caps a year at five.
 // Low/high factors are curved so extreme traits matter much more than small changes.
-import { legacyFocusValue, focusMaxFor } from './focus-rules.js?v=big-moments';
-import { APTITUDE_EVENTS } from './cross-aptitude-events.js?v=big-moments';
-import { schoolActivity, activityEligible, gradeScore } from './school.js?v=big-moments';
-import { boostStatRates, statEventFactor } from './event-rates.js?v=big-moments';
-import { LIFE_PERSONAL_EVENTS } from './life-events.js?v=big-moments';
-import { aptitudeBounds } from './birth-conditions.js?v=big-moments';
-import { SCHOOL_BALANCE } from './balance.js?v=big-moments';
+import { legacyFocusValue, focusMaxFor } from './focus-rules.js?v=activity-results';
+import { APTITUDE_EVENTS } from './cross-aptitude-events.js?v=activity-results';
+import { schoolActivity, activityEligible, activityResult, gradeScore } from './school.js?v=activity-results';
+import { boostStatRates, statEventFactor } from './event-rates.js?v=activity-results';
+import { LIFE_PERSONAL_EVENTS } from './life-events.js?v=activity-results';
+import { aptitudeBounds } from './birth-conditions.js?v=activity-results';
+import { SCHOOL_BALANCE } from './balance.js?v=activity-results';
 
 const low = key => [key, 'low'];
 const high = key => [key, 'high'];
@@ -379,6 +379,20 @@ export const EVENTS = [
     { id: 'school_friends_outing', name: 'Friends invite you on an outing', description: 'Friends include you in a weekend outing, and shared games and conversation bring you closer.', activityFocus: 'social', ...change({ social: .2 }) },
     { id: 'family_recipe_lesson', name: 'A relative teaches you a family recipe', description: 'A relative teaches you a family recipe and lets you invent your own twist.', activityFocus: 'family', ...change({ creativity: .2 }) },
   ]),
+  // Record 053: results at either extreme. Rolled on the earned success of a
+  // current school activity: 'high' needs an A- or better and at least 1 point,
+  // 'low' a D+ or worse. Odds rise toward the extreme like a stat factor. An
+  // outcome never changes a stat that grades the activity (record 032).
+  ...group('Activity results', { minAge: 5, maxAge: 17, conditions: ['school'], baseChance: .01 }, [
+    { id: 'sports_most_valuable_player', name: 'Most valuable player', description: 'Your teammates vote you most valuable player, and younger students start copying your moves.', activityGrade: ['sports', 'high'], kind: 'positive', ...change({ social: .3 }) },
+    { id: 'sports_family_in_the_stands', name: 'Your family in the stands', description: 'Your family comes to watch you win the final and talks about it for weeks.', activityGrade: ['sports', 'high'], kind: 'positive', household: true, relationship: .3 },
+    { id: 'sports_dropped_from_squad', name: 'Dropped from the squad', description: 'Your coach drops you from the competition squad, and teammates stop saving you a seat on the bus.', activityGrade: ['sports', 'low'], kind: 'negative', ...change({ social: -.25 }) },
+    { id: 'sports_extra_drills', name: 'Extra drills ordered', description: 'Your coach orders extra drills after your poor results, taking time next year.', maxAge: 16, activityGrade: ['sports', 'low'], kind: 'negative', focusMinimums: { standard: { sports: 2 } }, years: 1 },
+    { id: 'club_regional_first_place', name: 'First place at regionals', description: 'You win first place at a regional competition, and classmates crowd around to see the trophy.', activityGrade: ['extracurricular', 'high'], kind: 'positive', ...change({ social: .3 }) },
+    { id: 'club_award_framed', name: 'An award on the wall', description: 'Your family frames your club award and shows it to every visitor.', activityGrade: ['extracurricular', 'high'], kind: 'positive', household: true, relationship: .3 },
+    { id: 'club_left_out', name: 'Left out of the competition', description: 'Your club leaves you out of its next competition, and the others travel without you.', activityGrade: ['extracurricular', 'low'], kind: 'negative', ...change({ social: -.25 }) },
+    { id: 'club_extra_practice', name: 'Extra practice required', description: 'Your club requires extra practice after your poor results, taking time next year.', maxAge: 16, activityGrade: ['extracurricular', 'low'], kind: 'negative', focusMinimums: { standard: { extracurricular: 2 } }, years: 1 },
+  ]),
   // These bands describe fictional gameplay states, not diagnoses. Everyday
   // setbacks, major disruptions, and help have different sizes and odds.
   ...group('Mental stability', { minAge: 5, maxAge: 84, minStability: 7, baseChance: .008, kind: 'positive', severity: 'minor', statFactors: [high('stability')] }, [
@@ -485,6 +499,19 @@ function activityFocusPoints(event, state) {
   return Number.isFinite(points) ? Math.max(0, Math.min(focusMaxFor(state, event.activityFocus), points)) : 0;
 }
 
+// Record 053: an activity result event needs a current, participating school
+// activity whose earned success is at the event's extreme. Excellence also
+// needs at least 1 point this year. An outcome that would change a stat
+// grading this activity cannot occur for it (record 032).
+function activityGradeReached(event, state) {
+  const [kind, direction] = event.activityGrade;
+  const result = state.age >= 5 && state.age < 18 ? activityResult(state, kind) : null;
+  if (!result) return false;
+  if (direction === 'high' ? !(result.success >= SCHOOL_BALANCE.activityExcellentSuccess && (state.focus?.[kind] ?? 0) >= 1)
+    : !(result.success < SCHOOL_BALANCE.activityPoorSuccess)) return false;
+  return !Object.keys(event.statChanges || {}).some(key => Object.hasOwn(result.activity.weights, key));
+}
+
 function eligible(event, state, job, stats) {
   if (state.age < event.minAge || state.age > (event.maxAge ?? Infinity)) return false;
   for (const [key, maximum] of Object.entries(event.maxStats || {})) {
@@ -508,6 +535,7 @@ function eligible(event, state, job, stats) {
     if (['sports', 'extracurricular'].includes(event.activityFocus)
         && !activityEligible(state, schoolActivity(event.activityFocus, state.school?.[event.activityFocus]?.id))) return false;
   }
+  if (event.activityGrade && !activityGradeReached(event, state)) return false;
   return (event.conditions || []).every(condition => {
     if (condition === 'school') return state.age >= 5 && state.age < 18;
     if (condition === 'poorSchoolGrade') return Boolean(state.school) && gradeScore(state.focus.work, stats.intelligence) < 70;
@@ -533,6 +561,7 @@ export function eventChances(state, stats, job) {
     let chance = inactive || !eligible(event, state, job, stats) ? 0 : event.baseChance * (event.rare ? 1 : PERSONAL_EVENT_RATE_MULTIPLIER);
     if (!chance) return { id: event.id, name: event.name, chance: 0 };
     if (event.activityFocus) chance *= activityFocusPoints(event, state);
+    if (event.activityGrade) chance *= statEventFactor(activityResult(state, event.activityGrade[0]).success, event.activityGrade[1]);
     const focusFactors = state.age < 5 && event.toddlerFocusFactors
       || state.age >= 5 && state.age < 18 && event.schoolFocusFactors || event.focusFactors || [];
     for (const key of focusFactors) chance *= .4 + (focus[key] ?? 0) * .25;

@@ -407,7 +407,7 @@ test('activity success projections use starting effective ratings without initia
     state.effects = [{ id: 'activity-support', name: 'Activity support', description: 'Saved support', years: 1,
       modifiers: { [stat]: 2 }, kind: 'positive' }];
     const activity = schoolActivity(kind, id);
-    for (const [previous, expected] of [[null, [4.4, 5, 5.6]], [6.25, [5.65, 6.25, 6.85]]]) {
+    for (const [previous, expected] of [[null, [3.6, 5, 5.6]], [6.25, [4.85, 6.25, 6.85]]]) {
       for (const points of [0, 1, 2]) {
         state.school[kind].success = previous;
         state.focus[kind] = points;

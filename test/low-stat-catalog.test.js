@@ -47,7 +47,7 @@ const anyChance = rates => 1 - rates.reduce((none, rate) => none * (1 - rate.cha
 test('six original minor definitions remain available without inventing consequences for retired incidents', () => {
   assert.equal(additions.length, 6);
   const ordinaryCatalog = EVENTS.filter(event => event.category !== 'Fame' && !event.supplemental);
-  assert.equal(ordinaryCatalog.length, 523, 'including four scheduled school milestones, the 93 everyday events of record 046 and the 74 big moments of record 052');
+  assert.equal(ordinaryCatalog.length, 531, 'including four scheduled school milestones, the 93 everyday events of record 046, the 74 big moments of record 052 and the 8 activity results of record 053');
   assert.equal(ordinaryCatalog.filter(event => event.choices).length, 75);
   for (const event of additions) {
     assert.equal(event.category, 'Everyday setbacks');

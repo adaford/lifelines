@@ -56,8 +56,8 @@ test('the third source point improves success before and after school while othe
   for (const age of [17, 18, 40]) for (const [kind, id] of [['sports', 'soccer'], ['extracurricular', 'chess']]) {
     const state = person(age, kind, id), activity = schoolActivity(kind, id), before = copy(state);
     assert.equal(activityEligible(state, activity), true);
-    assert.deepEqual([0, 1, 2, 3].map(points => activitySuccessChange(state, activity, points)), [-.6, 0, .6, 1.2]);
-    assert.deepEqual([0, 1, 2, 3].map(points => activitySuccessAfterYear(state, activity, null, points)), [4.4, 5, 5.6, 6.2]);
+    assert.deepEqual([0, 1, 2, 3].map(points => activitySuccessChange(state, activity, points)), [-1.4, 0, .6, 1.2], 'record 053: 0 points costs more than a point adds');
+    assert.deepEqual([0, 1, 2, 3].map(points => activitySuccessAfterYear(state, activity, null, points)), [3.6, 5, 5.6, 6.2]);
     assert.deepEqual(state, before, 'success reads preserve enrollment, fame, ratings, and RNG');
     const ordinary = { ...state, fame: null };
     assert.equal(activitySuccessChange(ordinary, activity, 3), .6);

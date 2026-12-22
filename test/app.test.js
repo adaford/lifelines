@@ -3500,8 +3500,9 @@ test('expected GPA respects study limits and hides while school progression is u
 
 test('expected activity success updates at each focus allocation without replacing earned grades or consuming RNG', async () => {
   for (const [age, previous, rating, bonus, letters] of [
-    [5, null, 3, 2, ['C-', 'C', 'C+']],
-    [17, 6.25, 5, 0, ['C+', 'B-', 'B']],
+    // Record 053: 0 points costs 1.4 for an average performer.
+    [5, null, 3, 2, ['D+', 'C', 'C+']],
+    [17, 6.25, 5, 0, ['C', 'B-', 'B']],
   ]) {
     const fixture=ageTo(createGame({seed:121}),age);
     fixture.conditions=[]; fixture.effects=[];
@@ -3640,7 +3641,7 @@ test('famous activity focus has three points, proportional fame signs, and succe
     for(let points=0;points<=3;points++) {
       if(points) ui.click(`${row} [data-delta="1"]`);
       assert.equal(ui.query(`${row} [data-stat="fame"] b`).textContent,['--','-','+','+++'][points]);
-      assert.equal(ui.query(`${row} .school-success-preview`).textContent,`Expected success ${['C-','C','C+','B-'][points]}`);
+      assert.equal(ui.query(`${row} .school-success-preview`).textContent,`Expected success ${['D+','C','C+','B-'][points]}`);
       assert.equal(ui.query(`${row} .school-enrollment-title span`).textContent,'Success C');
       assert.equal(ui.saved().school[kind].success,5);
       assert.equal(ui.saved().fame.rating,8);
@@ -4155,6 +4156,37 @@ test('sport offers explain the direction of height effects and activity help exp
   ui.click('.help-popup [data-action="close"]');
   assert.deepEqual(ui.saved(),before);
   assert.equal(ui.writes(),writes);
+});
+
+test('record 053: a note tops school activities with their college value, and activity help explains idle decline and result events', async () => {
+  const fixture=ageTo(createGame({seed:121}),10);
+  fixture.conditions=[]; fixture.effects=[]; fixture.focus=defaultFocus(fixture);
+  const ui=await mount(fixture),before=ui.saved(),writes=ui.writes();
+  const notes=ui.all('.activity-college-note');
+  assert.equal(notes.length,1);
+  assert.equal(notes[0].nextElementSibling.dataset.focusKey,'sports','the note sits at the top of Sports and Extracurriculars');
+  assert.equal(notes[0].previousElementSibling.dataset.focusKey,'self');
+  assert.match(notes[0].textContent,/^Sports and extracurriculars matter for getting into college, just like grades: a stronger result opens better colleges\. Only A- to A\+ can earn a scholarship, and it is never guaranteed\.$/);
+  assertNoMoneyDisplay(notes[0],'activity college note');
+  for(const topic of ['focus-sports','focus-extracurricular']) {
+    ui.click(`[data-topic="${topic}"]`);
+    const text=ui.query('.help-popup').textContent;
+    assert.match(text,/At 0 points, success falls each year unless the abilities it is graded on average 9 or more/);
+    assert.match(text,/An A- or better, with at least 1 point, can bring good events/);
+    assert.match(text,/a D\+ or worse can bring setbacks/);
+    assert.match(text,/Colleges count your better sports or extracurricular result, just like grades\. Only A- to A\+ can earn an activity scholarship, and it is never guaranteed/);
+    ui.click('.help-popup [data-action="close"]');
+  }
+  for(const tab of ['family','career']) {
+    ui.click(`.nav-list [data-tab="${tab}"]`);
+    assert.equal(ui.all('.activity-college-note').length,0);
+  }
+  assert.deepEqual(ui.saved(),before);
+  assert.equal(ui.writes(),writes);
+  for(const other of [createGame({seed:121}),ageTo(createGame({seed:121}),3),ageTo(createGame({seed:121}),19)]) {
+    const view=await mount(other);
+    assert.equal(view.all('.activity-college-note').length,0,`no school activity note at age ${other.age}`);
+  }
 });
 
 test('previously recorded school grades retain their letter and report after the grading correction', async () => {

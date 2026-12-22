@@ -1,7 +1,7 @@
-import { heightReference } from './growth.js?v=big-moments';
-import { fameActivityMatches } from './fame.js?v=big-moments';
-import { SCHOOL_BALANCE } from './balance.js?v=big-moments';
-import { activityProspect } from './activity-prospects.js?v=big-moments';
+import { heightReference } from './growth.js?v=activity-results';
+import { fameActivityMatches } from './fame.js?v=activity-results';
+import { SCHOOL_BALANCE } from './balance.js?v=activity-results';
+import { activityProspect } from './activity-prospects.js?v=activity-results';
 
 // Fictional school activities and success rules, independent of save mutation
 // and the gameplay RNG. The engine supplies effective ratings and any draw.
@@ -152,9 +152,21 @@ export function activityPerformance(person, selected) {
 export function activitySuccessChange(person, selected, points, randomDraw = 0) {
   if (!selected) return 0;
   const maximum = ['sports', 'extracurricular'].some(kind => fameActivityMatches(person, kind, selected.id)) ? 3 : 2;
-  return round(.35 * (activityPerformance(person, selected) - 5)
-    + .6 * (clamp(finite(points, 1), 0, maximum) - 1)
-    + clamp(finite(randomDraw), -3, 3) * .12, 2);
+  const effort = clamp(finite(points, 1), 0, maximum) - 1;
+  const { activityPerformanceStep, activityPointStep, activityIdleStep, activityNoiseStep } = SCHOOL_BALANCE;
+  // Record 053: an idle activity (0 points) slips unless performance is extremely high.
+  return round(activityPerformanceStep * (activityPerformance(person, selected) - 5)
+    + (effort < 0 ? activityIdleStep : activityPointStep) * effort
+    + clamp(finite(randomDraw), -3, 3) * activityNoiseStep, 2);
+}
+
+// Record 053: the earned success of a current, participating school activity,
+// or null when there is none yet (unreported, paused or not enrolled).
+export function activityResult(person, kind) {
+  const enrollment = person?.school?.[kind];
+  const selected = schoolActivity(kind, enrollment?.id);
+  if (!selected || !activityEligible(person, selected) || !Number.isFinite(enrollment.success)) return null;
+  return { activity: selected, success: enrollment.success, letter: activityGradeLetter(enrollment.success) };
 }
 
 export function activityEligible(person, selected) {

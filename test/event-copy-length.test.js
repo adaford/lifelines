@@ -15,7 +15,7 @@ const hasBaseline = existsSync(new URL('events.js', baselineUrl));
 
 test('every event, choice and age-specific narrative uses at most two concise sentences', t => {
   const before = structuredClone(events), report = auditEventCopy(events);
-  assert.equal(report.counts.definitions, 1244, 'including the 57 personal and 17 family big moments of record 052');
+  assert.equal(report.counts.definitions, 1252, 'including the 57 personal and 17 family big moments of record 052 and the 8 activity results of record 053');
   assert.equal(new Set(events.map(event => event.id)).size, events.length);
   assert.equal(report.counts.decisions, 81);
   assert.ok(report.counts.stageVariants > 3000, 'the limit applies to all authored age variants, not just the default description');

@@ -168,7 +168,7 @@ test('activity success rewards performance and focus with bounded supplied varia
   const person = pupil(), chess = schoolActivity('extracurricular', 'chess');
   person.stats.intelligence = 6;
   const before = copy(person);
-  assert.equal(activitySuccessChange(person, chess, 0), -.25);
+  assert.equal(activitySuccessChange(person, chess, 0), -1.05, 'record 053: idle success falls unless performance is 9 or more');
   assert.equal(activitySuccessChange(person, chess, 1), .35);
   assert.equal(activitySuccessChange(person, chess, 2), .95);
   for (const points of [0, 1, 2]) {

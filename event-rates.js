@@ -1,6 +1,6 @@
 // Event odds shared by every catalog. Game odds, not real-world estimates; the
 // knobs live in EVENT_BALANCE (balance.js). All functions are pure.
-import { EVENT_BALANCE as B } from './balance.js?v=big-moments';
+import { EVENT_BALANCE as B } from './balance.js?v=activity-results';
 
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 const hazard = chance => -Math.log1p(-chance);
@@ -51,9 +51,11 @@ export function eventCanOccur(event) {
   return Boolean(event) && !event.retired && eventHasConsequence(event);
 }
 
-// 'stat': caused by a rating, a relationship or school grades. 'fame': fame has
+// 'stat': caused by a rating, a relationship, school grades or activity results. 'fame': fame has
 // its own odds. 'random': everything else, including focus-driven incidents.
-const gradeEvent = event => ['good_grades', 'poor_grades'].includes(event.id) || (event.conditions || []).some(condition => /SchoolGrade$/.test(condition));
+// Record 053: activity result events are graded by activity success the same way.
+const gradeEvent = event => ['good_grades', 'poor_grades'].includes(event.id) || Boolean(event.activityGrade)
+  || (event.conditions || []).some(condition => /SchoolGrade$/.test(condition));
 export function eventClass(event) {
   if (event.requiresFame || event.fameKind) return 'fame';
   return event.statFactors?.length || event.relationshipFactor || event.maxStats || event.minStability !== undefined

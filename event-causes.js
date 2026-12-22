@@ -1,5 +1,7 @@
 // Read-only explanations for an event already selected by the ordinary rolls.
 // Capture these before the routine/outcomes; never infer old causes on reload.
+import { activityResult } from './school.js?v=activity-results';
+
 const labels = {
   health: 'Health', stability: 'Mental stability', attractiveness: 'Attractiveness',
   intelligence: 'Intelligence', strength: 'Strength', social: 'Social',
@@ -36,6 +38,11 @@ export function formatEventCause(cause, event) {
 
 export function eventStatCause(event, person, stats = person?.stats, householdLifestyle) {
   if (!event || !person) return '';
+  // Record 053: an activity result event is caused by the activity's earned grade.
+  if (event.activityGrade) {
+    const result = activityResult(person, event.activityGrade[0]);
+    return result ? `Your ${result.activity.name} success (${result.letter}) contributed to this event.` : '';
+  }
   const valueFor = key => key === 'lifestyle' ? event.subjectType ? householdLifestyle : person.lifestyle
     : key === 'relationship' ? person.relationship : stats?.[key];
   const factors = [...(event.statFactors || [])];

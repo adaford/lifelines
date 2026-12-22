@@ -104,6 +104,18 @@ export const SCHOOL_BALANCE = {
   // trained stat gets its unit divided by (number of trained stats) ** trainingSplit.
   trainingUnits: { strength: .3, social: .24, creativity: .24, intelligence: .225, attractiveness: .225, health: .105, stability: .3 },
   trainingSplit: 1,
+  // Activity success (0-10) changes each year by performanceStep * (performance - 5)
+  // plus pointStep for each focus point above 1, plus up to 3 * noiseStep of chance.
+  // Record 053: 0 points costs idleStep instead of pointStep, so an idle activity
+  // falls each year unless performance is 9 (5 + idleStep / performanceStep) or more.
+  activityPerformanceStep: .35,
+  activityPointStep: .6,
+  activityIdleStep: 1.4,
+  activityNoiseStep: .12,
+  // Record 053: results this extreme bring activity result events. Success 8 is
+  // an A-, the same bar as an activity scholarship; below 4 is a D+ or worse.
+  activityExcellentSuccess: 8,
+  activityPoorSuccess: 4,
 };
 
 // Health lost each year from old age (engine.js), from startAge on.
