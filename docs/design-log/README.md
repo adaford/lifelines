@@ -1,6 +1,6 @@
 # Design log
 
-Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 053 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
+Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 054 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
 
 Rules that predate the log are in [`docs/original-spec/`](../original-spec/): [agent-rules.md](../original-spec/agent-rules.md), [game-rules.md](../original-spec/game-rules.md) and [handoff.md](../original-spec/handoff.md).
 
@@ -50,7 +50,7 @@ Code: `focus-rules.js`, `choice-impacts.js`, `development.js`.
 
 Code: `school.js`.
 
-- Records: 053 (idle activities slip; A- or better and D+ or worse activity results bring events; a college note tops the activities), 052 (honors rewards follow the GPA, vary a little and can raise two ratings; yearly grades kept; report card and Career-tab grade lists), 051 (main page shows the current school and its cumulative GPA), 050 (both activities fit beside the neutral focuses), 047 (harder grade curve; Performance-only activity cards; career prospect 1–10), 042 (stage GPAs, end-of-stage rewards, first-year offers, training from success stats), 028 (expected activity success), 021 (random invitation sizes), 019 (Lifestyle-based invitations), 014 (expected GPA, inactivity effects), 013 (letter grades for activities), 010 (sport variety), 009 (participation units, height advantages, unrated first year), 007 (grades and enrollment).
+- Records: 054 (the college note above the activities is removed; activity help is two sentences), 053 (idle activities slip; A- or better and D+ or worse activity results bring events; a college note tops the activities), 052 (honors rewards follow the GPA, vary a little and can raise two ratings; yearly grades kept; report card and Career-tab grade lists), 051 (main page shows the current school and its cumulative GPA), 050 (both activities fit beside the neutral focuses), 047 (harder grade curve; Performance-only activity cards; career prospect 1–10), 042 (stage GPAs, end-of-stage rewards, first-year offers, training from success stats), 028 (expected activity success), 021 (random invitation sizes), 019 (Lifestyle-based invitations), 014 (expected GPA, inactivity effects), 013 (letter grades for activities), 010 (sport variety), 009 (participation units, height advantages, unrated first year), 007 (grades and enrollment).
 - 052 replaces the fixed +0.75 honors reward of 042 and the report-card arrow of 051.
 - Offer counts changed three times: five per category in 007, three in 010, Lifestyle-based in 019, and a random size around a Lifestyle median in 021. 009 replaces the activity training scale and starting success of 007.
 - 053 replaces the 0-point step of 007's success formula: 0 points costs 1.4 instead of 0.6, so only abilities averaging 9 or more hold an idle result.
@@ -60,7 +60,7 @@ Code: `school.js`.
 
 Code: `college.js`, `college-sports.js`, `housing.js`.
 
-- Records: 053 (the Focus note and College help say the better activity result counts like grades and scholarships need A- or better; rules unchanged), 037, 036.
+- Records: 054 (the Focus note is removed; College help keeps that rule in one sentence), 053 (the Focus note and College help say the better activity result counts like grades and scholarships need A- or better; rules unchanged), 037, 036.
 
 ### Careers and Lifestyle
 
@@ -119,7 +119,7 @@ Code: `growth.js`, `mortality.js`, `percentiles.js`, `percentile-reference.js`, 
 
 Code: `app.js`, `styles.css`, `display.js`, `profile-view.js`, `narrative.js`, `choice-impacts.js`.
 
-- Records: 053 (a college note above the school activity rows; activity and College help), 052 (report card shows this year's and the cumulative GPA; honors show the GPA; Career-tab yearly grades; no "YEARS OLD"; no parent Lifestyle in the year review), 051 (school name and cumulative GPA in the Focus panel), 047 (career prospect on activity cards and its help), 045 (How to play focus budgets follow `focusBudget`), 044 (crying preview lines and help; parent Health in the year review), 042 (parent Health, aligned parent bars, Career-tab GPA), 041, 039, 038 (dating potential and profiles), 036 (college and housing screens), 035 (career cards), 031, 030 (fame panel), 028, 027, 024, 023, 022, 016, 014, 013, 011 (perk rows).
+- Records: 054 (every `?` popup and explanation spot is one or two sentences; the activity note is removed; dead `stats` and `affinity` help deleted), 053 (a college note above the school activity rows; activity and College help), 052 (report card shows this year's and the cumulative GPA; honors show the GPA; Career-tab yearly grades; no "YEARS OLD"; no parent Lifestyle in the year review), 051 (school name and cumulative GPA in the Focus panel), 047 (career prospect on activity cards and its help), 045 (How to play focus budgets follow `focusBudget`), 044 (crying preview lines and help; parent Health in the year review), 042 (parent Health, aligned parent bars, Career-tab GPA), 041, 039, 038 (dating potential and profiles), 036 (college and housing screens), 035 (career cards), 031, 030 (fame panel), 028, 027, 024, 023, 022, 016, 014, 013, 011 (perk rows).
 - Original spec: "Preserve the game's intent" in agent-rules.md is the main layout specification; see also "Designed for phones" in game-rules.md and "Interface and validation" in handoff.md.
 
 ### Code structure
@@ -132,6 +132,7 @@ Newest first.
 
 | No. | Date | Record | Areas |
 | --- | --- | --- | --- |
+| 054 | 22 December 2026 | [Short help everywhere](054-short-help.md) | Interface, school, college |
 | 053 | 22 December 2026 | [Activity results and idle activities](053-activity-results-and-idle-activities.md) | School, focus, events, college, interface |
 | 052 | 22 December 2026 | [Big moments and graded rewards](052-big-moments-and-graded-rewards.md) | Events, school, saves, interface |
 | 051 | 20 December 2026 | [Cumulative GPA on the main page](051-cumulative-gpa-on-the-main-page.md) | School, interface |

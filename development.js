@@ -1,7 +1,7 @@
-import { MAX_FOCUS, DEFAULT_FOCUS, focusEffect, defaultFocus, focusMaxFor, focusNeutralFor, isSchoolActivityFocus } from './focus-rules.js?v=activity-results';
-import { currentSchoolActivity, currentSchoolEnrollment, activityEligible } from './school.js?v=activity-results';
-import { fameFocusKey, fameActivityMatches, fameLearningBonus } from './fame.js?v=activity-results';
-import { FOCUS_BALANCE, BIRTH_BALANCE, CRY_BALANCE } from './balance.js?v=activity-results';
+import { MAX_FOCUS, DEFAULT_FOCUS, focusEffect, defaultFocus, focusMaxFor, focusNeutralFor, isSchoolActivityFocus } from './focus-rules.js?v=short-help';
+import { currentSchoolActivity, currentSchoolEnrollment, activityEligible } from './school.js?v=short-help';
+import { fameFocusKey, fameActivityMatches, fameLearningBonus } from './fame.js?v=short-help';
+import { FOCUS_BALANCE, BIRTH_BALANCE, CRY_BALANCE } from './balance.js?v=short-help';
 // Ratings use the same scale throughout life. Balanced toddler activities use
 // TODDLER_FOCUS; core areas use 2, enrolled school activities use 1.
 // Existing ratings change only through practice, care, events, or aging.

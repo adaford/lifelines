@@ -135,7 +135,7 @@ async function verifyMenus({label,state}) {
     for(const tab of ['year','career','family','year']) click(`.nav-list [data-tab="${tab}"]`);
     if(state.age>=18) {
       click('.dating-potential [data-topic="dating-potential"]');
-      assert.match(document.querySelector('.help-popup').textContent,/weighted average/);
+      assert.match(document.querySelector('.help-popup').textContent,/Height, Attractiveness and Lifestyle count most/);
       click('.help-popup [data-action="close"]');
     }
     click('[data-action="menu"]');

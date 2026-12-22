@@ -1,17 +1,17 @@
 // Read-only validation for current and legacy saves. Migration stays in the
 // engine, where it can use the same generation and progression rules.
-import { JOBS } from './jobs.js?v=activity-results';
-import { EVENTS as PERSONAL_EVENTS } from './events.js?v=activity-results';
-import { FAMILY_EVENTS } from './family-events.js?v=activity-results';
-import { FAME_EVENTS } from './fame-events.js?v=activity-results';
-import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=activity-results';
-import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=activity-results';
-import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment, honorsReward, HONORS_REWARD_RANGE } from './school.js?v=activity-results';
-import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=activity-results';
-import { gestatingActor } from './relationships.js?v=activity-results';
-import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=activity-results';
-import { HOUSING_BALANCE } from './housing.js?v=activity-results';
-import { MAX_RESOURCES } from './lifestyle.js?v=activity-results';
+import { JOBS } from './jobs.js?v=short-help';
+import { EVENTS as PERSONAL_EVENTS } from './events.js?v=short-help';
+import { FAMILY_EVENTS } from './family-events.js?v=short-help';
+import { FAME_EVENTS } from './fame-events.js?v=short-help';
+import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=short-help';
+import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=short-help';
+import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment, honorsReward, HONORS_REWARD_RANGE } from './school.js?v=short-help';
+import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=short-help';
+import { gestatingActor } from './relationships.js?v=short-help';
+import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=short-help';
+import { HOUSING_BALANCE } from './housing.js?v=short-help';
+import { MAX_RESOURCES } from './lifestyle.js?v=short-help';
 
 // Inject engine-owned helpers rather than importing the engine back here.
 // Keeping these references shared prevents validation rules from drifting.

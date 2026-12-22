@@ -66,22 +66,23 @@ test('context help is a compact accessible dialog that returns focus without sav
 test('health, appearance, growth, crying, and household help contain the requested rules', async () => {
   const ui = await mount(createGame({seed:121}));
   const topics = [
-    ['strength',/A 7\.0\/10 baby is strong for a baby.*Exercise can maintain or raise this rating; inactivity can lower it/],
-    ['health',/Poor health raises disease risk and reduces childhood height gains/],
-    ['height',/Final height emerges from yearly growth.*14–18.*Poor health reduces new growth, never existing height/],
-    ['attractiveness',/During school years, Yourself focus can improve or reduce it.*after 30 for men and 22 for women/],
-    ['cry',/More crying \(4–5\) raises all your stats and lowers your parents’ Health, Mental stability and Relationship\. Less crying \(1–2\) does the opposite\. Level 3 changes nothing/],
-    ['lifestyle',/Until 18.*parents.*changing household lifestyle.*adult.*work, family and inheritance/],
+    ['strength',/Physical strength for your age, raised by exercise and lowered by inactivity\./],
+    ['health',/Self-care raises it, illness and aging lower it, and low Health raises disease risk\./],
+    ['height',/Growth comes from parents, health and chance, and it ends between 14 and 18\. Poor health slows new growth but never takes height away\./],
+    ['attractiveness',/Starts near its adult value; Yourself focus at school can shift it, and it fades after 30 for men and 22 for women\./],
+    ['cry',/More crying \(4–5\) raises your stats but wears on your parents’ Health, Mental stability and Relationship\. Less crying \(1–2\) does the reverse, and 3 changes nothing\./],
+    ['lifestyle',/Standard of living, from 0 to 10\. Until 18 you share your family’s; after that, work, family and inheritance shape it\./],
   ];
   for(const [topic,content] of topics) {
     ui.click(`.nav-list [data-tab="${'year'}"]`);
     ui.click(`[data-topic="${topic}"]`);
     assert.match(ui.query('.help-popup').textContent,content);
-    assert.ok(ui.query('.modal-body').textContent.split(/\s+/).length<100,`${topic} help should stay brief, including the affinity explanation`);
-    assert.ok(ui.all('.modal-body p').every(paragraph=>paragraph.textContent.split(/\s+/).length<60),`${topic} help paragraphs should stay brief`);
+    assertBriefHelp(ui,topic);
+    // Record 054: a stat popup adds one aptitude sentence only when your badge shows.
     if(['strength','health','attractiveness'].includes(topic)) {
-      assert.match(ui.query('.help-popup').textContent,/Changes need activity, care, events or aging/);
-      assert.match(ui.query('.help-popup').textContent,/Low ratings amplify existing gains without creating them/);
+      const value=ui.saved().aptitudes[topic];
+      assert.equal(/natural aptitude makes its yearly gains/.test(ui.query('.help-popup').textContent),Number.isInteger(value) && value!==0,`${topic} explains its badge only when one shows`);
+      assert.doesNotMatch(ui.query('.help-popup').textContent,/Changes need activity|Low ratings amplify/);
     }
     assertNoMoneyDisplay(ui.query('.help-popup'),`${topic} popup`);
     ui.click('.help-popup [data-action="close"]');
@@ -107,10 +108,10 @@ test('mechanics explanations live in help across childhood, college, and adult r
       }
       if(ui.all('[data-topic="focus"]').length) {
         ui.click('[data-topic="focus"]');
-        assert.match(ui.query('.help-popup').textContent,/default 2.*no focus-driven stat changes.*0 and 4 are three times as strong/);
+        assert.match(ui.query('.help-popup').textContent,/Share \d+ points.*2 is neutral\./);
         ui.click('.help-popup [data-action="close"]');
         ui.click('[data-topic="focus-self"]');
-        assert.match(ui.query('.help-popup').textContent,/Exercise, learning and self-care support strength/);
+        assert.match(ui.query('.help-popup').textContent,/Exercise, learning and self-care support your Strength, Creativity, Health and mental stability\./);
         ui.click('.help-popup [data-action="close"]');
       }
     }
@@ -128,7 +129,7 @@ test('parent profiles show career focus and employment without internal career p
   assert.match(dad.textContent,/Career focus\? 2\/5.*Retired/);
   assert.doesNotMatch(ui.query('.roots-panel').textContent,/3\.1415926|6\.2831853/);
   ui.click('.roots-panel [data-topic="parent-career"]');
-  assert.match(ui.query('.help-popup').textContent,/relevant abilities, career focus and experience.*advancement potential.*Job loss can set household support back/);
+  assert.match(ui.query('.help-popup').textContent,/Skills, career focus and experience drive their job progress and your household’s Lifestyle\. Losing a job sets the household back\./);
   assertNoMoneyDisplay(ui.query('.help-popup'),'parent career help');
 });
 
@@ -640,9 +641,8 @@ test('cry levels update the combined choice impact list without numeric deltas o
   assert.equal(ui.all('.stat-projection, .year-stats').length,0);
   assert.equal(ui.query('.status-strip [data-stat="intelligence"] .status-value').firstChild.textContent,'5.0');
   ui.click('.choice-impact-summary [data-topic="forecast"]');
-  assert.match(ui.query('.help-popup').textContent,/routine changes/);
-  assert.match(ui.query('.help-popup').textContent,/Activities, care, events and aging cause changes/);
-  assert.match(ui.query('.help-popup').textContent,/Yearly variation changes the size of routine effects without reversing them/);
+  assert.match(ui.query('.help-popup').textContent,/Plus and minus signs show how your choices should move each stat this year, compared with the other options\./);
+  assert.match(ui.query('.help-popup').textContent,/Events, aging and chance can still change the result\./);
   assert.doesNotMatch(ui.query('.help-popup').textContent,/Background development/);
   assert.doesNotMatch(ui.query('.help-popup').textContent,/Green:|Red:|segments|stat bars/);
   ui.click('.help-popup [data-action="close"]');
@@ -695,7 +695,7 @@ test('gender is visible next to the name and player height percentiles continue 
     assert.match(ui.query('.profile-height .height-percentile').textContent,/percentile/);
     assert.equal(ui.query('.profile-height .height-percentile').dataset.percentileKey,'height');
     ui.click('.profile-height');
-    assert.match(ui.query('.help-popup').textContent,/ending at 14–18/);
+    assert.match(ui.query('.help-popup').textContent,/ends between 14 and 18/);
     assert.doesNotMatch(ui.query('.help-popup').textContent,/Current position|This person has reached/);
     const adult=ageTo(grown,18);
     chooseEducation(adult,'work');
@@ -747,7 +747,8 @@ test('only height shows a percentile before eighteen without changing current va
       assert.equal(ui.all('[data-topic="percentiles"]').length,0,'height uses its own help rather than generic stat percentiles');
       if(age<18) {
         ui.click('.profile-height');
-        assert.match(ui.query('.help-popup').textContent,/Percentile compares simulated heights at your age/);
+        assert.match(ui.query('.help-popup').textContent,/ends between 14 and 18/);
+        assertBriefHelp(ui,'height');
         ui.click('.help-popup [data-action="close"]');
       }
     }
@@ -1216,10 +1217,10 @@ test('study headaches show a reduced budget for one full turn and preserve recor
   ui.click('.focus-row[data-focus-key="work"] [data-delta="1"]');
   assert.deepEqual(ui.saved(),planned,'the reduced total prevents an extra focus point');
   ui.click('[data-topic="focus-work"]');
-  assert.match(ui.query('.help-popup').textContent,/More study focus can increase study event chances/);
+  assert.match(ui.query('.help-popup').textContent,/Study raises Intelligence, Creativity and your grades, but costs some Social and mental stability\./);
   ui.click('.help-popup [data-action="close"]');
   ui.click('[data-topic="focus"]');
-  assert.match(ui.query('.help-popup').textContent,/More focus can increase related activity event chances/);
+  assert.match(ui.query('.help-popup').textContent,/Share \d+ points; School, Friends, Family and Yourself take 0–4, and 2 is neutral\./);
   ui.click('.help-popup [data-action="close"]');
   ui=await mount(planned);
   assert.deepEqual(ui.saved(),planned);
@@ -1391,8 +1392,9 @@ test('college cards show captured funding, scholarship and difficulty without ch
     assert.equal(card.querySelector('[data-action="education"]').disabled,!offer.affordable);
     assert.match(card.textContent,offer.scholarship?/scholarship/:/No scholarship offered/);
   }
+  const optionId=ui.query('[data-topic="college-option"]').dataset.id;
   ui.click('[data-topic="college-option"]');
-  assert.match(ui.query('.help-popup').textContent,/Offers and scholarships are saved/);
+  assert.equal(ui.query('.help-popup .modal-body').textContent,collegeById(optionId).description);
   ui.click('.help-popup [data-action="close"]');
   assert.deepEqual(ui.saved(),before);
   assert.equal(ui.writes(),writes);
@@ -1430,7 +1432,7 @@ test('college sport choices use the adult budget and show separate college repor
   // Record 047: a full budget no longer blocks joining; the point comes from the largest other focus.
   assert.equal(ui.query('[data-action="college-sport-join"][data-id="lacrosse"]').disabled,false);
   assert.doesNotMatch(ui.query('.modal-body').textContent,/Free one focus point/);
-  assert.match(ui.query('.modal-body').textContent,/Joining takes a point from your largest other focus when none is free/);
+  assert.equal(ui.query('.modal-body .form-note').textContent,'Your team shares your focus points. Switching sports resets your college success and ends fame from the old sport.');
   assert.match(ui.query('[data-offer-id="basketball"]').textContent,/Career prospect\??: 10\/10/);
   assert.doesNotMatch(ui.query('.modal-body').textContent,/Training:/);
   ui.click('[data-action="college-sport-join"][data-id="lacrosse"]');
@@ -1482,7 +1484,7 @@ test('housing panels explain temporary family support and homelessness without c
     if(status==='parents') assert.match(ui.query('.housing-detail').textContent,/1 year of family support remaining/);
     if(status==='homeless') assert.match(ui.query('.housing-detail').textContent,/health, social life and mental wellbeing/);
     ui.click('.housing-panel [data-topic="housing"]');
-    assert.match(ui.query('.help-popup').textContent,/sufficient reserves.*up to three years.*privacy.*dating/s);
+    assert.match(ui.query('.help-popup').textContent,/Work, savings or college pay for a place to live, and a parent may host you for up to three years\. Without stable housing, your health, social life and mental stability suffer\./);
     ui.click('.help-popup [data-action="close"]');
     assert.deepEqual(ui.saved(),fixture);
     assert.equal(ui.writes(),writes);
@@ -1543,7 +1545,7 @@ test('college sports focus help states the actual shared budget and required enr
   assert.equal(validateSave(fixture),true);
   const ui=await mount(fixture), before=ui.saved();
   ui.click('[data-topic="focus"]');
-  assert.match(ui.query('.help-popup').textContent,/Share 8 points.*Core focuses use 0.4.*College sports use 0.2/s);
+  assert.match(ui.query('.help-popup').textContent,/Share 8 points; core focuses take 0–4, and 2 is neutral\. College sports take 0–2\./);
   assert.doesNotMatch(ui.query('.help-popup').textContent,/across 5 focuses, up to 4 each/);
   ui.click('.help-popup [data-action="close"]');
   assert.equal(ui.query('[data-action="college-sport-options"]').disabled,true);
@@ -1553,11 +1555,10 @@ test('college sports focus help states the actual shared budget and required enr
   fixture.fame={kind:'sports',activityId:'soccer',rating:7,support:0,startedAge:18};
   const famous=await mount(fixture);
   famous.click('[data-topic="focus"]');
-  assert.match(famous.query('.help-popup').textContent,/College sports use 0.3/);
+  assert.match(famous.query('.help-popup').textContent,/College sports take 0–3\./);
   famous.click('.help-popup [data-action="close"]');
   famous.click('[data-topic="focus-sports"]');
-  assert.match(famous.query('.help-popup').textContent,/much harder to earn than high-school success/);
-  assert.match(famous.query('.help-popup').textContent,/Points 0.1 reduce fame; 2.3 build it/);
+  assert.match(famous.query('.help-popup').textContent,/College success is much harder to earn than at school\. Points 2–3 build your fame and 0–1 lower it; leaving the sport ends it\./);
   assert.deepEqual(famous.saved(),fixture);
 });
 
@@ -1618,6 +1619,21 @@ function assertCareerOffers(ui, count) {
     }
     assertNoMoneyDisplay(card, job.name);
   }
+}
+
+// Record 054: every help popup is one or two short sentences. Timed effect
+// lines list current modifiers rather than explain a rule, so they are skipped.
+function sentenceCount(text) {
+  // A lone ? ("Tap ? for details") names the help button, not a sentence end.
+  return (String(text).match(/(?<=\S)[.!?](?=\s|$)/g) || []).length;
+}
+
+function assertBriefHelp(ui, context) {
+  const prose=ui.all('.help-popup .modal-body p').map(paragraph=>paragraph.textContent.trim()).filter(text=>!/\(\d+ years? remaining\)$/.test(text));
+  const text=prose.join(' ');
+  assert.ok(prose.length,`${context} help has text`);
+  assert.ok(sentenceCount(text)<=2,`${context} help uses at most two sentences: ${text}`);
+  assert.ok(text.split(/\s+/).length<=45,`${context} help stays short: ${text}`);
 }
 
 function assertNoMoneyDisplay(element, context) {
@@ -1753,9 +1769,7 @@ describe('Dating and family DOM integration', {concurrency:false},()=>{
         assert.ok(Math.abs(parseFloat(meter.firstChild.style.width)-expected*10)<1e-9);
         assert.equal(ui.query('.dating-potential-value').firstChild.textContent,expected.toFixed(1));
         ui.click('.dating-potential [data-topic="dating-potential"]');
-        assert.match(ui.query('.help-popup').textContent,/Height, Attractiveness and Lifestyle each carry one full share/);
-        assert.match(ui.query('.help-popup').textContent,/Intelligence, Strength, Social, Creativity, Health and Mental stability each carry one fifth/);
-        assert.match(ui.query('.help-popup').textContent,/percentile among adults.*no score guarantees/s);
+        assert.match(ui.query('.help-popup').textContent,/Height, Attractiveness and Lifestyle count most, and your other six ratings count a little\. A higher score means more meetings and better matches\./);
         ui.click('.help-popup [data-action="close"]');
       }
       if(fixture.partner) assert.ok(ui.query('.partner-panel'));
@@ -2140,7 +2154,7 @@ describe('Lifelines DOM integration', { concurrency: false }, () => {
         ui.click('[data-action="focus"][data-key="work"][data-delta="1"]');
         ui.click('[data-topic="toddler-focus"]');
         assert.match(ui.query('.help-popup').textContent,/10 points.*4 each/);
-        assert.match(ui.query('.help-popup').textContent,/default 2.*no activity-driven stat changes/);
+        assert.match(ui.query('.help-popup').textContent,/up to 4 each; 2 is neutral\./);
         ui.click('.help-popup [data-action="close"]');
         const persisted=ui.saved();
         ui=await mount(persisted);
@@ -2387,7 +2401,8 @@ describe('Lifelines DOM integration', { concurrency: false }, () => {
     ui.click('.menu-list [data-action="help"]');
     assert.equal(ui.all('[role="dialog"]').length, 1);
     assert.deepEqual(ui.all('.help-item h4').map(heading=>heading.textContent), ['Babies','Each year','School','Stats','Events','Work','Family']);
-    assert.match(ui.query('.help-grid').textContent,/Share 10 points as a toddler, 10 as a school student and 8 as an adult\..*both use 0–2 points, starting at 1/);
+    assert.match(ui.query('.help-grid').textContent,/Share 10 points as a toddler, 10 at school and 8 as an adult\. Most focuses take 0–4 points, and 2 is neutral\./);
+    for(const item of ui.all('.help-item p')) assert.ok(sentenceCount(item.textContent)<=2,`How to play stays at two sentences: ${item.textContent}`);
     assert.equal(ui.document.body.style.overflow, 'hidden');
     ui.click('.modal [data-action="close"]');
     assert.equal(ui.all('[role="dialog"]').length, 0);
@@ -3266,10 +3281,10 @@ test('school controls expose the new activities, requested effects and help thro
   ui.click('[data-action="focus"][data-key="extracurricular"][data-delta="1"]');
   assert.deepEqual(ui.all('.focus-row[data-focus-key="extracurricular"] .choice-impact').map(entry=>entry.dataset.stat).sort(),['creativity','social']);
   ui.click('[data-topic="focus-sports"]');
-  assert.match(ui.query('.help-popup').textContent,/Each sport trains the stats it is graded on/);
+  assert.match(ui.query('.help-popup').textContent,/Your sport trains the stats it is graded on/);
   ui.click('.help-popup [data-action="close"]');
   ui.click('[data-topic="focus-self"]');
-  assert.match(ui.query('.help-popup').textContent,/Attractiveness, Health and your mental stability/);
+  assert.match(ui.query('.help-popup').textContent,/Personal care supports your Attractiveness, Health and mental stability\./);
 });
 
 test('old school reviews retain four recorded choices while current controls gain six', async () => {
@@ -3302,7 +3317,7 @@ test('School GPA displays letter grades and help without changing the report whe
     assert.equal(ui.query('.school-grade > strong').getAttribute('aria-label'),`Cumulative GPA ${letter}`);
     assert.match(ui.query('.school-grade').textContent,/Cumulative GPA.*So far in elementary school/);
     ui.click('[data-topic="school-gpa"]');
-    assert.match(ui.query('.help-popup').textContent,/Study effort sets your yearly grade, with Intelligence adjusting it.*same grade with less study.*updates after each school year/);
+    assert.match(ui.query('.help-popup').textContent,/Study and Intelligence set your yearly grade, and each school stage keeps its own GPA\./);
     ui.click('.help-popup [data-action="close"]');
     assert.equal(ui.writes(),writes);
     assert.deepEqual(ui.saved(),before);
@@ -3606,11 +3621,10 @@ test('fame profile separates learning and household bonuses, stays on Year, and 
   assert.equal(ui.all('.fame-card .aptitude').length,0);
   assert.equal(ui.query('.status-strip [data-stat="social"] .aptitude').getAttribute('aria-label'),'Natural aptitude +1');
   ui.click('.fame-card [data-topic="fame"]');
-  assert.match(ui.query('.help-popup').textContent,/Maintain fame through Sports focus.*Fame can end each year.*Lower ratings increase that risk/);
-  assert.match(ui.query('.help-popup').textContent,/separately from natural aptitude.*Leaving fame ends these bonuses/);
+  assert.match(ui.query('.help-popup').textContent,/More Sports focus builds fame and less lowers it, with a \d+% chance this year that it ends\. Fame boosts your Social growth and household Lifestyle\./);
   ui.click('.help-popup [data-action="close"]');
   ui.click('.status-strip [data-topic="social"]');
-  assert.match(ui.query('.help-popup').textContent,/\+5 Social learning ability from fame is separate from natural aptitude/);
+  assert.match(ui.query('.help-popup').textContent,/Fame and your \+1 natural aptitude make its yearly gains bigger and losses smaller\./);
   ui.click('.help-popup [data-action="close"]');
   for(const tab of ['family','career']) {
     ui.click(`.nav-list [data-tab="${tab}"]`);
@@ -3749,7 +3763,7 @@ test('school starts with N/A through planning and reload, then shows only the fi
   assert.equal(ui.all('.school-report').length,0);
   const before=ui.saved(),writes=ui.writes();
   ui.click('[data-topic="school-gpa"]');
-  assert.match(ui.query('.help-popup').textContent,/The grade updates after each school year.*each keep a cumulative GPA.*Only the high school GPA counts for college/);
+  assert.match(ui.query('.help-popup').textContent,/each school stage keeps its own GPA\. Good grades earn rewards, and only the high school GPA counts for college\./);
   assert.doesNotMatch(ui.query('.help-popup').textContent,/starting grade/i);
   ui.click('.help-popup [data-action="close"]');
   assert.deepEqual(ui.saved(),before);
@@ -4134,7 +4148,7 @@ test('paused activities retain N/A while saved numeric success displays its earn
   assert.deepEqual(ui.saved(),before,'saved numeric success is never replaced with an ungraded value');
 });
 
-test('sport offers explain the direction of height effects and activity help explains the positive training steps', async () => {
+test('sport offers explain the direction of height effects and activity help names what each activity trains', async () => {
   const fixture=ageTo(createGame({seed:121}),10);
   fixture.conditions=[]; fixture.effects=[]; fixture.focus=defaultFocus(fixture);
   fixture.school.offers.sports=['wrestling','swimming','basketball'];
@@ -4145,48 +4159,63 @@ test('sport offers explain the direction of height effects and activity help exp
   assert.match(ui.query('.school-offer[data-offer-id="basketball"]').textContent,/Performance: Strength, Taller height/);
   ui.click('[role="dialog"] [data-action="close"]');
   ui.click('[data-topic="focus-sports"]');
-  assert.match(ui.query('.help-popup').textContent,/Higher Lifestyle brings more frequent offers and more options/);
-  assert.match(ui.query('.help-popup').textContent,/Active training gives \+ at 1 point and \+\+ at 2/);
-  assert.match(ui.query('.help-popup').textContent,/No sport, paused participation, or 0 points gives - Strength and - Social only/);
-  assert.match(ui.query('.help-popup').textContent,/graded F- through A\+/);
+  assert.match(ui.query('.help-popup').textContent,/Your sport trains the stats it is graded on; skipping it lowers Strength and Social/);
   ui.click('.help-popup [data-action="close"]');
   ui.click('[data-topic="focus-extracurricular"]');
-  assert.match(ui.query('.help-popup').textContent,/graded F- through A\+/);
-  assert.match(ui.query('.help-popup').textContent,/No extracurricular or 0 points gives - Creativity and - Intelligence only/);
+  assert.match(ui.query('.help-popup').textContent,/Your activity trains the stats it is graded on; skipping it lowers Creativity and Intelligence/);
   ui.click('.help-popup [data-action="close"]');
   assert.deepEqual(ui.saved(),before);
   assert.equal(ui.writes(),writes);
 });
 
-test('record 053: a note tops school activities with their college value, and activity help explains idle decline and result events', async () => {
+test('record 054: school activities carry no inline note, and their help is two short sentences', async () => {
   const fixture=ageTo(createGame({seed:121}),10);
   fixture.conditions=[]; fixture.effects=[]; fixture.focus=defaultFocus(fixture);
   const ui=await mount(fixture),before=ui.saved(),writes=ui.writes();
-  const notes=ui.all('.activity-college-note');
-  assert.equal(notes.length,1);
-  assert.equal(notes[0].nextElementSibling.dataset.focusKey,'sports','the note sits at the top of Sports and Extracurriculars');
-  assert.equal(notes[0].previousElementSibling.dataset.focusKey,'self');
-  assert.match(notes[0].textContent,/^Sports and extracurriculars matter for getting into college, just like grades: a stronger result opens better colleges\. Only A- to A\+ can earn a scholarship, and it is never guaranteed\.$/);
-  assertNoMoneyDisplay(notes[0],'activity college note');
-  for(const topic of ['focus-sports','focus-extracurricular']) {
+  assert.equal(ui.all('.activity-college-note, .focus-note').length,0,'the record 053 note above Sports is removed');
+  assert.equal(ui.query('.focus-row[data-focus-key="self"]').nextElementSibling.dataset.focusKey,'sports');
+  for(const [topic,activity,losses] of [['focus-sports','sport','Strength and Social'],['focus-extracurricular','activity','Creativity and Intelligence']]) {
     ui.click(`[data-topic="${topic}"]`);
-    const text=ui.query('.help-popup').textContent;
-    assert.match(text,/At 0 points, success falls each year unless the abilities it is graded on average 9 or more/);
-    assert.match(text,/An A- or better, with at least 1 point, can bring good events/);
-    assert.match(text,/a D\+ or worse can bring setbacks/);
-    assert.match(text,/Colleges count your better sports or extracurricular result, just like grades\. Only A- to A\+ can earn an activity scholarship, and it is never guaranteed/);
+    assert.equal(ui.query('.help-popup .modal-body').textContent,`Your ${activity} trains the stats it is graded on; skipping it lowers ${losses}, and at 0 points your success can slip. Strong results help with college and can earn a scholarship at A- or better.`);
+    assertBriefHelp(ui,topic);
     ui.click('.help-popup [data-action="close"]');
-  }
-  for(const tab of ['family','career']) {
-    ui.click(`.nav-list [data-tab="${tab}"]`);
-    assert.equal(ui.all('.activity-college-note').length,0);
   }
   assert.deepEqual(ui.saved(),before);
   assert.equal(ui.writes(),writes);
-  for(const other of [createGame({seed:121}),ageTo(createGame({seed:121}),3),ageTo(createGame({seed:121}),19)]) {
-    const view=await mount(other);
-    assert.equal(view.all('.activity-college-note').length,0,`no school activity note at age ${other.age}`);
+});
+
+test('record 054: every help popup across a life uses one or two short sentences', async () => {
+  const press=element=>element.dispatchEvent(new globalThis.window.Event('click',{bubbles:true,cancelable:true}));
+  const collegeSport=fundCollegeOptions(ageTo(createGame({seed:121}),18));
+  collegeSport.conditions=[]; collegeSport.effects=[];
+  assert.equal(chooseEducation(collegeSport,'college').ok,true);
+  collegeSport.focus={work:2,social:2,family:2,self:1};
+  assert.equal(joinCollegeSport(collegeSport,'soccer').ok,true);
+  const fixtures=[createGame({seed:121}),ageTo(createGame({seed:121}),3),ageTo(createGame({seed:121}),10),fameFixture('sports',15),fameFixture('personal',15),fameFixture('extracurricular',25),fundCollegeOptions(ageTo(createGame({seed:124}),18)),collegeSport,careerDisplayFixture(),partnerFixture(),encounterFixture()];
+  const seen=new Set();
+  for(const fixture of fixtures) {
+    if(fixture.yearSummary) fixture.yearSummary.dismissed=true;
+    const ui=await mount(fixture),before=ui.saved(),writes=ui.writes();
+    for(const tab of ['year','career','family']) {
+      ui.click(`.nav-list [data-tab="${tab}"]`);
+      const count=ui.all('[data-action="topic-help"]').length;
+      for(let index=0;index<count;index++) {
+        const button=ui.all('[data-action="topic-help"]')[index];
+        seen.add(button.dataset.topic);
+        press(button);
+        assertBriefHelp(ui,`age ${fixture.age} ${tab} ${button.dataset.topic}`);
+        ui.click('.help-popup [data-action="close"]');
+      }
+    }
+    assert.deepEqual(ui.saved(),before,'reading help never changes the life');
+    assert.equal(ui.writes(),writes);
   }
+  for(const topic of ['cry','forecast','health','stability','attractiveness','intelligence','strength','social','creativity','lifestyle','height','parents','parent-career','job','toddler-focus','toddler-work','toddler-social','toddler-creative','toddler-family','toddler-self','focus','focus-work','focus-social','focus-family','focus-self','focus-sports','focus-extracurricular','school-gpa','fame','college','college-option','college-grades','college-sports','career','career-potential','career-progress','relationship','marriage','pregnancy','dating','dating-potential']) assert.ok(seen.has(topic),`the sweep reaches ${topic}`);
+  const sport=await mount(collegeSport);
+  sport.click('[data-action="college-sport-options"]');
+  assert.ok(sentenceCount(sport.query('.modal-body .form-note').textContent)<=2);
+  sport.click('.modal-body [data-topic="career-prospect"]');
+  assertBriefHelp(sport,'career-prospect');
 });
 
 test('previously recorded school grades retain their letter and report after the grading correction', async () => {
@@ -4269,7 +4298,7 @@ test('Electronics and crafts show the expected signs at every allocation', async
   fixture.stats.intelligence=5;
   const ui=await mount(fixture),before=ui.saved();
   ui.click('[data-topic="toddler-focus"]');
-  assert.match(ui.query('.help-popup').textContent,/Arts & crafts Intelligence shows one minus at 0, no effect at 1–3, and one plus at 4/);
+  assert.match(ui.query('.help-popup').textContent,/2 is neutral\. The signs beside each activity show what more or less changes\./);
   ui.click('.help-popup [data-action="close"]');
   const social=['++','+',null,'-','--'];
   const intelligence=['----','--',null,'++','++++'];
@@ -4488,9 +4517,7 @@ test('perk affinity totals beyond the base range stay visible on player, dating 
       assert.equal(ui.all('.status-strip [data-stat="intelligence"] .aptitude').length,0,'neutral affinity remains hidden');
       assert.equal(ui.query('.profile-bar [data-condition-id="physical_resilience"] .birth-condition-effect').textContent,'+1 Health affinity','the perk shows its contribution, not the +4 total');
       ui.click('.status-strip [data-topic="health"]');
-      assert.match(ui.query('.help-popup').textContent,/affinity badge already includes perk effects/);
-      assert.match(ui.query('.help-popup').textContent,/Generated base aptitude ranges from −3 to \+3; perks can take the total beyond that range/);
-      assert.match(ui.query('.help-popup').textContent,/Each perk lists only its own contribution/);
+      assert.match(ui.query('.help-popup').textContent,/Your \+4 natural aptitude makes its yearly gains bigger and losses smaller\./);
       ui.click('.help-popup [data-action="close"]');
       ui.click('.nav-list [data-tab="family"]');
       for(const person of [fixture.parents[0],other]) {
@@ -4500,7 +4527,7 @@ test('perk affinity totals beyond the base range stay visible on player, dating 
         assert.equal(card.querySelector('[data-condition-id="physical_resilience"] .birth-condition-effect').textContent,'+1 Health affinity');
         assert.equal(card.querySelector('[data-condition-id="stress_reactivity"] .birth-condition-effect').textContent,'-1 Mental stability affinity');
         ui.click(`[data-person-id="${person.id}"] [data-topic="health"]`);
-        assert.match(ui.query('.help-popup').textContent,/affinity badge already includes perk effects/);
+        assert.match(ui.query('.help-popup').textContent,/A plus badge is natural aptitude that makes yearly gains bigger and losses smaller; a minus badge does the reverse\./);
         ui.click('.help-popup [data-action="close"]');
       }
       assert.deepEqual(ui.saved(),fixture,'viewing profiles and help must preserve ratings, affinities, history and RNG');
@@ -4548,7 +4575,9 @@ test('perks show separate named rows and affinity effects across Year and family
   assert.equal(ui.all('.birth-conditions button').length,0,'perk effects need no help buttons');
   assert.doesNotMatch(perkList.textContent,/at birth|\+\.5|\+\.7/,'perks describe affinity changes, not old direct rating bonuses');
   ui.click('[data-topic="intelligence"]');
-  assert.match(ui.query('.help-popup').textContent,/Perk affinities adjust natural aptitude, not current ratings/);
+  const intelligenceAptitude=ui.saved().aptitudes.intelligence;
+  assert.ok(Number.isInteger(intelligenceAptitude) && intelligenceAptitude!==0,'the perk fixture shows an Intelligence badge');
+  assert.ok(ui.query('.help-popup').textContent.includes(`Your ${intelligenceAptitude>0?'+':''}${intelligenceAptitude} natural aptitude makes its yearly gains ${intelligenceAptitude>0?'bigger and losses smaller':'smaller and losses bigger'}.`));
   ui.click('.help-popup [data-action="close"]');
   ui.click('.nav-list [data-tab="family"]');
   for(const [person,condition] of [[fixture.parents[0],'low_energy'],[fixture.partner,'high_energy'],[fixture.children[0],'autism']]) {
@@ -4707,11 +4736,11 @@ test('mental stability odds identify event impact and the affected parent withou
   assert.deepEqual(ui.saved(),saved); assert.equal(ui.writes(),writes);
   ui.click('[data-action="close"]');
   ui.click('[data-topic="stability"]');
-  assert.match(ui.query('.help-popup').textContent,/2 or less.*major crises.*7 or more.*Treatment and recovery/);
+  assert.match(ui.query('.help-popup').textContent,/Higher means calmer; rest and relationships raise it, and very low ratings can bring crises\./);
   assert.deepEqual(ui.saved(),saved); assert.equal(ui.writes(),writes);
   ui.click('.help-popup [data-action="close"]');
   ui.click('[data-topic="parents"]');
-  assert.match(ui.query('.help-popup').textContent,/Gains need care, activity or an event.*Low ratings amplify existing gains.*Zero Family time contributes a loss/);
+  assert.match(ui.query('.help-popup').textContent,/Their health, mental stability and careers shape your childhood, and Family focus supports them\./);
   assert.deepEqual(ui.saved(),saved); assert.equal(ui.writes(),writes);
 });
 
@@ -4755,8 +4784,7 @@ test('low-stat odds show live meaningful events and omit empty outcomes without 
       assert.equal(empty.chance,0,`${id} has no current consequence`);
       assert.ok(!ui.all('.odds-row').some(row=>row.textContent.includes(empty.name)),`${id} must not appear as a possible event`);
     }
-    assert.match(ui.query('.modal-body').textContent,/Each event rolls separately; at most five occur per year/);
-    assert.match(ui.query('.modal-body').textContent,/Events without possible effects are excluded; outcomes that would change nothing when they resolve are skipped\. Major crises remain rarer/);
+    assert.equal(ui.query('.modal-body .section-description').textContent,'Each event rolls on its own, and at most five happen in a year. Your age, focus and ratings shift these odds.');
     assert.doesNotMatch(ui.query('.modal-body').textContent,/roughly every other year/);
     assert.deepEqual(ui.saved(),saved); assert.equal(ui.writes(),writes);
   }
@@ -4808,11 +4836,10 @@ test('career potential and income-supported Lifestyle ceilings remain distinct f
   assertNoMoneyDisplay(ui.query('#app'),'career potential');
   const writes=ui.writes();
   ui.click('[data-job-id="plumber"] [data-topic="career-potential"]');
-  assert.match(ui.query('.help-popup').textContent,/opportunities within the role.*not a guaranteed outcome/);
-  assert.match(ui.query('.help-popup').textContent,/savings, inheritance, Fame/);
+  assert.match(ui.query('.help-popup').textContent,/Its Lifestyle ceiling is the most this job can support\./);
   ui.click('.help-popup [data-action="close"]');
   ui.click('.current-career [data-topic="career-progress"]');
-  assert.match(ui.query('.help-popup').textContent,/change of role starts a new path/);
+  assert.match(ui.query('.help-popup').textContent,/How far you have advanced in this role\. Strong performance raises it, and a new role starts over\./);
   ui.click('.help-popup [data-action="close"]');
   assert.deepEqual(ui.saved(),before); assert.equal(ui.writes(),writes);
   ui=await mount(ui.saved()); ui.click('[data-tab="career"]');
@@ -4844,7 +4871,7 @@ test('Lifestyle near ten stays below the maximum in live profiles, reviews and c
   assert.equal(ui.query('.profile-lifestyle .status-value').firstChild.textContent,'9.9');
   assert.equal(ui.query('.profile-lifestyle [role="meter"]').getAttribute('aria-valuenow'),'9.9');
   ui.click('[data-topic="lifestyle"]');
-  assert.match(ui.query('.help-popup').textContent,/9.9 to 10.0 far harder/);
+  assert.match(ui.query('.help-popup').textContent,/Standard of living, from 0 to 10\./);
   ui.click('.help-popup [data-action="close"]');
   ui.click('[data-tab="career"]');
   assert.equal(ui.query('.lifestyle-summary strong').firstChild.textContent,'9.9');
