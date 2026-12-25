@@ -9,6 +9,7 @@ import { familyEventChances } from '../family-events.js';
 import { heightReference } from '../growth.js';
 import { standardFocusCoefficients, standardFocusPractice, schoolFocusEffects, schoolAppearanceChange } from '../development.js';
 import { changedRating } from '../rating-changes.js';
+import { dropHeirlooms, ratingsBeforeHeirlooms } from './helpers/heirlooms.js';
 
 const copy = value => structuredClone(value);
 const steady = { mortalityRandom: () => 1, growthRandom: () => 0, parentCareerRandom: () => 1 };
@@ -35,6 +36,9 @@ function offered(state, kind, id) {
 function join(state, kind, id) {
   offered(state, kind, id);
   assert.equal(enrollSchoolActivity(state, kind, id).ok, true);
+  // Record 055: joining a team earns First Team Sneakers (+0.1 Strength). These
+  // tests measure activities at the ratings they set, so it is set aside.
+  dropHeirlooms(state);
 }
 function quietYear(state, growthRandom = () => 0) {
   for (let attempt = 0; attempt < 500; attempt++) {
@@ -77,7 +81,8 @@ test('school inactivity uses category losses while positive points retain each e
     if (id === 'modeling' && points === 0) assert.equal(schoolAppearanceChange(state), 0, 'skipping modeling has no appearance penalty');
     assert.deepEqual(state, before, 'reading maps and previews preserves saved selections, success, and RNG');
     const forecast = annualForecast(state);
-    assert.deepEqual(quietYear(state).yearSummary.stats, forecast.stats, `${kind} ${id} at ${points}: actual mean year follows the same map`);
+    // Record 055: a year on a team ends with First Team Sneakers, which the forecast does not preview.
+    assert.deepEqual(ratingsBeforeHeirlooms(quietYear(state).yearSummary), forecast.stats, `${kind} ${id} at ${points}: actual mean year follows the same map`);
   }
 });
 
@@ -107,7 +112,7 @@ test('unjoined and paused school activities apply one general loss unit without 
   }
   paused.focus.sports = 0;
   const pausedForecast = annualForecast(paused), advanced = quietYear(paused);
-  assert.deepEqual(advanced.yearSummary.stats, pausedForecast.stats);
+  assert.deepEqual(ratingsBeforeHeirlooms(advanced.yearSummary), pausedForecast.stats);
   assert.equal(advanced.school.sports.success, null, 'inactivity losses do not fabricate participation or success');
 });
 

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { defaultFocus } from '../focus-rules.js';
 import { createSchoolRecord } from '../school.js';
 import { createGame, effectiveStats, annualForecast, advanceYear, EVENTS, resolveEventChoice, migrateSave, validateSave, haveChild, succeed } from '../engine.js';
+import { withoutHeirlooms } from './helpers/heirlooms.js';
 
 const effect = (id, modifiers, years = 2) => ({ id, name: id, description: '', years, modifiers, kind: 'positive' });
 
@@ -60,7 +61,8 @@ test('new event results merge permanent gains and preserve existing temporary am
   try {
     assert.equal(resolveEventChoice(state, 'test', event.id).ok, true);
     assert.equal(state.stats.intelligence, changedRating(8.4, .5));
-    assert.equal(effectiveStats(state).intelligence, Math.round((changedRating(8.4, .5) + .5) * 100) / 100);
+    // Record 055: 9.4 Intelligence at school also earns an heirloom, which is set aside here.
+    assert.equal(effectiveStats(withoutHeirlooms(state)).intelligence, Math.round((changedRating(8.4, .5) + .5) * 100) / 100);
     assert.match(state.history[0].text, /Your intelligence 8\.9 → /);
     assert.doesNotMatch(state.history[0].text, /Temporary effects/);
     assert.deepEqual(state.effects[0].modifiers, { intelligence: .5 });

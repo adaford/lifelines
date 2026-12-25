@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import * as game from '../engine.js';
 import { stageGrades } from '../school.js';
+import { withoutHeirlooms } from './helpers/heirlooms.js';
 
 // The runtime frozen just before record 052. It lives only in local checkouts,
 // so this test skips without it.
@@ -52,7 +53,8 @@ test('honors and grades saved by the runtime before record 052 load and resolve 
       const now = copy(loaded), then = copy(old);
       assert.equal(game.resolveEventChoice(now, choice, pending.eventId).ok, true);
       assert.equal(baseline.resolveEventChoice(then, choice, pending.eventId).ok, true);
-      assert.equal(encoded(now), encoded(then), `${choice} resolves exactly as it did`);
+      // Record 055: finishing with honors now also earns the Honor Roll Card; nothing else differs.
+      assert.equal(encoded(withoutHeirlooms(now)), encoded(then), `${choice} resolves exactly as it did`);
     }
 
     const next = copy(loaded);

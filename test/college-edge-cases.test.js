@@ -4,6 +4,7 @@ import { createGame, chooseEducation, advanceYear, annualForecast, joinCollegeSp
   setFocus, validateSave, migrateSave, JOBS } from '../engine.js';
 import { createCollegeOffers } from '../college.js';
 import { defaultFocus } from '../focus-rules.js';
+import { ratingsBeforeHeirlooms } from './helpers/heirlooms.js';
 
 const copy = value => structuredClone(value);
 const calm = { eventRandom: () => 1, mortalityRandom: () => 1, growthRandom: () => 0,
@@ -112,7 +113,8 @@ test('graduating without a school record fits famous sport focus when funded fac
   assert.equal(state.housing.status, 'homeless');
   assert.equal(state.focus.sports, 0, 'campus equipment no longer satisfies the sport requirement');
   assert.equal(state.fame.activityId, 'lacrosse', 'a paused source remains captured');
-  assert.deepEqual(state.yearSummary.stats, forecast.stats);
+  // Record 055: the forecast previews no heirloom; this hand-built life is handed several at the year's end.
+  assert.deepEqual(ratingsBeforeHeirlooms(state.yearSummary), forecast.stats);
   assert.equal(state.lifestyle, forecast.lifestyle.after);
   assert.equal(validateSave(state), true);
   assert.deepEqual(migrateSave(copy(state)), state);

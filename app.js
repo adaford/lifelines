@@ -5,26 +5,27 @@ import {
   effectiveStats, eventOdds, mortalityOdds, stage, migrateSave, chooseEducation,
   offeredJobs, offeredColleges, joinCollegeSport, leaveCollegeSport, needsEducationChoice, pendingEventSubject, pendingEventChoices, focusLimits, focusMinimums, focusLimitDetails, caregivers,
   relationshipOdds, meetingChances, datingPotential, proposalChance, pregnancyChance, oneNightChance,
-  respondToEncounter, proposeMarriage, endRelationship, normalizeSurname, heightPercentile, statPercentiles
-} from './engine.js?v=short-help';
-import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=short-help';
-import { legacyLifeEventCopies } from './life-event-copy-history.js?v=short-help';
-import { formatEventCause } from './event-causes.js?v=short-help';
-import { eventDescriptionAtAge } from './life-events.js?v=short-help';
-import { annotateNarrative } from './narrative.js?v=short-help';
-import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=short-help';
-import { avatar, genderBadge, parentLabel } from './profile-view.js?v=short-help';
+  respondToEncounter, proposeMarriage, endRelationship, normalizeSurname, heightPercentile, statPercentiles,
+  HEIRLOOMS, HEIRLOOM_BONUS, heirloomById
+} from './engine.js?v=heirlooms';
+import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=heirlooms';
+import { legacyLifeEventCopies } from './life-event-copy-history.js?v=heirlooms';
+import { formatEventCause } from './event-causes.js?v=heirlooms';
+import { eventDescriptionAtAge } from './life-events.js?v=heirlooms';
+import { annotateNarrative } from './narrative.js?v=heirlooms';
+import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=heirlooms';
+import { avatar, genderBadge, parentLabel } from './profile-view.js?v=heirlooms';
 
-import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=short-help';
-import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa, stageGrades, schoolYearName } from './school.js?v=short-help';
-import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=short-help';
-import { collegeSportSuccessAfterYear } from './college-sports.js?v=short-help';
-import { housingDetails } from './housing.js?v=short-help';
-import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=short-help';
-import { getBirthConditions } from './birth-conditions.js?v=short-help';
-import { initialCareerProgress } from './career-rules.js?v=short-help';
-import { lifestyleDisplayValue } from './lifestyle.js?v=short-help';
-import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=short-help';
+import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=heirlooms';
+import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa, stageGrades, schoolYearName } from './school.js?v=heirlooms';
+import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=heirlooms';
+import { collegeSportSuccessAfterYear } from './college-sports.js?v=heirlooms';
+import { housingDetails } from './housing.js?v=heirlooms';
+import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=heirlooms';
+import { getBirthConditions } from './birth-conditions.js?v=heirlooms';
+import { initialCareerProgress } from './career-rules.js?v=heirlooms';
+import { lifestyleDisplayValue } from './lifestyle.js?v=heirlooms';
+import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=heirlooms';
 
 const SAVE_KEY = 'lifelines.save.v1';
 const app = document.querySelector('#app');
@@ -39,12 +40,15 @@ let toastTimer;
 let mustNameFamily = false;
 let modalLocked = false;
 let showingYearSummary = false;
+// Heirlooms that actions have just earned, waiting to join the next toast.
+let heirloomNews = [];
 let state = loadGame();
 
 const icons = {
   year: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
   career: '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12q9 5 18 0M12 12v4"/>',
   family: '<circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6M18 14q4 1 3 7"/>',
+  heirlooms: '<path d="M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/>',
   character: '<circle cx="12" cy="7" r="4"/><path d="M4 22v-3a8 8 0 0 1 16 0v3"/>',
   arrow: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
   sprout: '<path d="M12 22V10M12 16C2 16 2 7 2 7s10-1 10 9ZM12 11C12 2 22 3 22 3s1 9-10 8Z"/>',
@@ -175,6 +179,10 @@ function loadGame() {
       const parsed = migrateSave(JSON.parse(raw));
       if (parsed) return parsed;
       loadNotice = 'Your saved game could not be read. A fresh life is ready.';
+      // Heirlooms are permanent (record 055): an unreadable life still hands
+      // on a collection that is itself intact.
+      mustNameFamily = true;
+      return createGame({ heirlooms: JSON.parse(raw)?.heirlooms });
     }
   } catch { saveAvailable = false; loadNotice = 'Browser saving is unavailable. You can still play and export a save.'; }
   mustNameFamily = true;
@@ -250,10 +258,10 @@ function render() {
     <section class="profile-bar" aria-label="Your life"><div class="portrait">${avatar(state)}</div><div class="profile-copy"><p class="eyebrow">GENERATION ${state.generation}</p><div class="profile-name-row"><h1 class="person-name">${esc(state.name)}</h1></div><div class="profile-identity">${genderBadge(state)}<button class="profile-height" data-stat="height" data-action="topic-help" data-topic="height" data-id="${esc(state.id)}" aria-haspopup="dialog" aria-label="Height ${heightDescription(state.height,state.age)}. Open help."><strong class="status-value">${formatHeight(state.height,state.age)}</strong>${percentiles?percentileTag(percentiles,'height'):state.age>=18?'<span class="height-percentile">Adult height</span>':''}</button></div>${profileLifestyleView()}</div><div class="profile-age"><strong><span class="sr-only">Age </span>${state.age}</strong>${state.age<2?'':`<p class="profile-stage">${state.age<5?'Toddler':state.age<18?'Student':state.education.status==='college'?'College student':career()?.name || 'Finding a path'}</p>`}</div>${birthConditionsView(state)}</section>
     <div class="status-strip" aria-label="At a glance">${DISPLAY_STATS.map(skill=>[skill.key,skill.label,stats[skill.key]]).map(([key,label,value])=>`<button class="status-pill" data-stat="${key}" data-action="topic-help" data-topic="${key}" data-id="${esc(state.id)}" aria-haspopup="dialog" aria-label="${label} ${number(value)} out of 10.${Number.isInteger(state.aptitudes[key]) && state.aptitudes[key]!==0?` Natural aptitude ${aptitude(state.aptitudes[key])}.`: ''} ${esc(statEffectDescription(key))} Open help."><span class="status-label">${label}${statEmoji(key)}</span><span class="status-reading"><strong class="status-value">${number(value)}<small>/10</small></strong>${aptitudeBadge(state.aptitudes[key])}${statEffectBadge(key)}</span>${ratingBar(label,value,key)}</button>`).join('')}</div>
     ` : ''}
-      <main class="main-column" id="main-content">${activeTab==='career'||isYear&&!stageNames[lifeStage]?'':`<div class="chapter-heading"><h2>${isYear ? stageNames[lifeStage] : ({family:'A life, connected'}[activeTab])}<span style="color:var(--orange)">.</span></h2></div>`}
+      <main class="main-column" id="main-content">${activeTab==='career'||isYear&&!stageNames[lifeStage]?'':`<div class="chapter-heading"><h2>${isYear ? stageNames[lifeStage] : ({family:'A life, connected',heirlooms:'Handed down'}[activeTab])}<span style="color:var(--orange)">.</span></h2></div>`}
       ${isYear?datingPotentialView()+fameView():''}${isYear&&familyCareProfiles().length?`<section class="panel parent-status-panel">${parentStatusView()}</section>`:''}${eventDecisionView()}${state.ended ? endPanel() : ''}${state.needsSuccession ? successionPanel() : ''}
-      ${activeTab==='year' ? yearView() : activeTab==='career' ? careerView() : familyView()}</main>
-    <footer class="bottom-dock" aria-label="Game controls">${isYear?advanceControls():''}<nav class="nav-list" aria-label="Game sections">${[['year','Year'],['career','Career'],['family','Family']].map(([id,label])=>`<button class="nav-button ${activeTab===id?'active':''}" data-action="tab" data-tab="${id}" ${activeTab===id?'aria-current="page"':''}><span class="nav-icon">${icon(id)}</span><span class="nav-label">${label}</span>${id==='family'&&state.children.length?`<span class="nav-count">${state.children.length}</span>`:''}</button>`).join('')}</nav></footer>
+      ${activeTab==='year' ? yearView() : activeTab==='career' ? careerView() : activeTab==='heirlooms' ? heirloomsView() : familyView()}</main>
+    <footer class="bottom-dock" aria-label="Game controls">${isYear?advanceControls():''}<nav class="nav-list" aria-label="Game sections">${[['year','Year'],['career','Career'],['family','Family'],['heirlooms','Heirlooms']].map(([id,label])=>`<button class="nav-button ${activeTab===id?'active':''}" data-action="tab" data-tab="${id}" ${activeTab===id?'aria-current="page"':''}><span class="nav-icon">${icon(id)}</span><span class="nav-label">${label}</span>${id==='family'&&state.children.length?`<span class="nav-count">${state.children.length}</span>`:''}</button>`).join('')}</nav></footer>
   </div>`;
 }
 
@@ -291,7 +299,9 @@ function outcomeLines(outcome, subject, pending) {
   const change = (label,start,end) => `${label} ${beforeAfter({before:start,after:end},/lifestyle/i.test(label)?lifestyleNumber:number)}`;
   const permanentKeys = [...new Set([...Object.keys(outcome.statChanges || {}),...Object.keys(outcome.playerChanges || {}),...Object.keys(outcome.modifiers || {})])];
   const before = effectiveStats(state);
-  const afterPermanent = effectiveStats({ ...preview, effects: state.effects });
+  // Preview the choice itself, as the journal will record it: an heirloom the
+  // choice would earn is announced afterwards, not counted here.
+  const afterPermanent = effectiveStats({ ...preview, effects: state.effects, heirlooms: state.heirlooms });
   const changes = permanentKeys.map(key => change(skillLabel(key),before[key],afterPermanent[key]));
   if (outcome.fameAction === 'start' && preview.fame) changes.push(`Begin ${fameSource(preview.fame)}${preview.fame.kind==='personal'?'':' fame'}`);
   if (outcome.fameChange && state.fame && preview.fame) changes.push(change('Fame',state.fame.rating,preview.fame.rating));
@@ -503,12 +513,19 @@ function fameReviewView(report) {
   return `<section class="fame-review" aria-label="Fame review"><h3>Fame</h3><p>${esc(source)} <strong>${result}</strong></p></section>`;
 }
 
+// Record 055: the year's new heirlooms sit under the ratings they raised.
+function heirloomReviewView(ids) {
+  const earned = (ids || []).map(heirloomById).filter(Boolean);
+  if (!earned.length) return '';
+  return `<section class="year-review-heirlooms" aria-label="Heirlooms earned"><h3>${earned.length===1?'Heirloom':'Heirlooms'} earned</h3><ul>${earned.map(item=>`<li data-heirloom="${esc(item.id)}"><span class="heirloom-glyph" data-emoji="${item.emoji}" aria-hidden="true"></span><span><strong>${esc(item.name)}</strong><small>${statChangeText(`${signedModifier(HEIRLOOM_BONUS)} ${esc(skillLabel(item.stat))}`,1)}</small></span></li>`).join('')}</ul></section>`;
+}
+
 function yearSummaryModal() {
   const summary=state.yearSummary;
   if (!summary || summary.dismissed) return;
   // Record 052: the parents' list leaves out Lifestyle, because the household
   // Lifestyle already appears with your own changes. Saved reviews keep it.
-  openModal(`Age ${summary.fromAge} → ${summary.toAge}`, `${schoolReportView(summary.school)}${fameReviewView(summary.fame)}${yearDecisionsView(summary.decisions)}${changesView(summary.stats,summary.lifestyle,summary.height,summary.fromAge,summary.toAge)}${summary.parents?.length?`<details class="forecast-parents" open><summary>Parents & guardians</summary>${summary.parents.map(parent=>`<p><strong>${narrativeText(parent.name)}</strong><span>${parent.health?`Health${statEmoji('health')} ${coloredBeforeAfter(parent.health)}<br>`:''}Mental stability${statEmoji('stability')} ${coloredBeforeAfter(parent.stability)}<br>Relationship${statEmoji('relationship')} ${coloredBeforeAfter(parent.relationship)}</span></p>`).join('')}</details>`:''}${yearEventsView(summary)}${state.pendingEvents.length?'<p class="form-note">Decisions waiting.</p>':''}`, '<button class="button primary" data-action="close">Continue '+icon('arrow')+'</button>');
+  openModal(`Age ${summary.fromAge} → ${summary.toAge}`, `${schoolReportView(summary.school)}${fameReviewView(summary.fame)}${yearDecisionsView(summary.decisions)}${changesView(summary.stats,summary.lifestyle,summary.height,summary.fromAge,summary.toAge)}${heirloomReviewView(summary.heirlooms)}${summary.parents?.length?`<details class="forecast-parents" open><summary>Parents & guardians</summary>${summary.parents.map(parent=>`<p><strong>${narrativeText(parent.name)}</strong><span>${parent.health?`Health${statEmoji('health')} ${coloredBeforeAfter(parent.health)}<br>`:''}Mental stability${statEmoji('stability')} ${coloredBeforeAfter(parent.stability)}<br>Relationship${statEmoji('relationship')} ${coloredBeforeAfter(parent.relationship)}</span></p>`).join('')}</details>`:''}${yearEventsView(summary)}${state.pendingEvents.length?'<p class="form-note">Decisions waiting.</p>':''}`, '<button class="button primary" data-action="close">Continue '+icon('arrow')+'</button>');
   showingYearSummary=true;
   modalRoot.querySelector('.modal').classList.add('year-review-modal');
   modalRoot.querySelector('.modal-backdrop').classList.add('year-review-backdrop');
@@ -867,6 +884,40 @@ function familyView() {
     ${state.lineage.length?`<section class="panel"><div class="panel-heading"><h3>Those who came before</h3><span class="tag">${state.lineage.length} CHAPTERS</span></div><div class="legacy-list">${state.lineage.map(p=>`<div class="legacy-card"><strong>${esc(p.name)}</strong><span>Generation ${esc(p.generation ?? '—')} · Age ${esc(p.age ?? '—')}</span></div>`).join('')}</div></section>`:''}`;
 }
 
+// Record 055: the trophy hall. One case for each rating, in the order ratings
+// appear everywhere else; two shelves of five, easiest first. Every place is a
+// button, so a keepsake still to be earned can be inspected too.
+const HEIRLOOM_TIER_LABELS = { mild: 'Mild', moderate: 'Moderate', hard: 'Hard', severe: 'Severe' };
+const heldHeirloom = id => (state.heirlooms || []).find(record => record.id === id) || null;
+function heirloomTile(item) {
+  const earned = Boolean(heldHeirloom(item.id));
+  return `<button type="button" class="heirloom-tile ${earned?'earned':'locked'}" data-action="heirloom" data-id="${esc(item.id)}" aria-haspopup="dialog" aria-label="${esc(item.name)}, ${earned?'earned':'not yet earned'}"><span class="heirloom-glyph" data-emoji="${item.emoji}" aria-hidden="true"></span></button>`;
+}
+function heirloomsView() {
+  const total = HEIRLOOMS.length, held = HEIRLOOMS.filter(item => heldHeirloom(item.id)).length;
+  const cases = DISPLAY_STATS.map(stat => {
+    const items = HEIRLOOMS.filter(item => item.stat === stat.key);
+    const earned = items.filter(item => heldHeirloom(item.id)).length;
+    const shelves = [];
+    for (let index = 0; index < items.length; index += 5) shelves.push(items.slice(index, index + 5));
+    return `<section class="heirloom-case" data-stat="${stat.key}" aria-label="${esc(stat.label)} heirlooms"><div class="heirloom-case-heading"><h4>${esc(stat.label)}${statEmoji(stat.key)}</h4><span class="heirloom-case-count">${earned} of ${items.length}${earned?` · ${statChangeText(signedModifier(earned*HEIRLOOM_BONUS),1)}`:''}</span></div>${shelves.map(shelf=>`<div class="heirloom-shelf">${shelf.map(heirloomTile).join('')}</div>`).join('')}</section>`;
+  }).join('');
+  return `<section class="panel heirloom-summary"><div class="panel-heading"><h3>${labelWithHelp('Heirlooms','heirlooms')}</h3><span class="tag">${held} OF ${total}</span></div><div class="budget-track heirloom-progress" role="img" aria-label="${held} of ${total} heirlooms earned"><span style="width:${total?held/total*100:0}%"></span></div></section><div class="heirloom-hall">${cases}</div>`;
+}
+
+function heirloomModal(id) {
+  const item = heirloomById(id);
+  if (!item) return;
+  const record = heldHeirloom(id);
+  openModal(esc(item.name), `<div class="heirloom-display ${record?'earned':'locked'}"><span class="heirloom-glyph" data-emoji="${item.emoji}" aria-hidden="true"></span></div><p class="heirloom-bonus">${statChangeText(`${signedModifier(HEIRLOOM_BONUS)} ${esc(skillLabel(item.stat))}`,1)}${statEmoji(item.stat)}<span class="tag">${HEIRLOOM_TIER_LABELS[item.tier] || ''}</span></p><p class="heirloom-challenge">${esc(item.challenge)}</p>${record
+    ? `<p class="heirloom-story">${esc(item.story)}</p><p class="heirloom-earned">Earned by ${esc(record.name)} at age ${record.age}, generation ${record.generation}.</p>`
+    : '<p class="heirloom-status">Not yet earned.</p>'}`);
+  modalRoot.querySelector('.modal').classList.add('help-popup','heirloom-popup');
+  modalRoot.querySelector('.modal').setAttribute('aria-describedby','heirloom-content');
+  modalRoot.querySelector('.modal-body').id='heirloom-content';
+  modalRoot.querySelector('.modal-backdrop').classList.add('help-popup-backdrop');
+}
+
 function endPanel() {
   return `<section class="panel"><div class="panel-heading"><h3>A life, fully lived.</h3><span class="tag">AGE ${state.age}</span></div><p class="section-description">${narrativeText(state.name)}’s story has come to a close. </p><button class="button primary" data-action="new">Begin another story ${icon('arrow')}</button></section>`;
 }
@@ -877,6 +928,12 @@ function successionPanel() {
 
 function toast(message, error = false) {
   clearTimeout(toastTimer);
+  // Only one toast shows at a time, so new heirlooms join the next message.
+  if (!error && heirloomNews.length) {
+    const notice = heirloomNews.length===1 ? `Heirloom earned: ${heirloomNews[0].name}.` : `${heirloomNews.length} heirlooms earned.`;
+    message = message ? `${message} ${notice}` : notice;
+    heirloomNews = [];
+  }
   document.querySelector('#toast-root').innerHTML = `<div class="toast ${error?'error':''}">${icon(error?'help':'check')}<span>${esc(formatStatNarrative(message,state))}</span></div>`;
   toastTimer = setTimeout(()=>{document.querySelector('#toast-root').innerHTML='';},4500);
 }
@@ -909,11 +966,11 @@ function menuModal() {
 }
 
 function newLifeModal(initial = false) {
-  openModal(initial?'A new life':'Begin a new family?', `${initial?'':'<p class="section-description">This replaces your saved life.</p>'}<label class="field-label" for="new-surname">Family surname <span class="muted">(optional)</span></label><input class="text-input" id="new-surname" maxlength="30" placeholder="Random if blank" autocomplete="family-name" autocapitalize="words"><label class="field-label" for="new-name">First name <span class="muted">(optional)</span></label><input class="text-input" id="new-name" maxlength="19" placeholder="Random if blank" autocomplete="given-name" autocapitalize="words">`, `${initial?'':'<button class="button secondary" data-action="close">Cancel</button>'}<button class="button primary" data-action="confirm-new">Begin ${icon('arrow')}</button>`, initial);
+  openModal(initial?'A new life':'Begin a new family?', `${initial?'':`<p class="section-description">This replaces your saved life.${state.heirlooms?.length?' Your heirlooms carry over.':''}</p>`}<label class="field-label" for="new-surname">Family surname <span class="muted">(optional)</span></label><input class="text-input" id="new-surname" maxlength="30" placeholder="Random if blank" autocomplete="family-name" autocapitalize="words"><label class="field-label" for="new-name">First name <span class="muted">(optional)</span></label><input class="text-input" id="new-name" maxlength="19" placeholder="Random if blank" autocomplete="given-name" autocapitalize="words">`, `${initial?'':'<button class="button secondary" data-action="close">Cancel</button>'}<button class="button primary" data-action="confirm-new">Begin ${icon('arrow')}</button>`, initial);
 }
 
 function navigate(tab) {
-  if (!['year','career','family'].includes(tab)) return;
+  if (!['year','career','family','heirlooms'].includes(tab)) return;
   if (modalRoot.firstElementChild) closeModal();
   activeTab = tab;
   render();
@@ -981,7 +1038,8 @@ function topicHelpModal(topic, id) {
     'dating-potential': ['Dating potential', ['Height, Attractiveness and Lifestyle count most, and your other six ratings count a little. A higher score means more meetings and better matches.']],
     marriage: ['Marriage', ['Propose once a year; a closer relationship and more years together make a yes more likely.']],
     pregnancy: ['Pregnancy', ['Age, health and pregnancy capability affect the odds, and marriage raises them. A baby arrives the next year.']],
-    inheritance: ['Retirement & inheritance', ['You can pass the story on from 65 and must by 85 or at death: a child first, then a sibling, then an unrelated child. Children share the inheritance equally; otherwise your heir receives it.']]
+    inheritance: ['Retirement & inheritance', ['You can pass the story on from 65 and must by 85 or at death: a child first, then a sibling, then an unrelated child. Children share the inheritance equally; otherwise your heir receives it.']],
+    heirlooms: ['Heirlooms', [`Complete a challenge to earn its heirloom for good; tap any place in the hall to see how. Each one adds ${signedModifier(HEIRLOOM_BONUS)} to its rating for every character you play.`]]
   };
   let entry = help[topic];
   if(topic==='college-option') {
@@ -1027,9 +1085,12 @@ function oddsModal() {
 }
 
 function update(action, successMessage) {
+  const held = state.heirlooms?.length || 0;
   const result = action();
   if (result?.ok===false) { toast(result.reason || 'That choice isn’t available yet.',true); return; }
   save(); render();
+  // The collection only ever grows, in earning order (record 055).
+  heirloomNews.push(...(state.heirlooms || []).slice(held).map(record => heirloomById(record.id)).filter(Boolean));
   if (successMessage) toast(successMessage);
   return result;
 }
@@ -1084,7 +1145,8 @@ document.addEventListener('click', event => {
     const result = update(()=>advanceYear(state));
     if (!result?.ok) return;
     yearSummaryModal();
-    if (showingYearSummary) return;
+    // The review lists the year's heirlooms itself, so no toast repeats them.
+    if (showingYearSummary) { heirloomNews=[]; return; }
     if (state.pendingEvents.length) { focusEventDecision(); return; }
     if (!state.ended&&!state.needsSuccession) app.querySelector('[data-action="advance"]')?.focus({preventScroll:true});
     toast(state.ended?'A life complete. Your journal is saved.':state.needsSuccession?'It’s time to choose the next generation.':`Hello, ${state.age}. A new year begins.`);
@@ -1121,6 +1183,7 @@ document.addEventListener('click', event => {
   if (action==='confirm-heir') { closeModal(); activeTab='year'; update(()=>succeed(state,button.dataset.id),'A new generation. The same story.'); }
   if (action==='history') { showAllHistory=!showAllHistory; render(); }
   if (action==='topic-help') { topicHelpModal(button.dataset.topic,button.dataset.id); modalReturnFocus=button; }
+  if (action==='heirloom') { heirloomModal(button.dataset.id); modalReturnFocus=button; }
   if (action==='help') helpModal();
   if (action==='odds') oddsModal();
   if (action==='close') closeModal();
@@ -1128,7 +1191,8 @@ document.addEventListener('click', event => {
   if (action==='confirm-new') {
     const surname=normalizeSurname(modalRoot.querySelector('#new-surname').value);
     const firstName=modalRoot.querySelector('#new-name').value.trim();
-    state=createGame({surname,firstName}); mustNameFamily=false; modalLocked=false;
+    // Heirlooms belong to the player, so a new family starts with them (record 055).
+    state=createGame({surname,firstName,heirlooms:state.heirlooms}); mustNameFamily=false; modalLocked=false; heirloomNews=[];
     activeTab='year'; showAllHistory=false; encounterIndex=0; closeModal(); save(); render(); toast('Welcome to the '+state.familyName+' family.');
   }
   if (action==='export') {
@@ -1152,8 +1216,12 @@ document.addEventListener('change', async event => {
   try {
     const incoming = migrateSave(JSON.parse(await file.text()));
     if (!incoming) throw new Error('Invalid save');
-    openModal('Restore this story?', `<p>Replace your current life with <strong>${esc(incoming.name)}</strong>, age ${incoming.age}, generation ${incoming.generation}?</p>`, '<button class="button secondary" data-action="close">Cancel</button><button class="button primary" id="restore-save">Restore life</button>');
-    document.querySelector('#restore-save').addEventListener('click',()=>{closeModal(); state=incoming; activeTab='year';save();render();yearSummaryModal();toast('Your story is restored.');},{once:true});
+    // A restored story brings its own heirlooms, exactly as it was exported;
+    // say so when that would leave some of the current ones behind.
+    const kept = new Set((incoming.heirlooms || []).map(record => record.id));
+    const left = (state.heirlooms || []).filter(record => !kept.has(record.id)).length;
+    openModal('Restore this story?', `<p>Replace your current life with <strong>${esc(incoming.name)}</strong>, age ${incoming.age}, generation ${incoming.generation}?</p>${left?`<p class="restore-heirlooms">That story does not hold ${left===1?'one of your heirlooms':`${left} of your heirlooms`}; restoring it leaves ${left===1?'it':'them'} behind.</p>`:''}`, '<button class="button secondary" data-action="close">Cancel</button><button class="button primary" id="restore-save">Restore life</button>');
+    document.querySelector('#restore-save').addEventListener('click',()=>{closeModal(); state=incoming; heirloomNews=[]; activeTab='year';save();render();yearSummaryModal();toast('Your story is restored.');},{once:true});
   } catch { toast('This file isn’t a valid Lifelines save.',true); }
 });
 

@@ -1,39 +1,41 @@
 // Lifelines: deterministic, browser-independent simulation rules.
 // All public actions mutate their state and return { ok, reason? }.
-import { createSaveValidator } from './save-schema.js?v=short-help';
-import { JOBS } from './jobs.js?v=short-help';
-import { careerFit, careerYear } from './career-rules.js?v=short-help';
-import { collegeById, createCollegeOffers, collegeGradeScore, graduateJobOffers } from './college.js?v=short-help';
-import { collegeSportSuccessAfterYear, collegeSportFameChance, professionalSportChance } from './college-sports.js?v=short-help';
-import { activityProspect, prospectPayFactor } from './activity-prospects.js?v=short-help';
-import { HOUSING_BALANCE, nextHousing, housingLifestyle, housingChanges } from './housing.js?v=short-help';
-import { MAX_RESOURCES, lifestyleFromResources, changedLifestyle, lifestyleVisiblyRises } from './lifestyle.js?v=short-help';
-import { GENETICS_BALANCE, inheritRatings, inheritAffinities, inheritedGrowthFactor } from './genetics.js?v=short-help';
+import { createSaveValidator } from './save-schema.js?v=heirlooms';
+import { JOBS } from './jobs.js?v=heirlooms';
+import { careerFit, careerYear } from './career-rules.js?v=heirlooms';
+import { collegeById, createCollegeOffers, collegeGradeScore, graduateJobOffers } from './college.js?v=heirlooms';
+import { collegeSportSuccessAfterYear, collegeSportFameChance, professionalSportChance } from './college-sports.js?v=heirlooms';
+import { activityProspect, prospectPayFactor } from './activity-prospects.js?v=heirlooms';
+import { HOUSING_BALANCE, nextHousing, housingLifestyle, housingChanges } from './housing.js?v=heirlooms';
+import { MAX_RESOURCES, lifestyleFromResources, changedLifestyle, lifestyleVisiblyRises } from './lifestyle.js?v=heirlooms';
+import { GENETICS_BALANCE, inheritRatings, inheritAffinities, inheritedGrowthFactor } from './genetics.js?v=heirlooms';
 export { GENETICS_BALANCE };
 export { lifestyleFromResources };
-import { EVENTS as PERSONAL_EVENTS, eventChances } from './events.js?v=short-help';
-import { FAMILY_EVENTS, familyEventChances } from './family-events.js?v=short-help';
-import { FAME_EVENTS, fameEventChances } from './fame-events.js?v=short-help';
-import { hasFame, fameFocusKey, fameActivityMatches, fameStartingRating, fameNextRating, fameLossChance, fameLifestyleBonus } from './fame.js?v=short-help';
-import { eventStatCause } from './event-causes.js?v=short-help';
-import { eventDescriptionAtAge } from './life-events.js?v=short-help';
-import { authoredConsequence, eventCanOccur, balanceEventOdds } from './event-rates.js?v=short-help';
-import { mortalityRisk, rollMortality } from './mortality.js?v=short-help';
-import { heightReference, advanceGrowth } from './growth.js?v=short-help';
-import { initialParentCareer, careerForecast, advanceParentCareer } from './parent-careers.js?v=short-help';
-import { naturalSkillRating, skillChanges, childhoodWellbeing, wellbeingResponse, infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentStabilityChange, standardFocusPractice, schoolAppearanceChange, DEVELOPMENT_BALANCE, BIRTH_VARIATION, SKILL_VARIATION, TODDLER_FOCUS, PARENT_FAMILY_RELATIONSHIP_GAIN, PARENT_FAMILY_STABILITY_GAIN, YEARLY_DECISION_SCALE } from './development.js?v=short-help';
-import { PERCENTILE_REFERENCE } from './percentile-reference.js?v=short-help';
-import { normalPercentile } from './percentiles.js?v=short-help';
-import { changedRating } from './rating-changes.js?v=short-help';
-import { MAX_FOCUS, DEFAULT_FOCUS, focusMaxFor, focusNeutralFor, isSchoolActivityFocus, focusEffect, focusKeysForAge, focusBudget, temporaryFocusPoints, defaultFocus, legacyFocusValue } from './focus-rules.js?v=short-help';
-import { SCHOOL_OFFER_COUNT, schoolActivity, currentSchoolEnrollment, currentSchoolActivity, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, annualSchoolOffers, createSchoolRecord, schoolStage, recordStageGrade, HONORS_REWARDS, honorsReward, honorsRewardSize, honorsRewardChanges } from './school.js?v=short-help';
-import { SCHOOL_BALANCE, AGING_BALANCE } from './balance.js?v=short-help';
-import { assignBirthConditions, applyBirthConditions, getBirthConditions, conditionFocusLimits, aptitudeBounds } from './birth-conditions.js?v=short-help';
+import { EVENTS as PERSONAL_EVENTS, eventChances } from './events.js?v=heirlooms';
+import { FAMILY_EVENTS, familyEventChances } from './family-events.js?v=heirlooms';
+import { FAME_EVENTS, fameEventChances } from './fame-events.js?v=heirlooms';
+import { hasFame, fameFocusKey, fameActivityMatches, fameStartingRating, fameNextRating, fameLossChance, fameLifestyleBonus } from './fame.js?v=heirlooms';
+import { eventStatCause } from './event-causes.js?v=heirlooms';
+import { eventDescriptionAtAge } from './life-events.js?v=heirlooms';
+import { authoredConsequence, eventCanOccur, balanceEventOdds } from './event-rates.js?v=heirlooms';
+import { mortalityRisk, rollMortality } from './mortality.js?v=heirlooms';
+import { heightReference, advanceGrowth } from './growth.js?v=heirlooms';
+import { initialParentCareer, careerForecast, advanceParentCareer } from './parent-careers.js?v=heirlooms';
+import { naturalSkillRating, skillChanges, childhoodWellbeing, wellbeingResponse, infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentStabilityChange, standardFocusPractice, schoolAppearanceChange, DEVELOPMENT_BALANCE, BIRTH_VARIATION, SKILL_VARIATION, TODDLER_FOCUS, PARENT_FAMILY_RELATIONSHIP_GAIN, PARENT_FAMILY_STABILITY_GAIN, YEARLY_DECISION_SCALE } from './development.js?v=heirlooms';
+import { PERCENTILE_REFERENCE } from './percentile-reference.js?v=heirlooms';
+import { normalPercentile } from './percentiles.js?v=heirlooms';
+import { changedRating } from './rating-changes.js?v=heirlooms';
+import { MAX_FOCUS, DEFAULT_FOCUS, focusMaxFor, focusNeutralFor, isSchoolActivityFocus, focusEffect, focusKeysForAge, focusBudget, temporaryFocusPoints, defaultFocus, legacyFocusValue } from './focus-rules.js?v=heirlooms';
+import { SCHOOL_OFFER_COUNT, schoolActivity, currentSchoolEnrollment, currentSchoolActivity, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, annualSchoolOffers, createSchoolRecord, schoolStage, recordStageGrade, HONORS_REWARDS, honorsReward, honorsRewardSize, honorsRewardChanges } from './school.js?v=heirlooms';
+import { SCHOOL_BALANCE, AGING_BALANCE } from './balance.js?v=heirlooms';
+import { assignBirthConditions, applyBirthConditions, getBirthConditions, conditionFocusLimits, aptitudeBounds } from './birth-conditions.js?v=heirlooms';
 export { DEVELOPMENT_BALANCE };
-export { heightPercentile } from './growth.js?v=short-help';
-export { mortalityRisk } from './mortality.js?v=short-help';
-import { datingPotential as datingPotentialRules, meetingChances as meetingRules, relationshipOdds as attractionRules, proposalChance as proposalRules, pregnancyChance as pregnancyRules, gestatingActor, createProspects, oneNightChance as casualRules, attractivenessAgeChange, appearanceDeclineAge } from './relationships.js?v=short-help';
-export { JOBS, JOB_CATEGORIES } from './jobs.js?v=short-help';
+export { heightPercentile } from './growth.js?v=heirlooms';
+export { mortalityRisk } from './mortality.js?v=heirlooms';
+import { datingPotential as datingPotentialRules, meetingChances as meetingRules, relationshipOdds as attractionRules, proposalChance as proposalRules, pregnancyChance as pregnancyRules, gestatingActor, createProspects, oneNightChance as casualRules, attractivenessAgeChange, appearanceDeclineAge } from './relationships.js?v=heirlooms';
+export { JOBS, JOB_CATEGORIES } from './jobs.js?v=heirlooms';
+import { heirloomBonuses, newlyEarnedHeirlooms, validHeirloomCollection } from './heirlooms.js?v=heirlooms';
+export { HEIRLOOMS, HEIRLOOM_BONUS, HEIRLOOM_TIERS, heirloomById } from './heirlooms.js?v=heirlooms';
 export const EVENTS = [...PERSONAL_EVENTS, ...FAMILY_EVENTS, ...FAME_EVENTS];
 const EVENT_BY_ID = new Map(EVENTS.map(event => [event.id, event]));
 
@@ -202,7 +204,7 @@ function active(state) {
   return ok();
 }
 
-export function createGame({ name, surname: chosenSurname, firstName, seed, gender = 'male', canGestate, attractedTo } = {}) {
+export function createGame({ name, surname: chosenSurname, firstName, seed, gender = 'male', canGestate, attractedTo, heirlooms } = {}) {
   const initialSeed = Number.isFinite(seed) ? seed >>> 0 : (Date.now() ^ Math.floor(Math.random() * 0xFFFFFFFF)) >>> 0;
   const state = { version: 20, seed: initialSeed, rng: initialSeed, nextId: 0, id: `life-${initialSeed}`, age: 0, generation: 1,
     name: '', stats: {}, aptitudes: {}, height: fromCentimeters(50), adultHeight: null,
@@ -230,6 +232,9 @@ export function createGame({ name, surname: chosenSurname, firstName, seed, gend
   newbornGrowth(state, state, state.parents);
   assignBirthConditions(state, state.seed, state.parents);
   clampFocusToLimits(state);
+  // A new family keeps the heirlooms an earlier one earned (record 055). The
+  // field stays absent until a family holds one.
+  if (validHeirloomCollection(heirlooms)) state.heirlooms = heirlooms.map(record => ({ ...record }));
   log(state, 'A life begins', `${state.name} is born.`, 'milestone');
   return state;
 }
@@ -246,8 +251,25 @@ export function effectiveStats(state) {
   // Base ratings and ongoing family benefits remain bounded. Timed event
   // modifiers are a separate layer, so their full amount survives the bounds.
   for (const effect of state.effects) if (effect.years > 0) for (const [key, value] of Object.entries(effect.modifiers)) result[key] += value;
+  // Heirlooms are a third layer (record 055): +0.1 for each one the family
+  // holds, for whoever is being played, and likewise over the bounds.
+  if (state.heirlooms) for (const [key, value] of Object.entries(heirloomBonuses(state.heirlooms))) result[key] += value;
   for (const key of STAT_KEYS) result[key] = round(result[key]);
   return result;
+}
+// Checked only after a successful player action, never by a read. An award
+// draws no randomness, takes no id and writes no journal entry: it changes the
+// collection and nothing else. A new +0.1 can complete another challenge, so
+// the check repeats until nothing more is earned. The dead earn nothing.
+function awardHeirlooms(state, moment) {
+  const awarded = [];
+  while (state.alive !== false) {
+    const earned = newlyEarnedHeirlooms(state, effectiveStats(state), moment);
+    if (!earned.length) break;
+    state.heirlooms = [...(state.heirlooms || []), ...earned.map(id => ({ id, name: state.name, age: state.age, generation: state.generation }))];
+    awarded.push(...earned);
+  }
+  return awarded;
 }
 export function currentEffects(state) { return state.effects.filter(effect => effect.years > 0); }
 const focusStage = state => state.age < 2 ? null : state.age < 5 ? 'toddler' : 'standard';
@@ -398,6 +420,7 @@ export function enrollSchoolActivity(state, kind, id) {
   if (endsFame) endFame(state, 'A different direction', 'Switching activities ends the public profile built around your previous activity.');
   state.school[kind] = { id, success: null };
   state.focus = focus;
+  awardHeirlooms(state);
   return ok();
 }
 export function leaveSchoolActivity(state, kind) {
@@ -485,6 +508,7 @@ export function chooseEducation(state, path, collegeId) {
   } else log(state, 'Ready for work', 'You start looking for work.', 'career');
   refreshHousing(state);
   syncFamilyLifestyles(state);
+  awardHeirlooms(state);
   return ok();
 }
 export function joinCollegeSport(state, id) {
@@ -502,6 +526,7 @@ export function joinCollegeSport(state, id) {
   if (endsFame) endFame(state, 'A different direction', 'Switching sports ends the public profile built around your previous sport.');
   state.education.sport = candidate.education.sport;
   state.focus = focus;
+  awardHeirlooms(state);
   return ok();
 }
 export function leaveCollegeSport(state) {
@@ -536,6 +561,7 @@ export function takeJob(state, id) {
   state.jobId = id; state.jobYears = 0; state.performance = round(jobFit(state, job)); state.careerProgress = 0;
   refreshHousing(state); syncFamilyLifestyles(state);
   log(state, 'A new direction', `You start as a ${job.name.toLowerCase()}.`, 'career');
+  awardHeirlooms(state);
   return ok();
 }
 export function quitJob(state) {
@@ -592,6 +618,7 @@ export function respondToEncounter(state, personId, decision) {
     log(state, 'A brief connection', `You spend a night with ${person.name}.`, 'relationship');
     if (random(state) < pregnancyChance(state, person, { casual: true })) startPregnancy(state, person, true);
   }
+  awardHeirlooms(state);
   return { ok: true, accepted: true, chance };
 }
 
@@ -611,6 +638,7 @@ export function proposeMarriage(state) {
     log(state, 'Not ready yet', `${partner.name} isn't ready for marriage.`, 'relationship');
   }
   syncFamilyLifestyles(state);
+  awardHeirlooms(state);
   return { ok: true, accepted, chance };
 }
 
@@ -1099,6 +1127,7 @@ export function resolveEventChoice(state, choiceId, expectedEventId, expectedSub
   }
   applyOutcome(state, event, choice, pending);
   state.pendingEvents.shift();
+  awardHeirlooms(state, { choice: { eventId: event.id, choiceId: choice.id } });
   return { ok: true, eventId: event.id, choiceId: choice.id, remaining: state.pendingEvents.length };
 }
 
@@ -1473,6 +1502,11 @@ export function advanceYear(state, { mortalityRandom, growthRandom, parentCareer
   if (!selected.length && !deaths.length && !state.history.some(memory => !oldMemories.has(memory.id))) log(state, 'Events', 'None', 'quiet');
   placeSpareFocus(state);
   state.yearSummary = { ...yearChanges(before, state), decisions, ...(schoolReport ? { school: schoolReport } : {}), events: state.history.filter(memory => !oldMemories.has(memory.id)).map(({ title, text, kind, description, cause }) => ({ title, text, kind, ...(description === undefined ? {} : { description }), ...(cause ? { cause } : {}) })), dismissed: false };
+  // Heirlooms come last, when the year is complete (record 055). The review
+  // then lists them and restates its ratings, so that its "after" values are
+  // the ones the next year starts from.
+  const heirlooms = awardHeirlooms(state, { summary: state.yearSummary, events: state.lastYearEvents });
+  if (heirlooms.length) Object.assign(state.yearSummary, yearChanges(before, state), { heirlooms });
   return { ok: true, eventId: selected[0]?.eventId || selected[0]?.id || null, eventIds: [...state.lastYearEvents] };
 }
 
@@ -1496,7 +1530,9 @@ export function haveChild(state) {
   if (state.age < 18) return fail('You can adopt a child from age 18.');
   if (state.children.length + (state.pregnancy ? 1 : 0) >= 6) return fail('This family already has six children or a baby on the way filling its last place.');
   if (state.lastChildAge === state.age) return fail('You can welcome one child per year.');
-  return welcomeChild(state, true);
+  const result = welcomeChild(state, true);
+  awardHeirlooms(state);
+  return result;
 }
 
 // A beneficiary is a stable preview, derived from this chapter rather than the
@@ -1609,6 +1645,7 @@ export function succeed(state, heirId) {
   log(state, 'The story continues', 'You continue as ' + state.name + ', age ' + state.age + '. ' + inheritance, 'milestone');
   if (state.school) logSchoolOffers(state);
   placeSpareFocus(state);
+  awardHeirlooms(state);
   return ok();
 }
 

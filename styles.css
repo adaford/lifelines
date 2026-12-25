@@ -254,7 +254,7 @@ button svg { pointer-events: none; }
 .advance-copy span { display: block; margin-top: 3px; }
 .advance-button { min-height: 50px; min-width: 146px; padding: 13px 17px; gap: 10px; font-size: 15px; flex-shrink: 0; }
 .advance-row > .advance-button:only-child { width: 100%; }
-.nav-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 5px 0; }
+.nav-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; padding: 5px 0; }
 .nav-button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 58px; padding: 7px 4px; border: 0; border-radius: 9px; background: transparent; color: #7a8270; font-size: 11px; font-weight: 550; }
 .nav-button.active { color: var(--green); background: #eaf0e3; font-weight: 650; }
 .nav-icon { display: inline-flex; }
@@ -614,3 +614,39 @@ details p { font-size: 13px; color: var(--muted); line-height: 1.65; padding-bot
 .parent-career-role { margin: 12px 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
 .parent-career-role > strong { font-size: 13px; }
 .parent-career-role .career-potential { margin-top: 9px; padding-top: 9px; }
+
+/* Heirlooms (record 055): a trophy hall of seven cases, each with two shelves
+   of five places. A place is a 44px touch target even on a 320px screen. */
+.heirloom-summary .panel-heading { margin-bottom: 4px; }
+.heirloom-progress { margin-top: 0; }
+.heirloom-progress span { background: #b78e59; }
+.heirloom-hall { display: grid; gap: 12px; margin-bottom: 14px; }
+.heirloom-case { min-width: 0; padding: 12px 11px 11px; border: 1px solid #d8ceb6; border-radius: 13px; background: linear-gradient(#f9f5ea, #f1ebdb); }
+.heirloom-case-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+.heirloom-case-heading h4 { font-size: 14px; font-weight: 650; }
+.heirloom-case-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.heirloom-case-count .stat-change { font-weight: 650; }
+.heirloom-shelf { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding-bottom: 6px; border-bottom: 4px solid #c7b089; border-radius: 0 0 3px 3px; }
+.heirloom-shelf + .heirloom-shelf { margin-top: 8px; }
+.heirloom-tile { display: grid; place-items: center; min-width: 0; min-height: 48px; aspect-ratio: 1; padding: 0; border: 1px solid #ddd5c0; border-radius: 9px 9px 4px 4px; background: #ebe5d4; }
+.heirloom-tile.earned { border-color: #b78e59; background: radial-gradient(circle at 50% 38%, #fffdf5, #f5e9cb); box-shadow: inset 0 -3px 0 #e4d0a2; }
+.heirloom-glyph { display: inline-block; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: 25px; line-height: 1; }
+.heirloom-glyph::before { content: attr(data-emoji); }
+.heirloom-tile.locked .heirloom-glyph, .heirloom-display.locked .heirloom-glyph { filter: grayscale(1) brightness(0); opacity: .17; }
+@media (hover: hover) { .heirloom-tile:hover { border-color: #b78e59; } }
+.heirloom-tile:active { filter: brightness(.96); }
+.heirloom-display { display: grid; place-items: center; width: 96px; height: 96px; margin: 2px auto 14px; border: 1px solid #ddd5c0; border-bottom: 5px solid #c7b089; border-radius: 14px 14px 5px 5px; background: #ebe5d4; }
+.heirloom-display.earned { border-color: #b78e59; border-bottom-color: #c7b089; background: radial-gradient(circle at 50% 38%, #fffdf5, #f5e9cb); }
+.heirloom-display .heirloom-glyph { font-size: 50px; }
+.heirloom-popup .modal-body > p { margin-bottom: 10px; text-align: center; }
+.heirloom-popup .modal-body > .heirloom-bonus { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; font-weight: 650; }
+.heirloom-popup .modal-body > .heirloom-challenge { color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.45; }
+.heirloom-popup .modal-body > .heirloom-story { font-style: italic; }
+.heirloom-popup .modal-body > .heirloom-earned, .heirloom-popup .modal-body > .heirloom-status { font-size: 12px; }
+.year-review-heirlooms { margin-top: 14px; padding: 11px 12px; border: 1px solid #d8ceb6; border-radius: 10px; background: #f8f3e6; }
+.year-review-heirlooms h3 { font-size: 13px; margin-bottom: 8px; }
+.year-review-heirlooms ul { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.year-review-heirlooms li { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 13px; }
+.year-review-heirlooms li > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.year-review-heirlooms small { display: block; font-size: 12px; }
+.restore-heirlooms { color: var(--cause); }

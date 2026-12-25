@@ -1,6 +1,6 @@
 # Design log
 
-Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 054 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
+Every design change to Lifelines since 1 November 2026 has one record here, numbered in the order the changes were made (001 is the oldest, 055 the newest). A record says what the rule is, what it replaced, what has to be preserved, and how the change was validated. The records are the owner's decisions as they were written at the time, so their text is left alone.
 
 Rules that predate the log are in [`docs/original-spec/`](../original-spec/): [agent-rules.md](../original-spec/agent-rules.md), [game-rules.md](../original-spec/game-rules.md) and [handoff.md](../original-spec/handoff.md).
 
@@ -23,7 +23,7 @@ Each list is newest first. Code paths are the usual places to look, not a comple
 
 Code: `save-schema.js`, `validateSave` and `migrateSave` in `engine.js`.
 
-- Records: 052 (optional yearly grades in stage records; honors offers saved as a reward and an amount), 050 (earlier school budgets stay valid in saved year reviews), 042 (old-save compatibility no longer required during development; optional school stage records), 040, 038, 037 (resource ceiling, modifier records), 036 (optional college, sport and housing fields), 035 (optional career fields), 030 (optional fame fields), 022 (optional cause text), 016 and 015 (effect fields), 011 (schema 20: one-time perk affinity conversion), 007 (schema 19: school record), 002 and 001 (schema 17).
+- Records: 055 (optional `heirlooms` collection and the heirlooms a year review lists; schema stays 20), 052 (optional yearly grades in stage records; honors offers saved as a reward and an amount), 050 (earlier school budgets stay valid in saved year reviews), 042 (old-save compatibility no longer required during development; optional school stage records), 040, 038, 037 (resource ceiling, modifier records), 036 (optional college, sport and housing fields), 035 (optional career fields), 030 (optional fame fields), 022 (optional cause text), 016 and 015 (effect fields), 011 (schema 20: one-time perk affinity conversion), 007 (schema 19: school record), 002 and 001 (schema 17).
 - Almost every record ends with a paragraph on what a loaded save must keep. Read that paragraph in any record you rely on.
 - Original spec: "Code structure and save contract" in handoff.md; the long migration paragraph near the end of "Deliberately simple rules" in game-rules.md.
 
@@ -31,7 +31,7 @@ Code: `save-schema.js`, `validateSave` and `migrateSave` in `engine.js`.
 
 Code: `development.js`, `rating-changes.js`.
 
-- Records: 044 (crying moves all seven ratings by one step per level), 042 (balance.js constants; birth ratings near N(5, 1)), 034 (focus-driven gains and losses halved), 020 (ratings change only for a cause), 005 (stronger choices, smaller random residuals), 004, 003 (directional rating response).
+- Records: 055 (each heirloom held adds 0.1 to the played character's final rating, as a third layer over the 0–10 bounds), 044 (crying moves all seven ratings by one step per level), 042 (balance.js constants; birth ratings near N(5, 1)), 034 (focus-driven gains and losses halved), 020 (ratings change only for a cause), 005 (stronger choices, smaller random residuals), 004, 003 (directional rating response).
 - 044 replaces the infant crying amounts of 005.
 - 020 removes the passive drift, childhood offsets and wellbeing targets described in 004 and throughout the original spec, and disables `--fit` in the calibration script.
 - Original spec: "Character development and lifestyle" in handoff.md; "Deliberately simple rules" in game-rules.md.
@@ -105,21 +105,28 @@ Code: `birth-conditions.js`, `genetics.js`.
 
 Code: `relationships.js`, `genetics.js`, `engine.js`.
 
-- Records: 038 (dating potential, inheritance), 032 (encounter and proposal outcomes).
+- Records: 055 (heirlooms pass to every heir and to a new family), 038 (dating potential, inheritance), 032 (encounter and proposal outcomes).
 - Original spec: "Relationships and children", "Retirement and inheritance" and "Abandonment and care by relatives" in handoff.md.
+
+### Heirlooms
+
+Code: `heirlooms.js` (the catalog and its challenges), `awardHeirlooms` and `effectiveStats` in `engine.js`, the Heirlooms tab in `app.js`, `scripts/audit-heirlooms.mjs` (how often each is earned).
+
+- Records: 055 (70 heirlooms, ten per rating, each earned once by a challenge and kept by the family for every later character; +0.1 each to the final rating; the trophy-hall tab).
 
 ### Growth, mortality and percentiles
 
 Code: `growth.js`, `mortality.js`, `percentiles.js`, `percentile-reference.js`, `scripts/calibrate-percentiles.mjs`.
 
-- Records: 043 (lifespans tuned to the US life table; slower old-age decline), 042 (low-Health deaths at any age), 038 (height inheritance), 020 (the reference is regenerated without fitting), 008 (health and height).
+- Records: 055 (reference regenerated, because the calibration cohort earns a few heirlooms by 18), 043 (lifespans tuned to the US life table; slower old-age decline), 042 (low-Health deaths at any age), 038 (height inheritance), 020 (the reference is regenerated without fitting), 008 (health and height).
 - Original spec: the growth paragraphs of "Character development and lifestyle", plus "Simulated percentiles and calibration" and "Mortality and annual reviews", in handoff.md.
 
 ### Interface
 
 Code: `app.js`, `styles.css`, `display.js`, `profile-view.js`, `narrative.js`, `choice-impacts.js`.
 
-- Records: 054 (every `?` popup and explanation spot is one or two sentences; the activity note is removed; dead `stats` and `affinity` help deleted), 053 (a college note above the school activity rows; activity and College help), 052 (report card shows this year's and the cumulative GPA; honors show the GPA; Career-tab yearly grades; no "YEARS OLD"; no parent Lifestyle in the year review), 051 (school name and cumulative GPA in the Focus panel), 047 (career prospect on activity cards and its help), 045 (How to play focus budgets follow `focusBudget`), 044 (crying preview lines and help; parent Health in the year review), 042 (parent Health, aligned parent bars, Career-tab GPA), 041, 039, 038 (dating potential and profiles), 036 (college and housing screens), 035 (career cards), 031, 030 (fame panel), 028, 027, 024, 023, 022, 016, 014, 013, 011 (perk rows).
+- Records: 055 (a fourth bottom tab, Heirlooms: a hall of seven cases whose places open a card; the year review and toasts name new heirlooms), 054 (every `?` popup and explanation spot is one or two sentences; the activity note is removed; dead `stats` and `affinity` help deleted), 053 (a college note above the school activity rows; activity and College help), 052 (report card shows this year's and the cumulative GPA; honors show the GPA; Career-tab yearly grades; no "YEARS OLD"; no parent Lifestyle in the year review), 051 (school name and cumulative GPA in the Focus panel), 047 (career prospect on activity cards and its help), 045 (How to play focus budgets follow `focusBudget`), 044 (crying preview lines and help; parent Health in the year review), 042 (parent Health, aligned parent bars, Career-tab GPA), 041, 039, 038 (dating potential and profiles), 036 (college and housing screens), 035 (career cards), 031, 030 (fame panel), 028, 027, 024, 023, 022, 016, 014, 013, 011 (perk rows).
+- 055 adds a fourth tab to the three-tab bottom navigation of the original spec.
 - Original spec: "Preserve the game's intent" in agent-rules.md is the main layout specification; see also "Designed for phones" in game-rules.md and "Interface and validation" in handoff.md.
 
 ### Code structure
@@ -132,6 +139,7 @@ Newest first.
 
 | No. | Date | Record | Areas |
 | --- | --- | --- | --- |
+| 055 | 25 December 2026 | [Heirlooms](055-heirlooms.md) | Heirlooms, ratings, saves, succession, percentiles, interface |
 | 054 | 22 December 2026 | [Short help everywhere](054-short-help.md) | Interface, school, college |
 | 053 | 22 December 2026 | [Activity results and idle activities](053-activity-results-and-idle-activities.md) | School, focus, events, college, interface |
 | 052 | 22 December 2026 | [Big moments and graded rewards](052-big-moments-and-graded-rewards.md) | Events, school, saves, interface |

@@ -1,17 +1,18 @@
 // Read-only validation for current and legacy saves. Migration stays in the
 // engine, where it can use the same generation and progression rules.
-import { JOBS } from './jobs.js?v=short-help';
-import { EVENTS as PERSONAL_EVENTS } from './events.js?v=short-help';
-import { FAMILY_EVENTS } from './family-events.js?v=short-help';
-import { FAME_EVENTS } from './fame-events.js?v=short-help';
-import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=short-help';
-import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=short-help';
-import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment, honorsReward, HONORS_REWARD_RANGE } from './school.js?v=short-help';
-import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=short-help';
-import { gestatingActor } from './relationships.js?v=short-help';
-import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=short-help';
-import { HOUSING_BALANCE } from './housing.js?v=short-help';
-import { MAX_RESOURCES } from './lifestyle.js?v=short-help';
+import { JOBS } from './jobs.js?v=heirlooms';
+import { EVENTS as PERSONAL_EVENTS } from './events.js?v=heirlooms';
+import { FAMILY_EVENTS } from './family-events.js?v=heirlooms';
+import { FAME_EVENTS } from './fame-events.js?v=heirlooms';
+import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=heirlooms';
+import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=heirlooms';
+import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment, honorsReward, HONORS_REWARD_RANGE } from './school.js?v=heirlooms';
+import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=heirlooms';
+import { gestatingActor } from './relationships.js?v=heirlooms';
+import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=heirlooms';
+import { HOUSING_BALANCE } from './housing.js?v=heirlooms';
+import { MAX_RESOURCES } from './lifestyle.js?v=heirlooms';
+import { validHeirloomCollection, validYearHeirlooms } from './heirlooms.js?v=heirlooms';
 
 // Inject engine-owned helpers rather than importing the engine back here.
 // Keeping these references shared prevents validation rules from drifting.
@@ -68,6 +69,10 @@ export function createSaveValidator({
       if (raw.householdEventBase !== undefined && (version < 20 || !validLifestyle(raw.householdEventBase))) return false;
       if (raw.economyVersion !== undefined && raw.economyVersion !== 1) return false;
       if (raw.careerProgress !== undefined && !finite(raw.careerProgress, 0, 1)) return false;
+      // Record 055: the family's heirlooms are optional in every save, and a
+      // year's review may list the ones that year earned.
+      if (raw.heirlooms !== undefined && !validHeirloomCollection(raw.heirlooms)) return false;
+      if (raw.yearSummary?.heirlooms !== undefined && !validYearHeirlooms(raw.yearSummary.heirlooms, raw.heirlooms)) return false;
       if (version >= 8 && (!validGrowth(raw) || ![...raw.parents, ...(version >= 15 && raw.guardian ? [raw.guardian] : []), ...raw.children, ...raw.siblings, ...raw.lineage, raw.partner, ...raw.encounters, raw.pregnancy?.otherParent].filter(Boolean).every(person => (['growthSex','maturityAge','birthHeight','growthAnchor'].every(key => person[key] === undefined) || validGrowth(person)) && (person.parentRole === undefined || ['mom','dad','parent'].includes(person.parentRole))))) return false;
       if (![raw.seed, raw.rng, raw.nextId].every(value => Number.isInteger(value) && finite(value, 0, Number.MAX_SAFE_INTEGER))) return false;
       if (!finite(raw.height, heightBound(40), heightBound(version >= 9 ? 240 : 210)) || !validAdultHeight(raw)) return false;

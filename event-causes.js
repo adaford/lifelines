@@ -1,6 +1,6 @@
 // Read-only explanations for an event already selected by the ordinary rolls.
 // Capture these before the routine/outcomes; never infer old causes on reload.
-import { activityResult } from './school.js?v=short-help';
+import { activityResult } from './school.js?v=heirlooms';
 
 const labels = {
   health: 'Health', stability: 'Mental stability', attractiveness: 'Attractiveness',

@@ -1,4 +1,4 @@
-import { fameOpportunityChance, hasFame } from './fame.js?v=short-help';
+import { fameOpportunityChance, hasFame } from './fame.js?v=heirlooms';
 
 // Fictional encounters unlocked by public recognition. Rewards describe the
 // encounter itself; routine praise, inconvenience and money never imply a

@@ -7,6 +7,7 @@ import { createSchoolRecord, EXTRACURRICULARS } from '../school.js';
 import { heightReference } from '../growth.js';
 import { changedRating } from '../rating-changes.js';
 import { expectedSpareFocus } from './helpers/spare-focus.js';
+import { ratingsBeforeHeirlooms } from './helpers/heirlooms.js';
 
 const ids = ['school_sports_injury', 'sports_teammate_invite', 'study_headache', 'teacher_study_feedback',
   'school_activity_showcase', 'club_deadline_pressure', 'school_friends_outing', 'family_recipe_lesson'];
@@ -80,7 +81,8 @@ test('a rolled club deadline removes one total point for the next full year, inc
     }
     assert.ok(received, `an isolated automatic deadline event can roll at ${age}`);
     assert.equal(received.age, age + 1);
-    assert.deepEqual(received.yearSummary.stats, forecast.stats, 'the deadline itself changes no rating, including mental stability');
+    // Record 055: this hand-built pupil is already on a team, so the year also hands over First Team Sneakers.
+    assert.deepEqual(ratingsBeforeHeirlooms(received.yearSummary), forecast.stats, 'the deadline itself changes no rating, including mental stability');
     assert.equal(received.yearSummary.decisions.focusBudget, 10, 'the triggering school year used its original budget');
     assert.equal(received.yearSummary.decisions.focusPointModifier, undefined);
     const pointEffect = received.effects.find(effect => effect.focusPoints === -1);

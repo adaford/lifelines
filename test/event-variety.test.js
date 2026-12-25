@@ -6,6 +6,7 @@ import {
   EVENTS, JOBS, createGame, advanceYear, chooseEducation, needsEducationChoice,
   resolveEventChoice, effectiveStats, focusLimits, takeJob, validateSave, migrateSave,
 } from '../engine.js';
+import { withoutHeirlooms } from './helpers/heirlooms.js';
 
 const ids = [
   'baby_hand_coordination', 'baby_separation_anxiety',
@@ -87,7 +88,8 @@ test('every new decision applies distinct recorded outcomes and preserves them t
       for (const key of Object.keys(state.stats)) {
         const expected = Math.round(Math.max(1, Math.min(10, 5 + (choice.statChanges?.[key] || 0))) * 100) / 100;
         assert.equal(state.stats[key], expected, `${event.id}/${choice.id}/${key}`);
-        assert.equal(effectiveStats(state)[key], Math.round(Math.max(1, Math.min(10, expected + (choice.modifiers?.[key] || 0))) * 100) / 100);
+        // Record 055: a choice can also complete a challenge; its heirloom is set aside here.
+        assert.equal(effectiveStats(withoutHeirlooms(state))[key], Math.round(Math.max(1, Math.min(10, expected + (choice.modifiers?.[key] || 0))) * 100) / 100);
       }
       for (const [key, delta] of Object.entries(choice.focusCapacity?.[state.age < 5 ? 'toddler' : 'standard'] || {})) {
         if (!Object.hasOwn(state.focus, key)) continue;

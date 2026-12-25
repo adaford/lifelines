@@ -8,6 +8,7 @@ import { EVENTS, JOBS, createGame, advanceYear, annualForecast, eventOdds,
 import { defaultFocus, focusBudget } from '../focus-rules.js';
 import { createSchoolRecord } from '../school.js';
 import { fameLifestyleBonus, fameLearningBonus } from '../fame.js';
+import { dropHeirlooms, ratingsBeforeHeirlooms } from './helpers/heirlooms.js';
 
 const copy = value => structuredClone(value);
 const steady = { mortalityRandom: () => 1, growthRandom: () => 0, parentCareerRandom: () => 1, fameRandom: () => 1 };
@@ -144,7 +145,7 @@ test('an age-seventeen activity invitation survives the birthday and keeps its s
   assert.equal(state.school.sports.id, 'soccer');
   assert.equal(focusLimits({ ...state, effects: [] }).sports, 3, 'Fame grants three points before independent event restrictions');
   assert.equal(chooseEducation(state, 'work').ok, true);
-  state.conditions = []; state.effects = [];
+  state.conditions = []; state.effects = []; dropHeirlooms(state); // Record 055: the year below is measured at ratings of exactly 5.
   state.stats.strength = 5; state.stats.social = 5; state.school.sports.success = 5;
   state.fame.rating = 5; state.fame.support = 0;
   for (const key of ['work', 'social', 'family', 'self']) assert.equal(setFocus(state, key, 1).ok, true);
@@ -174,7 +175,7 @@ test('fame forecasts preserve saves and low or high fame can end only after the 
     assert.equal(lost.focus.sports, undefined); assert.equal(focusLimits(lost).sports, undefined);
     assert.deepEqual(lost.stats, kept.after.stats, 'the year develops with the same fame learning before the loss');
     assert.deepEqual(lost.aptitudes, original.aptitudes, 'temporary fame learning never rewrites inherited aptitude');
-    assert.deepEqual(kept.after.yearSummary.stats, forecast.stats);
+    assert.deepEqual(ratingsBeforeHeirlooms(kept.after.yearSummary), forecast.stats, 'the forecast previews no heirloom (record 055)');
     assert.ok(lost.yearSummary.decisions.fame, 'recorded three-point adult decisions retain their fame context after loss');
     reloadUnchanged(kept.after); reloadUnchanged(lost);
   }

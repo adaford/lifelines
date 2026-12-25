@@ -5,6 +5,7 @@ import { skillChanges, childhoodWellbeing, toddlerActivityEffects } from '../dev
 import { toddlerChoiceImpacts } from '../choice-impacts.js';
 import { changedRating } from '../rating-changes.js';
 import { expectedSpareFocus } from './helpers/spare-focus.js';
+import { ratingsBeforeHeirlooms } from './helpers/heirlooms.js';
 
 const copy = value => structuredClone(value);
 const near = (actual, expected, label) => assert.ok(Math.abs(actual - expected) < 1e-10, `${label}: ${actual} versus ${expected}`);
@@ -122,7 +123,8 @@ test('capped Electronics keeps its custom units after reload, clips bounds, and 
     }
     const forecast = annualForecast(reloaded);
     const advanced = quietYear(reloaded);
-    assert.deepEqual(advanced.yearSummary.stats, forecast.stats);
+    // Record 055: a rating of 9.99 already meets a challenge, so the year also hands over its heirloom.
+    assert.deepEqual(ratingsBeforeHeirlooms(advanced.yearSummary), forecast.stats);
     assert.equal(advanced.effects.length, 0);
     assert.equal(focusLimits(advanced).social, 4);
     // Record 047: any spare points are placed by the rule at the new year; a full allocation is left as chosen.

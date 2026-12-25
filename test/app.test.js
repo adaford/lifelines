@@ -15,6 +15,7 @@ import { initialCareerProgress } from '../career-rules.js';
 import { lifestyleDisplayValue, lifestyleFromResources, changedLifestyle } from '../lifestyle.js';
 import { choiceImpacts, cryImpactLines, toddlerChoiceImpacts, schoolChoiceImpacts } from '../choice-impacts.js';
 import { SKILLS, JOBS, EVENTS, resolveEventChoice, eventOdds, canTakeJob, chooseEducation, joinCollegeSport, offeredJobs, needsEducationChoice, createGame, advanceYear, annualForecast, haveChild, takeJob, successionInfo, succeed, validateSave, respondToEncounter, proposeMarriage, effectiveStats, householdLifestyle, familyLifestyle, relationshipOdds, datingPotential, proposalChance, statPercentiles } from '../engine.js';
+import { dropHeirlooms } from './helpers/heirlooms.js';
 
 const SAVE_KEY = 'lifelines.save.v1';
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
@@ -95,7 +96,7 @@ test('mechanics explanations live in help across childhood, college, and adult r
   const adult=partnerFixture();
   for(const fixture of [child,college,adult]) {
     const ui=await mount(fixture);
-    for(const tab of ['year','career','family']) {
+    for(const tab of ['year','career','family','heirlooms']) {
       ui.click(`.nav-list [data-tab="${tab}"]`);
       if(tab==='career' && fixture.age<18) assert.ok(ui.query('.career-locked-bar').disabled);
       else assert.ok(ui.all('#main-content [data-action="topic-help"]').length,`${tab} needs contextual help`);
@@ -2043,10 +2044,10 @@ describe('Lifelines DOM integration', { concurrency: false }, () => {
     assert.equal(validateSave(fixture), true);
     const ui = await mount(fixture);
     const originalSave = ui.saved();
-    const expectedTabs = ['year', 'career', 'family'];
-    const expectedLabels = ['Year', 'Career', 'Family'];
+    const expectedTabs = ['year', 'career', 'family', 'heirlooms'];
+    const expectedLabels = ['Year', 'Career', 'Family', 'Heirlooms'];
     assert.equal(ui.all('.sidebar, .right-column').length, 0);
-    assert.equal(ui.all('.bottom-dock .nav-list .nav-button').length, 3);
+    assert.equal(ui.all('.bottom-dock .nav-list .nav-button').length, 4);
     assert.deepEqual(ui.all('.bottom-dock .nav-button').map(button => button.dataset.tab), expectedTabs);
     assert.deepEqual(ui.all('.bottom-dock .nav-label').map(label => label.textContent.trim()), expectedLabels);
     assert.equal(ui.all('[data-action="advance"]').length, 1);
@@ -2055,11 +2056,11 @@ describe('Lifelines DOM integration', { concurrency: false }, () => {
     assert.match(ui.query('.status-strip').textContent, /Health/);
     assert.match(ui.query('.status-strip').textContent, /Mental stability/);
 
-    for (const tab of ['career', 'family']) {
+    for (const tab of ['career', 'family', 'heirlooms']) {
       ui.click(`.bottom-dock [data-tab="${tab}"]`);
       assert.equal(ui.all('[data-action="advance"]').length, 0, 'other screens must not advance time accidentally');
       assert.equal(ui.query(`.nav-list [data-tab="${tab}"]`).getAttribute('aria-current'), 'page');
-      assert.equal(ui.all('.bottom-dock .nav-button').length, 3);
+      assert.equal(ui.all('.bottom-dock .nav-button').length, 4);
       assert.deepEqual(ui.saved(), originalSave, 'navigation must preserve the full saved life');
     }
     ui.click('.bottom-dock [data-tab="year"]');
@@ -2659,7 +2660,7 @@ describe('Lifelines DOM integration', { concurrency: false }, () => {
     assert.ok(elder.expenses > 0);
     const ui = await mount(elder);
 
-    for (const tab of ['year', 'career', 'family']) {
+    for (const tab of ['year', 'career', 'family', 'heirlooms']) {
       ui.click(`[data-action="tab"][data-tab="${tab}"]`);
       assertNoMoneyDisplay(ui.query('#app'), `${tab} view`);
       if (tab==='year') {
@@ -2737,11 +2738,11 @@ describe('Lifelines DOM integration', { concurrency: false }, () => {
   });
 });
 
-test('active effects stay accessible on Year with three tabs and no duplicate stats page', async () => {
+test('active effects stay accessible on Year with four tabs and no duplicate stats page', async () => {
   const fixture = createGame({ seed: 84022 });
   fixture.effects = [{ id: 'baby_separation_anxiety', name: 'Separation anxiety', description: 'Unfamiliar caregivers leave you unsettled.', years: 1, modifiers: { stability: -.4, social: -.2 }, kind: 'negative' }];
   const ui = await mount(fixture), original = ui.saved(), writes = ui.writes();
-  assert.deepEqual(ui.all('.nav-button').map(button=>button.dataset.tab), ['year','career','family']);
+  assert.deepEqual(ui.all('.nav-button').map(button=>button.dataset.tab), ['year','career','family','heirlooms']);
   const panel = ui.query('.active-effects');
   assert.equal(panel.tagName, 'DETAILS');
   assert.equal(panel.hasAttribute('open'), false);
@@ -2752,7 +2753,7 @@ test('active effects stay accessible on Year with three tabs and no duplicate st
   ui.click('.status-strip [data-topic="social"]');
   assert.equal(ui.query('.help-popup #modal-title').textContent, 'Social');
   ui.click('.help-popup [data-action="close"]');
-  for (const tab of ['career','family']) {
+  for (const tab of ['career','family','heirlooms']) {
     ui.click(`.nav-list [data-tab="${tab}"]`);
     assert.equal(ui.all('.active-effects, .status-strip, .profile-bar').length, 0);
   }
@@ -2840,6 +2841,8 @@ test('temporary stat and lifestyle markers expire after their full turns and sta
 
 test('player ratings appear on Year while Career and Family keep their own content', async () => {
   for(const fixture of [createGame({seed:121}),ageTo(createGame({seed:19}),3),partnerFixture()]) {
+    // Record 055: heirlooms can lift a rating past 10; their bars are checked in heirloom-app.test.js.
+    dropHeirlooms(fixture);
     const ui=await mount(fixture), original=ui.saved(), writes=ui.writes();
     for(const tab of ['year','family','career']) {
       ui.click(`.nav-list [data-tab="${tab}"]`);
@@ -4196,7 +4199,7 @@ test('record 054: every help popup across a life uses one or two short sentences
   for(const fixture of fixtures) {
     if(fixture.yearSummary) fixture.yearSummary.dismissed=true;
     const ui=await mount(fixture),before=ui.saved(),writes=ui.writes();
-    for(const tab of ['year','career','family']) {
+    for(const tab of ['year','career','family','heirlooms']) {
       ui.click(`.nav-list [data-tab="${tab}"]`);
       const count=ui.all('[data-action="topic-help"]').length;
       for(let index=0;index<count;index++) {
@@ -4210,7 +4213,7 @@ test('record 054: every help popup across a life uses one or two short sentences
     assert.deepEqual(ui.saved(),before,'reading help never changes the life');
     assert.equal(ui.writes(),writes);
   }
-  for(const topic of ['cry','forecast','health','stability','attractiveness','intelligence','strength','social','creativity','lifestyle','height','parents','parent-career','job','toddler-focus','toddler-work','toddler-social','toddler-creative','toddler-family','toddler-self','focus','focus-work','focus-social','focus-family','focus-self','focus-sports','focus-extracurricular','school-gpa','fame','college','college-option','college-grades','college-sports','career','career-potential','career-progress','relationship','marriage','pregnancy','dating','dating-potential']) assert.ok(seen.has(topic),`the sweep reaches ${topic}`);
+  for(const topic of ['cry','forecast','health','stability','attractiveness','intelligence','strength','social','creativity','lifestyle','height','parents','parent-career','job','toddler-focus','toddler-work','toddler-social','toddler-creative','toddler-family','toddler-self','focus','focus-work','focus-social','focus-family','focus-self','focus-sports','focus-extracurricular','school-gpa','fame','college','college-option','college-grades','college-sports','career','career-potential','career-progress','relationship','marriage','pregnancy','dating','dating-potential','heirlooms']) assert.ok(seen.has(topic),`the sweep reaches ${topic}`);
   const sport=await mount(collegeSport);
   sport.click('[data-action="college-sport-options"]');
   assert.ok(sentenceCount(sport.query('.modal-body .form-note').textContent)<=2);

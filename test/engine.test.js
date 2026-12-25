@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { toLegacyCentimeters, neutralWellbeingAptitudes, integerLifestyleForLegacy, legacyRatingFloor } from './helpers/legacy-height.js';
 import { SKILLS, JOBS, EVENTS, createGame, stage, advanceYear as advanceYearAction, setBabyChoice, setFocus, effectiveStats, currentEffects, eventOdds, jobFit, canTakeJob, takeJob, quitJob, haveChild, successionInfo, succeed, lifestyleFromResources, householdLifestyle, validateSave, migrateSave, chooseEducation, needsEducationChoice, offeredJobs, resolveEventChoice, respondToEncounter, proposeMarriage, endRelationship, relationshipOdds, oneNightChance, meetingChances, proposalChance, pregnancyChance, pendingEventSubject, normalizeSurname, pendingEventChoices } from '../engine.js';
+import { dropHeirlooms } from './helpers/heirlooms.js';
 
 const copy = value => JSON.parse(JSON.stringify(value));
 const finishChoices = state => {
@@ -742,6 +743,7 @@ test('v1 saves migrate every family member and active effects without resetting 
   for (const person of [state, ...state.children, ...state.siblings]) if (person.age < 3) person.stats.attractiveness = 5;
   state.effects = [{ id: 'crisis', name: 'A difficult year', description: 'Recovering', years: 2, modifiers: { stability: -1.5, social: -1.3 }, kind: 'negative' }];
   legacyRatingFloor(state);
+  dropHeirlooms(state); // A v1 save never held heirlooms (record 055).
   // Saves before schema 20 never held perk overflow beyond the ±3 base range.
   for (const person of [state, ...state.parents, ...state.children, ...state.siblings, ...state.lineage]) {
     for (const key of Object.keys(person.aptitudes)) person.aptitudes[key] = Math.max(-3, Math.min(3, person.aptitudes[key]));
@@ -1301,8 +1303,12 @@ test('family focus grows partner and child relationships; dependent children hav
   for (const effect of base.effects) for (const key of ['focusLimits', 'focusCapacity', 'focusMinimums', 'focusPoints', 'householdLifestyle']) delete effect[key];
   base.partner.canGestate=false; // Keep this comparison focused on care, not births.
   base.partner.relationship=5;
+  // Record 055: this comparison is about care, so the couple's heirlooms are
+  // set aside, including the ones that adopting hands them.
+  dropHeirlooms(base);
   const beforeSocial=effectiveStats(base).social;
   haveChild(base);
+  dropHeirlooms(base);
   assert.equal(base.children[0].adopted,true);
   assert.equal(base.lifestyle,changedLifestyle(lifestyleFromResources(base.income,base.money),-2));
   assert.equal(effectiveStats(base).social,Math.min(10,Math.round((beforeSocial+.2)*100)/100));

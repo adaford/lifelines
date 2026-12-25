@@ -8,6 +8,7 @@ import {
   validateSave, migrateSave, needsEducationChoice, chooseEducation,
   resolveEventChoice, haveChild, succeed,
 } from '../engine.js';
+import { dropHeirlooms } from './helpers/heirlooms.js';
 
 const copy = value => structuredClone(value);
 const survives = { mortalityRandom: () => 1 };
@@ -113,6 +114,7 @@ test('mean attractiveness stays at its initial level and declines only after the
     finishChoices(adult);
     adult.stats.attractiveness = 7;
     adult.effects = [];
+    dropHeirlooms(adult); // Record 055: an adult at 7.0 holds the Tailored Coat, which is not what this measures.
     assert.equal(annualForecast(adult).stats.attractiveness.after, changedRating(7, -.06));
     assert.equal(adult.appearancePeakAge, threshold);
   }

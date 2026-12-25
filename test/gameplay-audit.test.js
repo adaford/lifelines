@@ -11,6 +11,7 @@ import {
 } from '../engine.js';
 import { SPORTS } from '../school.js';
 import { focusBudget } from '../focus-rules.js';
+import { withoutHeirlooms, ratingsBeforeHeirlooms } from './helpers/heirlooms.js';
 
 const copy = state => structuredClone(state);
 const calm = { eventRandom: () => 1, mortalityRandom: () => 1, growthRandom: () => 0, parentCareerRandom: () => 1, fameRandom: () => 1 };
@@ -191,7 +192,8 @@ test('the full accepted legacy modifier capacity survives actions, expiry and sa
     check(state, 'previously accepted full-capacity legacy save');
     const unmodifiedIntelligence = state.stats.intelligence;
     assert.equal(action(state, 'refresh resources with legacy modifiers', () => takeJob(state, 'retail')).ok, true);
-    assert.equal(effectiveStats(state).intelligence, Math.round((unmodifiedIntelligence + direction * 640) * 100) / 100);
+    // Record 055: +640 Intelligence also completes a challenge, so the job hands over an heirloom on top.
+    assert.equal(effectiveStats(withoutHeirlooms(state)).intelligence, Math.round((unmodifiedIntelligence + direction * 640) * 100) / 100);
     assert.ok(Math.abs(state.lifestyle - lifestyleFromResources(state.income, state.money) - direction * 640) < .0001);
     const beforeEffective = effectiveStats(state), beforeLifestyle = state.lifestyle;
     const forecast = annualForecast(state);
@@ -201,7 +203,7 @@ test('the full accepted legacy modifier capacity survives actions, expiry and sa
     assert.equal(state.yearSummary.stats.intelligence.before, beforeEffective.intelligence);
     assert.equal(state.yearSummary.stats.intelligence.after, effectiveStats(state).intelligence);
     assert.equal(state.yearSummary.lifestyle.before, beforeLifestyle);
-    assert.deepEqual(state.yearSummary.stats, forecast.stats);
+    assert.deepEqual(ratingsBeforeHeirlooms(state.yearSummary), forecast.stats);
     assert.deepEqual(state.yearSummary.lifestyle, forecast.lifestyle);
     assert.ok(state.lifestyle >= 0 && state.lifestyle <= 10);
   }
