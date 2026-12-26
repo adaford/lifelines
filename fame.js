@@ -1,12 +1,14 @@
 // Fictional fame progression. These pure rules never roll randomness or mutate a life.
 // Keep this module independent of enrollment, development and focus catalogs.
-import { activityProspect, prospectChanceFactor, prospectPayFactor } from './activity-prospects.js?v=heirlooms';
+import { climb } from './rating-changes.js?v=steep-top';
+import { activityProspect, prospectChanceFactor, prospectPayFactor } from './activity-prospects.js?v=steep-top';
 
 const KINDS = ['sports', 'extracurricular', 'personal'];
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const finite = (value, fallback = 0) => Number.isFinite(value) ? value : fallback;
 const rating = value => clamp(finite(value), 0, 10);
 const tenth = value => Math.round(value * 10) / 10;
+const hundredth = value => Math.round(value * 100) / 100;
 
 export function hasFame(person) {
   return Boolean(person?.fame && KINDS.includes(person.fame.kind) && Number.isFinite(person.fame.rating));
@@ -36,11 +38,13 @@ export function fameFocusChange(person, points = person?.focus?.[fameFocusKey(pe
 export function fameNextRating(person, normalDraw = 0) {
   if (!hasFame(person)) return null;
   const magnitude = 1 + .2 * clamp(finite(normalDraw), -3, 3);
-  return tenth(clamp(rating(person.fame.rating) + fameFocusChange(person) * magnitude, 0, 10));
+  // Fame climbs the same steep top as every rating (record 056). It is stored
+  // to two decimals so that a slow year near the top still counts.
+  return hundredth(climb(rating(person.fame.rating), fameFocusChange(person) * magnitude));
 }
 
 export function fameStartingRating(normalDraw = 0) {
-  return tenth(clamp(5 + 2 * finite(normalDraw), 0, 10));
+  return tenth(climb(5, 2 * finite(normalDraw)));
 }
 
 export function fameLossChance(value) {

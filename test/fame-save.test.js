@@ -90,7 +90,7 @@ test('year fame snapshots validate their own ages and shape without requiring cu
     ['transition has no unrecognized fields', value => { value.yearSummary.fame.extra = true; }],
     ['starting snapshot cannot describe future fame', value => { value.yearSummary.fame.before.startedAge = value.age; }],
     ['ending snapshot cannot describe future fame', value => { value.yearSummary.fame.after.startedAge = value.age + 1; }],
-    ['historical rating keeps one decimal precision', value => { value.yearSummary.fame.after.rating = 5.25; }],
+    ['historical rating keeps two decimal precision', value => { value.yearSummary.fame.after.rating = 5.255; }],
     ['historical activity still must be a known source', value => { value.yearSummary.fame.before.activityId = 'unknown'; }],
   ]);
 });

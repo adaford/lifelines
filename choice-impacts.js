@@ -1,12 +1,12 @@
-import { annualForecast, effectiveStats, needsEducationChoice, focusLimits, caregivers, JOBS } from './engine.js?v=heirlooms';
-import { infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentFocusCoefficient, unemploymentStabilityChange, toddlerActivityEffects, toddlerActivityNeutral, toddlerActivitySteps, schoolFocusEffects, schoolFocusSteps, focusChoiceEffects, focusEffectStrength, standardFocusCoefficients, TODDLER_FOCUS, TODDLER_ACTIVITY_EFFECTS, PARENT_FAMILY_HEALTH_GAIN, PARENT_FAMILY_RELATIONSHIP_GAIN } from './development.js?v=heirlooms';
-import { DEFAULT_FOCUS, focusEffect, focusNeutralFor, isSchoolActivityFocus } from './focus-rules.js?v=heirlooms';
-import { changedRating } from './rating-changes.js?v=heirlooms';
-import { fameFocusKey } from './fame.js?v=heirlooms';
+import { annualForecast, effectiveStats, needsEducationChoice, focusLimits, caregivers, JOBS } from './engine.js?v=steep-top';
+import { infantChoiceEffects, caregiverCryEffects, caregiverFamilyEffects, unemploymentFocusCoefficient, unemploymentStabilityChange, toddlerActivityEffects, toddlerActivityNeutral, toddlerActivitySteps, schoolFocusEffects, schoolFocusSteps, focusChoiceEffects, focusEffectStrength, standardFocusCoefficients, TODDLER_FOCUS, TODDLER_ACTIVITY_EFFECTS, PARENT_FAMILY_HEALTH_GAIN, PARENT_FAMILY_RELATIONSHIP_GAIN } from './development.js?v=steep-top';
+import { DEFAULT_FOCUS, focusEffect, focusNeutralFor, isSchoolActivityFocus } from './focus-rules.js?v=steep-top';
+import { changedRating, climb } from './rating-changes.js?v=steep-top';
+import { fameFocusKey } from './fame.js?v=steep-top';
 
 const nonzero = value => Math.abs(value) > .000001;
 const keyOf = entry => `${entry.parentId || 'you'}:${entry.stat}`;
-const bounded = (before, change) => Math.max(0, Math.min(10, before + change)) - before;
+const bounded = (before, change) => climb(before, change) - before;
 
 // Activity help compares direct per-point effects for the same stat across
 // activities. The activity rows separately account for selected points.

@@ -1,4 +1,4 @@
-import { changedRating } from '../rating-changes.js';
+import { changedRating, climb } from '../rating-changes.js';
 import { changedLifestyle } from '../lifestyle.js';
 import { createCollegeOffers } from '../college.js';
 import { getBirthConditions, aptitudeBounds } from '../birth-conditions.js';
@@ -1176,8 +1176,9 @@ test('pursuit can succeed or be declined once, with partner bonuses and lifestyl
       assert.ok(state.partner.relationship>=3&&state.partner.relationship<=7);
       assert.equal(state.partner.yearsTogether,0);
       assert.deepEqual(state.encounters,[]);
-      assert.equal(effectiveStats(state).social,Math.min(10,Math.round((stats.social+.7)*100)/100));
-      assert.equal(effectiveStats(state).stability,Math.min(10,Math.round((stats.stability+.6)*100)/100));
+      // Record 056: a partner's support slows above 8 like any other gain.
+      assert.equal(effectiveStats(state).social,Math.round(climb(stats.social,.7)*100)/100);
+      assert.equal(effectiveStats(state).stability,Math.round(climb(stats.stability,.6)*100)/100);
       assert.equal(state.lifestyle,changedLifestyle(lifestyle,-1));
       const after=copy(state); const repeated=proposeMarriage(state);
       assert.equal(repeated.ok,true);
@@ -1311,7 +1312,10 @@ test('family focus grows partner and child relationships; dependent children hav
   dropHeirlooms(base);
   assert.equal(base.children[0].adopted,true);
   assert.equal(base.lifestyle,changedLifestyle(lifestyleFromResources(base.income,base.money),-2));
-  assert.equal(effectiveStats(base).social,Math.min(10,Math.round((beforeSocial+.2)*100)/100));
+  // Record 056: the couple's and the child's support climb the steep top together.
+  const couple=base.partner.married?.9:.7;
+  assert.equal(beforeSocial,Math.round(climb(base.stats.social,couple)*100)/100);
+  assert.equal(effectiveStats(base).social,Math.round(climb(base.stats.social,couple+.2)*100)/100);
   const caring=copy(base),distant=copy(base);
   caring.focus={work:1,social:1,family:4,self:2};
   distant.focus={work:3,social:3,family:0,self:2};

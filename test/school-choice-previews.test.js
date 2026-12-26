@@ -140,12 +140,16 @@ test('school rows respect active caps and rating limits without reranking signs'
   assert.ok(capped.find(entry => entry.stat === 'intelligence').change < 0);
   assert.deepEqual(state, before, 'reading the cap never reallocates saved points');
   state.effects = [];
-  state.stats.intelligence = 9.99;
+  // Record 056: near the top the gain is small but its signs stay; once it is
+  // too small to be kept, or the rating is 10, the row says nothing about it.
+  state.stats.intelligence = 9.2;
   let entry = schoolChoiceImpacts(state, 'work').find(entry => entry.stat === 'intelligence');
-  assert.ok(entry.change > 0 && entry.change < .02);
+  assert.ok(entry.change > 0 && entry.change < .03);
   assert.equal(entry.level, 3);
-  state.stats.intelligence = 10;
-  assert.ok(!schoolChoiceImpacts(state, 'work').some(entry => entry.stat === 'intelligence'));
+  for (const top of [9.99, 10]) {
+    state.stats.intelligence = top;
+    assert.ok(!schoolChoiceImpacts(state, 'work').some(entry => entry.stat === 'intelligence'));
+  }
   state.stats.intelligence = 9;
   state.effects = [{ id: 'bright', years: 2, modifiers: { intelligence: 1 } }];
   assert.ok(schoolChoiceImpacts(state, 'work').some(entry => entry.stat === 'intelligence'), 'a retained buff does not cap the effective rating at ten');

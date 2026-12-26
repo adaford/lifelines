@@ -183,12 +183,12 @@ test('activity previews honor restrictions, rating bounds, and lifestyle without
   assert.ok(capped.every(entry => entry.level === 1 && entry.change > 0), 'a cap of one retains one positive training unit');
   assert.deepEqual(state, before, 'a preview does not apply its cap to saved allocations');
   state.effects = [];
-  state.stats.strength = 9.99;
+  state.stats.strength = 9.2;
   state.stats.social = 10;
   const rows = schoolChoiceImpacts(state, 'sports');
   assert.deepEqual(rows.map(row => row.stat), ['strength']);
   assert.equal(rows[0].level, 2);
-  near(rows[0].change, .01, 'partial clipping retains two plus signs');
+  assert.ok(rows[0].change > 0 && rows[0].change < .03, 'a small gain near the top retains two plus signs (record 056)');
   state.stats.strength = 0;
   state.stats.social = 0;
   state.focus.sports = 0;

@@ -1,18 +1,18 @@
 // Read-only validation for current and legacy saves. Migration stays in the
 // engine, where it can use the same generation and progression rules.
-import { JOBS } from './jobs.js?v=heirlooms';
-import { EVENTS as PERSONAL_EVENTS } from './events.js?v=heirlooms';
-import { FAMILY_EVENTS } from './family-events.js?v=heirlooms';
-import { FAME_EVENTS } from './fame-events.js?v=heirlooms';
-import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=heirlooms';
-import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=heirlooms';
-import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment, honorsReward, HONORS_REWARD_RANGE } from './school.js?v=heirlooms';
-import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=heirlooms';
-import { gestatingActor } from './relationships.js?v=heirlooms';
-import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=heirlooms';
-import { HOUSING_BALANCE } from './housing.js?v=heirlooms';
-import { MAX_RESOURCES } from './lifestyle.js?v=heirlooms';
-import { validHeirloomCollection, validYearHeirlooms } from './heirlooms.js?v=heirlooms';
+import { JOBS } from './jobs.js?v=steep-top';
+import { EVENTS as PERSONAL_EVENTS } from './events.js?v=steep-top';
+import { FAMILY_EVENTS } from './family-events.js?v=steep-top';
+import { FAME_EVENTS } from './fame-events.js?v=steep-top';
+import { MAX_FOCUS, DEFAULT_FOCUS, SCHOOL_FOCUS_KEYS, focusMaxFor, focusBudget } from './focus-rules.js?v=steep-top';
+import { FOCUS_BALANCE, SCHOOL_BALANCE } from './balance.js?v=steep-top';
+import { SCHOOL_OFFER_COUNT, MAX_SCHOOL_OFFERS, schoolActivity, currentSchoolEnrollment, honorsReward, HONORS_REWARD_RANGE } from './school.js?v=steep-top';
+import { conditionFocusPoints, conditionFocusLimits, validateBirthConditions, aptitudeBounds } from './birth-conditions.js?v=steep-top';
+import { gestatingActor } from './relationships.js?v=steep-top';
+import { COLLEGES, COLLEGE_BALANCE, collegeById } from './college.js?v=steep-top';
+import { HOUSING_BALANCE } from './housing.js?v=steep-top';
+import { MAX_RESOURCES } from './lifestyle.js?v=steep-top';
+import { validHeirloomCollection, validYearHeirlooms } from './heirlooms.js?v=steep-top';
 
 // Inject engine-owned helpers rather than importing the engine back here.
 // Keeping these references shared prevents validation rules from drifting.
@@ -32,7 +32,7 @@ export function createSaveValidator({
       const validCause = entry => entry.cause === undefined || text(entry.cause, 1000);
       const validFame = (fame, age) => fame && typeof fame === 'object' && !Array.isArray(fame)
         && Object.keys(fame).length === 5 && ['sports', 'extracurricular', 'personal'].includes(fame.kind)
-        && finite(fame.rating, 0, 10) && fame.rating === Math.round(fame.rating * 10) / 10
+        && finite(fame.rating, 0, 10) && fame.rating === Math.round(fame.rating * 100) / 100
         && finite(fame.support, -2, 2) && Number.isInteger(fame.startedAge)
         && finite(fame.startedAge, fame.kind === 'personal' ? 13 : 6, age)
         && (fame.kind === 'personal' ? fame.activityId === null : Boolean(schoolActivity(fame.kind, fame.activityId)));
@@ -68,6 +68,8 @@ export function createSaveValidator({
       if (!validPerson(raw) || raw.age > 85 || !Number.isInteger(raw.generation) || !finite(raw.generation, 1, 100000)) return false;
       if (raw.householdEventBase !== undefined && (version < 20 || !validLifestyle(raw.householdEventBase))) return false;
       if (raw.economyVersion !== undefined && raw.economyVersion !== 1) return false;
+      // Record 056: marks a life whose family support climbs the steep scale.
+      if (raw.familyScale !== undefined && raw.familyScale !== 1) return false;
       if (raw.careerProgress !== undefined && !finite(raw.careerProgress, 0, 1)) return false;
       // Record 055: the family's heirlooms are optional in every save, and a
       // year's review may list the ones that year earned.

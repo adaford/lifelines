@@ -144,14 +144,26 @@ test('loading and reading a life that already meets challenges awards nothing; i
   assert.equal(game.validateSave(loaded), true);
 });
 
+// Record 056 came later. It slows gains above 8.0, marks each life with
+// familyScale and spreads the looks of new people more widely. The lives below
+// never pass 8.0, so those last two are all that sets them apart.
+const beforeSteepTop = state => {
+  const { familyScale, ...rest } = copy(state);
+  assert.equal(familyScale, state.familyScale === undefined ? undefined : 1);
+  for (const person of rest.encounters) delete person.stats.attractiveness;
+  return encoded(rest);
+};
+const highest = state => Math.max(...Object.values(state.stats), ...[...state.parents, ...state.siblings].flatMap(person => [...Object.values(person.stats), person.relationship]));
+
 test('a life saved before record 055 plays on exactly as before until it earns an heirloom', withBaseline, () => {
-  for (const seed of [55011, 55012, 55013]) {
+  for (const seed of [55011, 55024, 55039]) {
     const now = game.createGame({ seed }), then = baseline.createGame({ seed });
-    assert.equal(encoded(now), encoded(then), 'a new life is unchanged');
+    assert.equal(beforeSteepTop(now), beforeSteepTop(then), 'a new life is unchanged');
     let awarded = false;
     while (!awarded && now.age < 85) {
       step(game, now); step(baseline, then);
-      if (!now.heirlooms) { assert.equal(encoded(now), encoded(then), `seed ${seed}, age ${now.age}: nothing differs before the first heirloom`); continue; }
+      assert.ok(highest(then) <= 8, `seed ${seed}: fixture stays below the steep top`);
+      if (!now.heirlooms) { assert.equal(beforeSteepTop(now), beforeSteepTop(then), `seed ${seed}, age ${now.age}: nothing differs before the first heirloom`); continue; }
       awarded = true;
       // The award itself: the collection, the review's list and the +0.1 it
       // adds to the reviewed ratings. Everything else is the same year.
@@ -164,7 +176,7 @@ test('a life saved before record 055 plays on exactly as before until it earns a
       }
       const rest = copy(now);
       delete rest.heirlooms; delete rest.yearSummary.heirlooms; rest.yearSummary.stats = then.yearSummary.stats;
-      assert.equal(encoded(rest), encoded(then), `seed ${seed}: an award draws no randomness, takes no id and writes no journal entry`);
+      assert.equal(beforeSteepTop(rest), beforeSteepTop(then), `seed ${seed}: an award draws no randomness, takes no id and writes no journal entry`);
     }
     assert.ok(awarded, `seed ${seed}: fixture earns an heirloom`);
   }

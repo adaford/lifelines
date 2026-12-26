@@ -104,8 +104,8 @@ test('capped Electronics keeps its custom units after reload, clips bounds, and 
     const state = toddler();
     state.focus.social = points;
     state.effects = [{ id: 'screen-limit', name: 'Shared tablet', description: '', years: 1, modifiers: {}, kind: 'neutral', focusLimits: { toddler: { social: points } } }];
-    state.stats.intelligence = points === 1 ? 0 : 9.99;
-    state.stats.social = points === 1 ? 9.99 : 0;
+    state.stats.intelligence = points === 1 ? 0 : 8.6;
+    state.stats.social = points === 1 ? 8.6 : 0;
     assert.equal(validateSave(state), true);
     const before = copy(state);
     const reloaded = migrateSave(JSON.parse(JSON.stringify(state)));
@@ -116,14 +116,16 @@ test('capped Electronics keeps its custom units after reload, clips bounds, and 
       const rows = toddlerChoiceImpacts(subject, 'social');
       assert.equal(rows.length, 1, 'the fully blocked opposite effect is hidden');
       assert.equal(rows[0].stat, visibleStat);
-      assert.equal(rows[0].level, expectedLevel, 'partially clipped gains retain their original contribution units');
-      near(rows[0].change, .01, 'the remaining gain stops at the rating ceiling');
+      assert.equal(rows[0].level, expectedLevel, 'small gains near the top retain their original contribution units');
+      const effect = toddlerActivityEffects(subject).social[visibleStat];
+      near(rows[0].change, changedRating(8.6, effect) - 8.6, 'the row shows the gain the year will keep');
+      assert.ok(rows[0].change > 0 && rows[0].change < effect * .6, 'which the steep top slows (record 056)');
       annualForecast(subject);
       assert.deepEqual(subject, before, 'repeated previews are pure, including temporary caps');
     }
     const forecast = annualForecast(reloaded);
     const advanced = quietYear(reloaded);
-    // Record 055: a rating of 9.99 already meets a challenge, so the year also hands over its heirloom.
+    // Record 055: the year may also hand over an heirloom, which no forecast previews.
     assert.deepEqual(ratingsBeforeHeirlooms(advanced.yearSummary), forecast.stats);
     assert.equal(advanced.effects.length, 0);
     assert.equal(focusLimits(advanced).social, 4);

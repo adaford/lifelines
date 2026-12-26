@@ -122,6 +122,12 @@ test('the catalog holds ten heirlooms for each of the seven ratings, easiest fir
     // each case holds the easier five.
     assert.deepEqual(tiers, [0, 0, 1, 1, 1, 2, 2, 2, 3, 3], `${rating}'s tiers`);
   }
+  // Record 056: a 10 is the hardest thing in the game. Only a severe heirloom
+  // may ask for one, and only of a rating, which heirlooms themselves can lift.
+  for (const item of HEIRLOOMS) {
+    if (/\b10\.0\b/.test(item.challenge)) assert.ok(item.tier === 'severe' && !/Fame|relationship|Lifestyle/.test(item.challenge), `${item.id}: ${item.challenge}`);
+  }
+  assert.equal(heirloomById('cupids_arrow').tier, 'moderate', 'a partner with 8.0+ Attractiveness is an ordinary goal');
   for (const key of ['id', 'name', 'emoji']) assert.equal(new Set(HEIRLOOMS.map(item => item[key])).size, HEIRLOOMS.length, `every ${key} is unique`);
   for (const item of HEIRLOOMS) {
     assert.ok(Object.isFrozen(item));
@@ -184,7 +190,10 @@ test('each heirloom adds +0.1 to its rating as a separate layer over the 0–10 
   state.heirlooms = HEIRLOOMS.filter(item => item.stat === 'health' || item.stat === 'social').map(item => ({ id: item.id, name: 'Ada Reed', age: 30, generation: 1 }));
   const full = game.effectiveStats(state);
   assert.equal(full.health, 11);
-  assert.equal(full.social, 11, 'a spouse still lifts Social only to 10; the heirlooms come after that bound');
+  // Record 056: a spouse barely lifts a 9.8. The heirlooms come after that, and in full.
+  const married = game.effectiveStats({ ...state, heirlooms: undefined }).social;
+  assert.ok(married >= 9.8 && married < 9.9);
+  assert.equal(full.social, Math.round((married + 1) * 100) / 100);
   // The bonus is real: it counts wherever the game reads a rating.
   const job = game.JOBS.find(entry => entry.id === 'doctor');
   const doctor = plain(); doctor.stats.intelligence = 6.9; doctor.stats.social = 9;
@@ -213,7 +222,7 @@ const CASES = {
   harbor_anchor: { yes: [s => { s.age = 18; s.stats.stability = 8; }, s => { s.stats.stability = 7.2; s.partner = partner({ married: true }); }], no: [s => { s.age = 17; s.stats.stability = 9; }, s => { s.stats.stability = 7.9; }] },
   front_door_key: { yes: [s => { s.lineage = [lineageEntry({ alive: false }), lineageEntry({ age: 70 })]; }], no: [s => { s.lineage = [lineageEntry(), lineageEntry({ alive: false })]; }, s => { s.lineage = [lineageEntry({ successor: { id: 'x', name: 'X', route: 'siblings' } })]; }, s => { s.lineage = [lineageEntry({ successor: { id: 'x', name: 'X', route: 'beneficiary' } })]; }, s => { s.lineage = [{ id: 'old', name: 'Old', age: 70 }]; }] },
   golden_anniversary_clock: { yes: [s => { s.age = 70; s.partner = partner({ married: true, yearsTogether: 50 }); }], no: [s => { s.age = 70; s.partner = partner({ married: true, yearsTogether: 49 }); }] },
-  gold_star_pin: { yes: [s => { s.jobId = 'retail'; s.performance = 1; }, s => { s.jobId = 'retail'; s.performance = .995; }], no: [s => { s.jobId = 'retail'; s.performance = .99; }, s => { s.performance = 1; }] },
+  gold_star_pin: { yes: [s => { s.jobId = 'retail'; s.performance = 1; }, s => { s.jobId = 'retail'; s.performance = .945; }], no: [s => { s.jobId = 'retail'; s.performance = .94; }, s => { s.performance = 1; }] },
   snow_globe_castle: { yes: [s => { s.jobId = 'retail'; s.lifestyle = 8; }], no: [s => { s.jobId = 'retail'; s.lifestyle = 7.9; }, s => { s.lifestyle = 9.5; }] },
   seven_point_crown: { yes: [s => { for (const key of RATINGS) s.stats[key] = 8; }], no: [s => { for (const key of RATINGS) s.stats[key] = 8; s.stats.attractiveness = 7.9; }, s => { for (const key of RATINGS) s.stats[key] = 10; s.stats.health = 7.9; }] },
 
@@ -223,7 +232,7 @@ const CASES = {
   tailored_coat: { yes: [s => { s.age = 18; s.stats.attractiveness = 7; }], no: [s => { s.age = 17; s.stats.attractiveness = 9; }, s => { s.stats.attractiveness = 6.9; }] },
   ribboned_heart_box: { yes: [s => { s.partner = partner(); s.partner.stats.attractiveness = 7; }], no: [s => { s.partner = partner(); s.partner.stats.attractiveness = 6.9; }] },
   studio_clapperboard: { yes: [s => { s.fame = fame(); }, s => { s.fame = fame({ kind: 'personal', activityId: null }); }], no: [s => { s.fame = null; }] },
-  shooting_star_plaque: { yes: [s => { s.fame = fame({ rating: 10 }); }], no: [s => { s.fame = fame({ rating: 9.9 }); }] },
+  shooting_star_plaque: { yes: [s => { s.fame = fame({ rating: 9.5 }); }, s => { s.fame = fame({ rating: 9.46 }); }], no: [s => { s.fame = fame({ rating: 9.4 }); }, s => { s.fame = null; }] },
   cupids_arrow: { yes: [s => { s.partner = partner(); s.partner.stats.attractiveness = 8; }], no: [s => { s.partner = partner(); s.partner.stats.attractiveness = 7.9; }, s => { s.partner = partner({ alive: false }); s.partner.stats.attractiveness = 9; }] },
   cut_glass_gem: { yes: [s => { s.stats.attractiveness = 8; }], no: [s => { s.stats.attractiveness = 7.9; }, s => { s.age = 12; s.stats.attractiveness = 9; }] },
   old_television_set: { yes: [s => { s.fame = fame({ kind: 'personal', activityId: null }); }], no: [s => { s.fame = fame({ kind: 'extracurricular', activityId: 'drama' }); }] },
@@ -233,10 +242,10 @@ const CASES = {
   tasseled_cap: { yes: [s => { s.education = { status: 'graduate', years: 4, collegeId: 'regional_college', gpa: 80 }; }, s => { s.education = { status: 'graduate', years: 4 }; }], no: [s => { s.education = { status: 'college', years: 3, collegeId: 'regional_college', gpa: 99 }; }] },
   valedictorian_scroll: { yes: [s => { s.age = 18; schoolWith(s, { high: { gpa: 97, years: 4 } }); }], no: [s => { s.age = 18; schoolWith(s, { high: { gpa: 96.99, years: 4 } }); }, s => { s.age = 17; schoolWith(s, { high: { gpa: 100, years: 3 } }); }, s => { s.age = 18; schoolWith(s, { middle: { gpa: 100, years: 3 } }); }] },
   reading_lamp: { yes: [s => { s.stats.intelligence = 10; }], no: [s => { s.stats.intelligence = 9.9; }] },
-  schoolroom_abacus: { yes: [s => { s.age = 17; s.stats.intelligence = 9; }, s => { s.age = 5; s.stats.intelligence = 9; }], no: [s => { s.age = 18; s.stats.intelligence = 10; }, s => { s.age = 4; s.stats.intelligence = 9.5; }, s => { s.age = 12; s.stats.intelligence = 8.9; }] },
+  schoolroom_abacus: { yes: [s => { s.age = 17; s.stats.intelligence = 8; }, s => { s.age = 5; s.stats.intelligence = 8; }], no: [s => { s.age = 18; s.stats.intelligence = 10; }, s => { s.age = 4; s.stats.intelligence = 9.5; }, s => { s.age = 12; s.stats.intelligence = 7.9; }] },
   stone_owl: { yes: [s => { s.education = { status: 'graduate', years: 4, collegeId: 'selective_university', gpa: 70 }; }], no: [s => { s.education = { status: 'graduate', years: 4, collegeId: 'research_university', gpa: 99 }; }, s => { s.education = { status: 'college', years: 3, collegeId: 'selective_university', gpa: 99 }; }] },
   brass_microscope: { yes: [s => { s.education = { status: 'graduate', years: 4, collegeId: 'community_transfer', gpa: 97 }; }], no: [s => { s.education = { status: 'graduate', years: 4, collegeId: 'community_transfer', gpa: 96.99 }; }, s => { s.education = { status: 'graduate', years: 4, collegeId: 'community_transfer', gpa: null }; }, s => { s.education = { status: 'college', years: 3, collegeId: 'community_transfer', gpa: 99 }; }] },
-  model_rocket: { yes: [s => { s.age = 40; s.jobId = 'retail'; s.careerProgress = 1; }], no: [s => { s.age = 41; s.jobId = 'retail'; s.careerProgress = 1; }, s => { s.age = 30; s.jobId = 'retail'; s.careerProgress = .99; }] },
+  model_rocket: { yes: [s => { s.age = 45; s.jobId = 'retail'; s.careerProgress = 1; }], no: [s => { s.age = 46; s.jobId = 'retail'; s.careerProgress = 1; }, s => { s.age = 30; s.jobId = 'retail'; s.careerProgress = .99; }] },
   thirteen_year_medal: { yes: [s => { s.age = 18; schoolWith(s, everyYear(97)); }], no: [s => { s.age = 18; const stages = everyYear(97); stages.middle.grades[12] = 96; schoolWith(s, stages); }, s => { s.age = 18; const stages = everyYear(100); delete stages.elementary.grades[5]; schoolWith(s, stages); }, s => { s.age = 17; const stages = everyYear(100); delete stages.high.grades[17]; schoolWith(s, stages); }] },
 
   first_team_sneakers: { yes: [s => { s.age = 5; schoolWith(s, undefined); s.school.sports = { id: 'soccer', success: null }; }], no: [s => { s.age = 5; schoolWith(s, undefined); s.school.extracurricular = { id: 'chess', success: 9 }; }] },
@@ -252,11 +261,11 @@ const CASES = {
 
   wedding_band: { yes: [s => { s.partner = partner({ married: true }); }], no: [s => { s.partner = partner(); }, s => { s.partner = partner({ married: true, alive: false }); }] },
   threadbare_teddy: { yes: [s => { s.children = [1, 2, 3, 4].map(id => child(id, { age: 1 })); }, s => { s.children = [1, 2, 3, 4].map(id => child(id, { alive: id !== 2 })); }], no: [s => { s.children = [1, 2, 3].map(id => child(id)); }] },
-  guest_book: { yes: [s => { s.stats.social = 9; }, s => { s.stats.social = 8.1; s.partner = partner({ married: true }); }], no: [s => { s.stats.social = 8.9; }] },
+  guest_book: { yes: [s => { s.stats.social = 9; }, s => { s.stats.social = 8.8; s.partner = partner({ married: true }); }], no: [s => { s.stats.social = 8.9; }, s => { s.stats.social = 8.7; s.partner = partner({ married: true }); }] },
   hallway_backpack: { yes: [s => { s.age = 60; s.children = [1, 2, 3, 4].map(id => child(id, { age: 18 })); }], no: [s => { s.age = 60; s.children = [1, 2, 3, 4].map(id => child(id, { age: id === 4 ? 17 : 30 })); }, s => { s.age = 60; s.children = [1, 2, 3, 4].map(id => child(id, { alive: id !== 4 })); }] },
   sunday_telephone: { yes: [s => { s.age = 18; s.parents[0].relationship = 9; }], no: [s => { s.age = 17; s.parents[0].relationship = 10; }, s => { s.parents[0].relationship = 8.9; }, s => { Object.assign(s.parents[0], { relationship: 10, alive: false }); }, s => { Object.assign(s.parents[0], { relationship: 10, abandonedAt: 3 }); }] },
   shared_fishing_rod: { yes: [s => { s.age = 50; s.children = [child(1, { age: 18, relationship: 9 })]; }], no: [s => { s.age = 50; s.children = [child(1, { age: 17, relationship: 10 })]; }, s => { s.age = 50; s.children = [child(1, { relationship: 8.9 })]; }, s => { s.age = 50; s.children = [child(1, { relationship: 10, alive: false })]; }] },
-  twin_lockets: { yes: [s => { s.partner = partner({ relationship: 10 }); }], no: [s => { s.partner = partner({ relationship: 9.9 }); }, s => { s.partner = partner({ relationship: 10, alive: false }); }] },
+  twin_lockets: { yes: [s => { s.partner = partner({ relationship: 9 }); }], no: [s => { s.partner = partner({ relationship: 8.9 }); }, s => { s.partner = partner({ relationship: 10, alive: false }); }] },
   notched_door_frame: { yes: [s => { s.generation = 5; }], no: [s => { s.generation = 4; }] },
   holiday_pie_tin: { yes: [s => { s.age = 85; s.children = [1, 2, 3, 4, 5, 6].map(id => child(id)); }], no: [s => { s.age = 84; s.children = [1, 2, 3, 4, 5, 6].map(id => child(id)); }, s => { s.age = 85; s.children = [1, 2, 3, 4, 5, 6].map(id => child(id, { alive: id !== 6 })); }] },
   founders_bell: { yes: [s => { s.generation = 10; }], no: [s => { s.generation = 9; }] },
@@ -266,10 +275,10 @@ const CASES = {
   parlor_piano: { yes: [s => { s.stats.creativity = 10; }], no: [s => { s.stats.creativity = 9.9; }] },
   first_edition: { yes: [[s => {}, { events: ['big_mentor', 'big_novel_published'] }]], no: [[s => {}, { events: ['big_memoir'] }], [s => {}, { choice: { eventId: 'big_novel_published', choiceId: 'x' } }]] },
   handwritten_score: { yes: [s => { s.jobId = 'designer'; s.jobYears = 20; }], no: [s => { s.jobId = 'designer'; s.jobYears = 19; }, s => { s.jobId = 'journalist'; s.jobYears = 40; }] },
-  childhood_sketchbook: { yes: [s => { s.age = 17; s.stats.creativity = 9; }], no: [s => { s.age = 18; s.stats.creativity = 10; }, s => { s.age = 4; s.stats.creativity = 9.5; }, s => { s.age = 12; s.stats.creativity = 8.9; }] },
+  childhood_sketchbook: { yes: [s => { s.age = 17; s.stats.creativity = 8; }], no: [s => { s.age = 18; s.stats.creativity = 10; }, s => { s.age = 4; s.stats.creativity = 9.5; }, s => { s.age = 12; s.stats.creativity = 7.9; }] },
   stage_masks: { yes: [s => { s.fame = fame({ kind: 'extracurricular', activityId: 'drama' }); }], no: [s => { s.fame = fame({ kind: 'personal', activityId: null }); }] },
   studio_microphone: { yes: [s => { s.jobId = 'musician'; s.careerProgress = 1; }], no: [s => { s.jobId = 'musician'; s.careerProgress = .99; }, s => { s.jobId = 'retail'; s.careerProgress = 1; }] },
-  opening_night_ticket: { yes: [s => { s.fame = fame({ kind: 'extracurricular', activityId: 'drama', rating: 10 }); }], no: [s => { s.fame = fame({ kind: 'extracurricular', activityId: 'drama', rating: 9.9 }); }, s => { s.fame = fame({ rating: 10 }); }] },
+  opening_night_ticket: { yes: [s => { s.fame = fame({ kind: 'extracurricular', activityId: 'drama', rating: 9 }); }], no: [s => { s.fame = fame({ kind: 'extracurricular', activityId: 'drama', rating: 8.9 }); }, s => { s.fame = fame({ rating: 10 }); }] },
   kitchen_radio: { yes: [[s => {}, { events: ['big_song_spreads'] }]], no: [[s => {}, { events: ['big_art_prize'] }]] },
 };
 

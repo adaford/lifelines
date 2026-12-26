@@ -242,7 +242,7 @@ test('optional fame saves round-trip unchanged, malformed records are rejected, 
   const famous = fixture(15, 'sports'); reloadUnchanged(famous);
   for (const mutate of [
     state => { state.fame.kind = 'unknown'; }, state => { state.fame.activityId = 'unknown'; },
-    state => { state.fame.rating = -.1; }, state => { state.fame.rating = 10.1; }, state => { state.fame.rating = 5.55; },
+    state => { state.fame.rating = -.1; }, state => { state.fame.rating = 10.1; }, state => { state.fame.rating = 5.555; },
     state => { state.fame.support = -2.1; }, state => { state.fame.support = 2.1; },
     state => { state.fame.startedAge = 16; }, state => { state.fame.startedAge = -1; },
     state => { state.fame.extra = true; }, state => { delete state.fame.support; },

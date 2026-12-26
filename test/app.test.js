@@ -3725,7 +3725,7 @@ test('fame signs hide fully clipped changes while retaining raw strength for par
   for(const kind of ['sports','extracurricular','personal']) {
     const key=kind==='personal'?'self':kind;
     const maximum=kind==='personal'?4:3;
-    for(const [rating,points,signs] of [[10,maximum,''],[0,0,''],[9.9,maximum,'+++'],[.1,0,kind==='personal'?'---':'--']]) {
+    for(const [rating,points,signs] of [[10,maximum,''],[9.9,maximum,''],[0,0,''],[9.2,maximum,'+++'],[.1,0,kind==='personal'?'---':'--']]) {
       const fixture=fameFixture(kind);
       fixture.fame.rating=rating; fixture.focus[key]=points;
       const ui=await mount(fixture);

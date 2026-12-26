@@ -26,7 +26,7 @@ test('logarithmic rating response slows only movement toward a nearby edge', () 
   assert.equal(changedRating(0, -.3), 0);
   assert.equal(changedRating(10, .3), 10);
   assert.equal(changedRating(.01, -10), 0);
-  assert.equal(changedRating(9.99, 10), 10);
+  assert.equal(changedRating(9.99, 10), 9.99, 'record 056: no single gain finishes the climb to 10');
 });
 
 test('events apply the same directional response to gains and losses', () => {

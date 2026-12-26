@@ -1,9 +1,10 @@
-import { assignBirthConditions } from './birth-conditions.js?v=heirlooms';
-import { legacyFocusValue } from './focus-rules.js?v=heirlooms';
-import { naturalSkillRating, BIRTH_VARIATION } from './development.js?v=heirlooms';
-import { housingMeetingMultiplier } from './housing.js?v=heirlooms';
-import { heightReference } from './growth.js?v=heirlooms';
-import { normalPercentile } from './percentiles.js?v=heirlooms';
+import { climb } from './rating-changes.js?v=steep-top';
+import { assignBirthConditions } from './birth-conditions.js?v=steep-top';
+import { legacyFocusValue } from './focus-rules.js?v=steep-top';
+import { naturalSkillRating, BIRTH_VARIATION } from './development.js?v=steep-top';
+import { housingMeetingMultiplier } from './housing.js?v=steep-top';
+import { heightReference } from './growth.js?v=steep-top';
+import { normalPercentile } from './percentiles.js?v=steep-top';
 // Fictional relationship balance. These are game rules, not real-world estimates.
 // Actor identity and pregnancy capability are separate so future playable genders
 // can use the same relationship system. The current default is men meeting women.
@@ -17,7 +18,18 @@ export const DATING_BALANCE = {
   primaryWeight: 1,
   otherStatWeight: .2,
   maximumProspects: 5,
+  // How far a prospect's looks can stand out (record 056). Below the center of
+  // the pool they spread like the other ratings; above it the spread has a long
+  // tail, so a player of average potential also meets a few striking people.
+  looksSpread: 1.1,
 };
+
+// One uniform draw as an offset from the center of the pool. Both halves meet
+// at the center with the same slope: 4 x looksSpread is the 4.4 of the others.
+function looksOffset(draw) {
+  const { looksSpread } = DATING_BALANCE;
+  return draw > .5 ? looksSpread * Math.log(draw / (1 - draw)) : 4 * looksSpread * (draw - .5);
+}
 
 // Adult stature is compared with the person's own growth reference. This is a
 // fictional dating input, separate from the childhood-only height display.
@@ -127,7 +139,12 @@ export function createProspects(state, helpers, stats = state.stats) {
   for (let slot = 0; slot < chance.slots; slot++) {
     if (random() >= chance.chance) continue;
     const gender = availableGenders[integer(0, availableGenders.length - 1)];
-    const actorStats = Object.fromEntries(CORE.map(key => [key, round(clamp(center + (random() - .5) * 4.4, 0, 10))]));
+    let looks = center;
+    const actorStats = Object.fromEntries(CORE.map(key => {
+      const draw = random();
+      if (key === 'attractiveness') looks += looksOffset(draw);
+      return [key, round(clamp(center + (draw - .5) * 4.4, 0, 10))];
+    }));
     const aptitudes = helpers.randomAptitudes ? helpers.randomAptitudes() : Object.fromEntries(TRAITS.map(key => [key, integer(-3, 3)]));
     actorStats.health = round(clamp(naturalSkillRating(aptitudes.health) + normal() * BIRTH_VARIATION.health, 0, 10));
     actorStats.stability = round(clamp(naturalSkillRating(aptitudes.stability) + normal() * BIRTH_VARIATION.stability, 0, 10));
@@ -135,9 +152,9 @@ export function createProspects(state, helpers, stats = state.stats) {
     const height = round(integer(150, 195) / 2.54);
     const appearancePeakAge = appearanceDeclineAge({ gender });
     for (let pastAge = appearancePeakAge; pastAge < age; pastAge++) {
-      actorStats.attractiveness = clamp(actorStats.attractiveness + attractivenessAgeChange({age:pastAge,gender}),0,10);
+      looks += attractivenessAgeChange({age:pastAge,gender});
     }
-    actorStats.attractiveness = round(actorStats.attractiveness);
+    actorStats.attractiveness = round(climb(0, looks));
     const prospect = {
       id: uid('prospect'), name: personName(gender), age, stats: actorStats, aptitudes,
       height, adultHeight: height, lifestyle: round(clamp(center + (random() - .5) * 4, 0, 10)), alive: true,

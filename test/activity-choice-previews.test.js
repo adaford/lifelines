@@ -228,12 +228,16 @@ test('Family time changes only parent wellbeing and relationships, never your ow
 
 test('activity previews hide blocked effects without reranking partial gains or retained modifiers', () => {
   const state = selected(toddler(), 'work', 4);
-  state.stats.strength = 9.99;
+  // Record 056: near the top the gain is small but its signs stay; once it is
+  // too small to be kept, or the rating is 10, the row says nothing about it.
+  state.stats.strength = 9.2;
   let strength = toddlerChoiceImpacts(state, 'work').find(entry => entry.stat === 'strength');
-  assert.ok(strength.change > 0 && strength.change < .02);
+  assert.ok(strength.change > 0 && strength.change < .03);
   assert.equal(strength.level, 3);
-  state.stats.strength = 10;
-  assert.ok(!toddlerChoiceImpacts(state, 'work').some(entry => entry.stat === 'strength'));
+  for (const top of [9.99, 10]) {
+    state.stats.strength = top;
+    assert.ok(!toddlerChoiceImpacts(state, 'work').some(entry => entry.stat === 'strength'));
+  }
   state.stats.strength = 9;
   state.effects = [{ id: 'strong', years: 2, modifiers: { strength: 1 } }];
   assert.ok(toddlerChoiceImpacts(state, 'work').some(entry => entry.stat === 'strength'), 'a retained buff does not cap the effective rating at ten');

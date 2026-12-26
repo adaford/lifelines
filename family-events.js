@@ -1,8 +1,8 @@
-import { legacyFocusValue } from './focus-rules.js?v=heirlooms';
-import { gradeScore } from './school.js?v=heirlooms';
-import { boostStatRates, statEventFactor } from './event-rates.js?v=heirlooms';
-import { EVENT_BALANCE } from './balance.js?v=heirlooms';
-import { LIFE_FAMILY_EVENTS } from './life-events.js?v=heirlooms';
+import { legacyFocusValue } from './focus-rules.js?v=steep-top';
+import { gradeScore } from './school.js?v=steep-top';
+import { boostStatRates, statEventFactor } from './event-rates.js?v=steep-top';
+import { EVENT_BALANCE } from './balance.js?v=steep-top';
+import { LIFE_FAMILY_EVENTS } from './life-events.js?v=steep-top';
 // Fictional household events. Subject changes affect the named person; player
 // changes affect you. Relationship changes affect your bond with that person.
 // Individual rolls join the ordinary event pool and share its five-event cap.

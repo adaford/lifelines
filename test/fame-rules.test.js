@@ -34,19 +34,23 @@ test('fame progression uses its focus curve, bounded magnitude variation, and ex
   const state = person('personal');
   for (const draw of [-100, -3, 0, 3, 100]) assert.equal(fameNextRating(state, draw), 5, 'zero focus contribution cannot acquire random drift');
   state.focus.self = 4;
-  assert.equal(fameNextRating(state, -100), 5.2);
+  // Kept to hundredths since record 056.
+  assert.equal(fameNextRating(state, -100), 5.24);
   assert.equal(fameNextRating(state, 0), 5.6);
-  assert.equal(fameNextRating(state, 100), 6);
-  state.fame.rating = 9.9; assert.equal(fameNextRating(state, 3), 10);
+  assert.equal(fameNextRating(state, 100), 5.96);
+  state.fame.rating = 9.9; assert.equal(fameNextRating(state, 3), 9.9, 'record 056: the last tenths are not one lucky year away');
+  state.fame.rating = 10; assert.equal(fameNextRating(state, 3), 10);
   state.fame.rating = .1; state.focus.self = 0; assert.equal(fameNextRating(state, 3), 0);
   for (const draw of [-20, -3, -2, -.5, 0, .5, 2, 3, 20]) {
     const value = fameStartingRating(draw);
     assert.ok(value >= 0 && value <= 10);
     near(value * 10, Math.round(value * 10));
-    near(value + fameStartingRating(-draw), 10, 'starting distribution is symmetric around five');
+    // Symmetric around five until the steep top above 8 (record 056).
+    if (Math.abs(draw) <= 1.5) near(value + fameStartingRating(-draw), 10, 'starting distribution is symmetric around five');
+    else assert.ok(fameStartingRating(Math.abs(draw)) < 10 && fameStartingRating(Math.abs(draw)) > 8, 'a brilliant start is high but never the top');
   }
   assert.equal(fameStartingRating(0), 5);
-  assert.equal(fameStartingRating(-2.5), 0); assert.equal(fameStartingRating(2.5), 10);
+  assert.equal(fameStartingRating(-2.5), 0); assert.equal(fameStartingRating(2.5), 8.9); assert.equal(fameStartingRating(3), 9.1);
   near(fameLossChance(0), .5); near(fameLossChance(5), .08); near(fameLossChance(10), .02);
   assert.equal(fameLossChance(-5), fameLossChance(0)); assert.equal(fameLossChance(20), fameLossChance(10));
   for (let value = 0; value < 10; value++) assert.ok(fameLossChance(value) > fameLossChance(value + 1));

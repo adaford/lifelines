@@ -1,6 +1,7 @@
-import { heightReference } from './growth.js?v=heirlooms';
-import { aptitudeBounds } from './birth-conditions.js?v=heirlooms';
-import { BIRTH_BALANCE } from './balance.js?v=heirlooms';
+import { climb } from './rating-changes.js?v=steep-top';
+import { heightReference } from './growth.js?v=steep-top';
+import { aptitudeBounds } from './birth-conditions.js?v=steep-top';
+import { BIRTH_BALANCE } from './balance.js?v=steep-top';
 
 // Fictional inheritance settings for the game, not claims about human genetics.
 // One shared scalar controls the spread around the parents' mean. Zero removes
@@ -31,6 +32,8 @@ function residual(normal, randomness) {
  * Return all seven inherited base ratings, rounded to two decimals and bounded
  * to 0-10. Each supplied biological parent contributes equally through stats;
  * effects, effective ratings, partners and household bonuses are never read.
+ * Variation above the parents' mean climbs the steep top of the scale (record
+ * 056), so two parents near 10 do not simply have children born at 10.
  * normal() supplies a seeded standard-normal draw, once per rating (seven calls).
  * With no supplied parents the neutral center is 5; adoption should continue to
  * use the caller's independent population generator rather than this fallback.
@@ -39,7 +42,7 @@ export function inheritRatings(parents, normal, randomness = GENETICS_BALANCE.ra
   const people = contributors(parents);
   return Object.fromEntries(STAT_KEYS.map(key => {
     const center = mean(people, parent => clamp(finite(parent.stats?.[key], 5), 0, 10), 5);
-    return [key, round(clamp(center + residual(normal, randomness) * GENETICS_BALANCE.ratingDeviation, 0, 10), 2)];
+    return [key, round(climb(center, residual(normal, randomness) * GENETICS_BALANCE.ratingDeviation), 2)];
   }));
 }
 

@@ -1,6 +1,16 @@
 // Central balance knobs. Every value is a game rule chosen for play, not a
 // medical or statistical estimate. Tune here; the modules only read them.
 
+// The top of every 0-10 scale (rating-changes.js, record 056): the seven
+// ratings, Fame and relationships. A gain counts in full up to steepFrom; above
+// it the speed is ((10 - value) / (10 - steepFrom)) ** steepness. In points of
+// ordinary gains, 8 to 9 takes 2.4, 9 to 9.5 takes 6.9, 9.5 to 9.8 takes 31.5
+// and 9.8 to 9.9 takes 77: about twice the whole climb from 8 to 9.8.
+export const SCALE_BALANCE = {
+  steepFrom: 8,
+  steepness: 2.5,
+};
+
 // Yearly events (event-rates.js). A "drive" runs from 0 at the neutral rating
 // to 1 at the extreme in the event's direction (0 for low events, 10 for high).
 export const EVENT_BALANCE = {

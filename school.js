@@ -1,7 +1,7 @@
-import { heightReference } from './growth.js?v=heirlooms';
-import { fameActivityMatches } from './fame.js?v=heirlooms';
-import { SCHOOL_BALANCE } from './balance.js?v=heirlooms';
-import { activityProspect } from './activity-prospects.js?v=heirlooms';
+import { heightReference } from './growth.js?v=steep-top';
+import { fameActivityMatches } from './fame.js?v=steep-top';
+import { SCHOOL_BALANCE } from './balance.js?v=steep-top';
+import { activityProspect } from './activity-prospects.js?v=steep-top';
 
 // Fictional school activities and success rules, independent of save mutation
 // and the gameplay RNG. The engine supplies effective ratings and any draw.

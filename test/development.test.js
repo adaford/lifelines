@@ -153,7 +153,7 @@ test('crying moves each parent Health, Mental stability and relationship the opp
 });
 
 test('crying previews respect parent rating bounds and remembered parents', () => {
-  for (const [starting, level, ending] of [[9.99, 1, 10], [.05, 5, 0], [0, 5, 0], [10, 1, 10], [5, 3, 5]]) {
+  for (const [starting, level, ending] of [[9.99, 1, 9.99], [.05, 5, 0], [0, 5, 0], [10, 1, 10], [5, 3, 5]]) {
     const state = createGame({ seed: 57 });
     const [living, remembered] = state.parents;
     living.stats.stability = starting;

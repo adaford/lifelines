@@ -123,7 +123,7 @@ test('crying respects stat and relationship limits and never changes deceased pa
   assert.equal(preview.parents[1].relationship.change, 0);
   assert.equal(preview.parents[1].stability.change, 0);
   advanceYear(state, { ...survives, growthRandom: () => 3 });
-  assert.equal(state.stats.intelligence, 10, 'a positive yearly fluctuation stops at the rating ceiling');
+  assert.equal(state.stats.intelligence, 9.99, 'record 056: not even a lucky year finishes the climb to 10');
   assert.deepEqual(state.parents[1], deceased);
 });
 

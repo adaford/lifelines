@@ -1,7 +1,7 @@
-import { conditionFocusPoints } from './birth-conditions.js?v=heirlooms';
-import { fameFocusKey, fameActivityMatches } from './fame.js?v=heirlooms';
-import { currentSchoolEnrollment } from './school.js?v=heirlooms';
-import { FOCUS_BALANCE } from './balance.js?v=heirlooms';
+import { conditionFocusPoints } from './birth-conditions.js?v=steep-top';
+import { fameFocusKey, fameActivityMatches } from './fame.js?v=steep-top';
+import { currentSchoolEnrollment } from './school.js?v=steep-top';
+import { FOCUS_BALANCE } from './balance.js?v=steep-top';
 
 // One shared allocation scale for all playable focus stages.
 export const MAX_FOCUS = 4;

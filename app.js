@@ -7,25 +7,25 @@ import {
   relationshipOdds, meetingChances, datingPotential, proposalChance, pregnancyChance, oneNightChance,
   respondToEncounter, proposeMarriage, endRelationship, normalizeSurname, heightPercentile, statPercentiles,
   HEIRLOOMS, HEIRLOOM_BONUS, heirloomById
-} from './engine.js?v=heirlooms';
-import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=heirlooms';
-import { legacyLifeEventCopies } from './life-event-copy-history.js?v=heirlooms';
-import { formatEventCause } from './event-causes.js?v=heirlooms';
-import { eventDescriptionAtAge } from './life-events.js?v=heirlooms';
-import { annotateNarrative } from './narrative.js?v=heirlooms';
-import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=heirlooms';
-import { avatar, genderBadge, parentLabel } from './profile-view.js?v=heirlooms';
+} from './engine.js?v=steep-top';
+import { LEGACY_EVENT_COPY } from './event-copy-history.js?v=steep-top';
+import { legacyLifeEventCopies } from './life-event-copy-history.js?v=steep-top';
+import { formatEventCause } from './event-causes.js?v=steep-top';
+import { eventDescriptionAtAge } from './life-events.js?v=steep-top';
+import { annotateNarrative } from './narrative.js?v=steep-top';
+import { formatRating, formatHeight, heightDescription, formatStatNarrative, splitEventOutcome, timedOutcomeLines, focusCapLabel, escapeHTML as esc } from './display.js?v=steep-top';
+import { avatar, genderBadge, parentLabel } from './profile-view.js?v=steep-top';
 
-import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=heirlooms';
-import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa, stageGrades, schoolYearName } from './school.js?v=heirlooms';
-import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=heirlooms';
-import { collegeSportSuccessAfterYear } from './college-sports.js?v=heirlooms';
-import { housingDetails } from './housing.js?v=heirlooms';
-import { hasFame, fameFocusKey, fameFocusChange, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=heirlooms';
-import { getBirthConditions } from './birth-conditions.js?v=heirlooms';
-import { initialCareerProgress } from './career-rules.js?v=heirlooms';
-import { lifestyleDisplayValue } from './lifestyle.js?v=heirlooms';
-import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=heirlooms';
+import { MAX_FOCUS, focusBudget, focusMaxFor, isSchoolActivityFocus } from './focus-rules.js?v=steep-top';
+import { SPORTS, schoolActivity, currentSchoolEnrollment, gradeScore, gradeLetter, activityGradeLetter, activitySuccessAfterYear, activityEligible, SCHOOL_STAGES, schoolStage, stageGpa, stageGrades, schoolYearName } from './school.js?v=steep-top';
+import { COLLEGE_BALANCE, collegeById, collegeGradeScore, createCollegeOffers } from './college.js?v=steep-top';
+import { collegeSportSuccessAfterYear } from './college-sports.js?v=steep-top';
+import { housingDetails } from './housing.js?v=steep-top';
+import { hasFame, fameFocusKey, fameFocusChange, fameNextRating, fameLearningBonus, fameLossChance, fameLifestyleBonus } from './fame.js?v=steep-top';
+import { getBirthConditions } from './birth-conditions.js?v=steep-top';
+import { initialCareerProgress } from './career-rules.js?v=steep-top';
+import { lifestyleDisplayValue } from './lifestyle.js?v=steep-top';
+import { choiceImpacts, cryImpactLines, toddlerActivityImpacts, toddlerChoiceImpacts, schoolChoiceImpacts } from './choice-impacts.js?v=steep-top';
 
 const SAVE_KEY = 'lifelines.save.v1';
 const app = document.querySelector('#app');
@@ -601,7 +601,7 @@ function activityEffectsView(activity, label) {
   }
   if (activity === fameFocusKey(state)) {
     const change = fameFocusChange(state);
-    if (change && (change>0?state.fame.rating<10:state.fame.rating>0)) entries.push({stat:'fame',change,level:Math.abs(change)<.5?1:change<0 && state.fame.kind!=='personal'?2:3});
+    if (change && fameNextRating(state)!==state.fame.rating) entries.push({stat:'fame',change,level:Math.abs(change)<.5?1:change<0 && state.fame.kind!=='personal'?2:3});
   }
   if (!entries.length) return '';
   return `<div class="activity-effects" aria-label="${esc(label)} expected changes"><ul class="choice-impact-list">${entries.map(({stat,change,level,parentIds}) => {
@@ -1074,7 +1074,7 @@ function topicHelpModal(topic, id) {
 }
 
 function helpModal() {
-  openModal('How to play', `<div class="help-grid"><div class="help-item"><h4>Babies</h4><p>At ages 0–1, choose how much you cry. More crying raises your stats but wears on your parents.</p></div><div class="help-item"><h4>Each year</h4><p>Share ${focusBudget(2)} points as a toddler, ${focusBudget(5)} at school and ${focusBudget(18)} as an adult. Most focuses take 0–4 points, and 2 is neutral.</p></div><div class="help-item"><h4>School</h4><p>Study and Intelligence set your grades. Sports and extracurriculars help you get into college.</p></div><div class="help-item"><h4>Stats</h4><p>Ratings change only through activities, care, events and aging; natural aptitude sets how fast. Tap ? for details.</p></div><div class="help-item"><h4>Events</h4><p>Age, focus, grades and stats affect random events; some require a choice.</p></div><div class="help-item"><h4>Work</h4><p>At 18, choose work or four years of college.</p></div><div class="help-item"><h4>Family</h4><p>Build relationships, raise children and choose an heir when your chapter ends.</p></div></div>`, '<button class="button primary" data-action="close">Got it</button>');
+  openModal('How to play', `<div class="help-grid"><div class="help-item"><h4>Babies</h4><p>At ages 0–1, choose how much you cry. More crying raises your stats but wears on your parents.</p></div><div class="help-item"><h4>Each year</h4><p>Share ${focusBudget(2)} points as a toddler, ${focusBudget(5)} at school and ${focusBudget(18)} as an adult. Most focuses take 0–4 points, and 2 is neutral.</p></div><div class="help-item"><h4>School</h4><p>Study and Intelligence set your grades. Sports and extracurriculars help you get into college.</p></div><div class="help-item"><h4>Stats</h4><p>Ratings change only through activities, care, events and aging; natural aptitude sets how fast. Above 8, each step toward 10 takes longer than the last.</p></div><div class="help-item"><h4>Events</h4><p>Age, focus, grades and stats affect random events; some require a choice.</p></div><div class="help-item"><h4>Work</h4><p>At 18, choose work or four years of college.</p></div><div class="help-item"><h4>Family</h4><p>Build relationships, raise children and choose an heir when your chapter ends.</p></div></div>`, '<button class="button primary" data-action="close">Got it</button>');
 }
 
 function oddsModal() {

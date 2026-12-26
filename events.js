@@ -1,13 +1,13 @@
 // Fictional life-sim probabilities and consequences, not real-world risk estimates.
 // Each eligible event gets an independent yearly roll. The engine caps a year at five.
 // Low/high factors are curved so extreme traits matter much more than small changes.
-import { legacyFocusValue, focusMaxFor } from './focus-rules.js?v=heirlooms';
-import { APTITUDE_EVENTS } from './cross-aptitude-events.js?v=heirlooms';
-import { schoolActivity, activityEligible, activityResult, gradeScore } from './school.js?v=heirlooms';
-import { boostStatRates, statEventFactor } from './event-rates.js?v=heirlooms';
-import { LIFE_PERSONAL_EVENTS } from './life-events.js?v=heirlooms';
-import { aptitudeBounds } from './birth-conditions.js?v=heirlooms';
-import { SCHOOL_BALANCE } from './balance.js?v=heirlooms';
+import { legacyFocusValue, focusMaxFor } from './focus-rules.js?v=steep-top';
+import { APTITUDE_EVENTS } from './cross-aptitude-events.js?v=steep-top';
+import { schoolActivity, activityEligible, activityResult, gradeScore } from './school.js?v=steep-top';
+import { boostStatRates, statEventFactor } from './event-rates.js?v=steep-top';
+import { LIFE_PERSONAL_EVENTS } from './life-events.js?v=steep-top';
+import { aptitudeBounds } from './birth-conditions.js?v=steep-top';
+import { SCHOOL_BALANCE } from './balance.js?v=steep-top';
 
 const low = key => [key, 'low'];
 const high = key => [key, 'high'];
